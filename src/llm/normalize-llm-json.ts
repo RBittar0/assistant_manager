@@ -5,6 +5,10 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
     normalized.status = normalized.classification;
   }
 
+  if (normalized.status === "requires_confirmation") {
+    normalized.status = "ready";
+  }
+
   if (normalized.clarificationQuestion === null || normalized.clarificationQuestion === "") {
     delete normalized.clarificationQuestion;
   }
@@ -27,6 +31,10 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
 
   if (normalized.relevantTools === undefined) {
     normalized.relevantTools = [];
+  }
+
+  if (typeof normalized.intent !== "string" || normalized.intent.length === 0) {
+    normalized.intent = "atender solicitação operacional do CRM";
   }
 
   if (Array.isArray(normalized.plan)) {

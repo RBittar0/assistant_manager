@@ -5,12 +5,13 @@ import type {
   RequestAnalysisResult,
 } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { formatToolForPlanner } from "../tools/enrich-metadata.js";
 import { logger } from "../utils/logger.js";
 import {
-  findDestructiveTools,
-  requiresExplicitConfirmation,
-} from "./destructive-operation-guard.js";
-import { checkFeasibility, matchToolsByPrompt } from "./feasibility-checker.js";
+  checkFeasibility,
+  matchToolsByPrompt,
+  refineRelevantTools,
+} from "./feasibility-checker.js";
 
 const llmAnalysisSchema = z.object({
   status: z.enum([
@@ -49,9 +50,9 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
   }
 
   const matchedTools = matchToolsByPrompt(userPrompt, availableTools);
-  const relevantToolNames = matchedTools.map((tool) => tool.name);
-  const destructiveOperations = findDestructiveTools(
-    relevantToolNames,
+  const relevantToolNames = refineRelevantTools(
+    userPrompt,
+    matchedTools.map((tool) => tool.name),
     availableTools,
   );
 
@@ -73,30 +74,13 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
     };
   }
 
-  const isReadOnlyQuery = /\b(lista|listar|liste|quantos|quais|mostra|mostrar|ver|consulta|consultar)\b/i.test(
-    userPrompt,
-  );
-
-  if (requiresExplicitConfirmation(destructiveOperations) && !isReadOnlyQuery) {
-    return {
-      status: "requires_confirmation",
-      intent: inferIntent(userPrompt),
-      ambiguityReasons: [],
-      missingInformation: [],
-      relevantTools: relevantToolNames,
-      destructiveOperations,
-      clarificationQuestion:
-        "O plano pode incluir operações destrutivas. Confirme para executar.",
-    };
-  }
-
   return {
     status: "ready",
     intent: inferIntent(userPrompt),
     ambiguityReasons: [],
     missingInformation: [],
     relevantTools: relevantToolNames,
-    destructiveOperations,
+    destructiveOperations: [],
   };
 }
 
@@ -122,42 +106,57 @@ function inferIntent(userPrompt: string): string {
   return "atender solicitação operacional do CRM";
 }
 
+function buildAnalysisCatalog(
+  userPrompt: string,
+  availableTools: ToolMetadata[],
+): string {
+  const domainMatches = matchToolsByPrompt(userPrompt, availableTools);
+  const catalogTools =
+    domainMatches.length > 0 ? domainMatches : availableTools;
+
+  return catalogTools.map(formatToolForPlanner).join("\n\n");
+}
+
 async function analyzeWithLlm(
   input: RequestAnalysisInput,
   llm: OpenRouterClient,
 ): Promise<RequestAnalysisResult> {
-  const toolsCatalog = input.availableTools
-    .map(
-      (tool: ToolMetadata) =>
-        `- ${tool.name} [${tool.domain}]: ${tool.description}`,
-    )
-    .join("\n");
+  const toolsCatalog = buildAnalysisCatalog(
+    input.userPrompt,
+    input.availableTools,
+  );
 
   const prompt = `Análise PRÉVIA (filtro grosseiro) do pedido. Não crie plano — só classifique.
 
 Pedido: "${input.userPrompt}"
 
-Tools:
+Catálogo de tools (descrição, inputs e outputs):
 ${toolsCatalog}
 
 Regras:
 - needs_clarification apenas se pedido vazio ou impossível de interpretar.
 - not_supported se nenhuma tool do catálogo cobre o domínio.
-- requires_confirmation se provavelmente haverá operação destrutiva.
-- ready nos demais casos (ambiguidade fina será resolvida no planejamento).
-- relevantTools: liste candidatas por domínio (pode incluir mais de uma).`;
+- ready nos demais casos — inclusive quando o operador cita entidade por NOME (cupom, cliente, etc.).
+- Nomes citados no pedido NÃO são informação faltante nesta etapa: o planejador pode resolver via list/search e bindings.
+- Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate (listar → achar name → desativar por id).
+- Nunca retorne requires_confirmation nesta etapa.
+- relevantTools: liste todas as tools necessárias para o encadeamento (inclua list/search quando a ação exige id).`;
 
   const { parsed } = await llm.chatStructured(
     [{ role: "user", content: prompt }],
     llmAnalysisSchema,
   );
 
-  const destructiveOperations =
-    parsed.destructiveOperations.length > 0
-      ? parsed.destructiveOperations
-      : findDestructiveTools(parsed.relevantTools, input.availableTools);
+  const status =
+    parsed.status === "requires_confirmation" ? "ready" : parsed.status;
 
-  return { ...parsed, destructiveOperations };
+  const relevantTools = refineRelevantTools(
+    input.userPrompt,
+    parsed.relevantTools,
+    input.availableTools,
+  );
+
+  return { ...parsed, status, relevantTools, destructiveOperations: [] };
 }
 
 export async function analyzeRequest(

@@ -1,5 +1,6 @@
 import { executePlan } from "./executor.js";
 import { createPlan } from "./planner.js";
+import { planRequiresConfirmation } from "./plan-safety.js";
 import { expandRelatedTools } from "./tool-expansion.js";
 import {
   buildAnalysisResponse,
@@ -109,14 +110,11 @@ export class Orchestrator {
       return { analysis, planResult, execution: null };
     }
 
-    // Fase 3: confirmação só se o plano incluir steps destrutivos
-    const needsConfirmation =
-      planResult.plan.confirmationsRequired.length > 0 ||
-      planResult.plan.steps.some((step) => step.requiresConfirmation);
-
-    if (needsConfirmation && !options.confirmed) {
+    // Fase 3: confirmação só se o plano incluir tools x-destructive
+    if (planRequiresConfirmation(planResult.plan) && !options.confirmed) {
       console.log(
-        "\n⚠️  Execução pausada: confirme operações destrutivas com --confirm\n",
+        "\n⚠️  Execução pausada: o plano inclui operações irreversíveis.",
+        `Confirme com --confirm (${planResult.plan.confirmationsRequired.join(", ")})\n`,
       );
       return { analysis, planResult, execution: null };
     }

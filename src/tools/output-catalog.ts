@@ -93,6 +93,18 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
     ],
   },
   "reservations.reschedule": ENTITY_OUTPUT,
+  "coupons.list": {
+    summary: "Lista de cupons",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Cupons com id, name, status, type — use name para resolver cupom citado pelo operador",
+      },
+    ],
+  },
   "coupons.create": {
     summary: "Cupom criado",
     fields: [
@@ -132,6 +144,8 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
     "Remarca reserva para novo horário (start em timestamp ms). Operação destrutiva — exige confirmação.",
   "reservations.get":
     "Detalhe de uma reserva por id, incluindo start (timestamp ms) e clientId.",
+  "coupons.list":
+    "Lista cupons (filtro opcional: status). Retorna id e name — use para localizar cupom pelo nome antes de desativar, atualizar ou consultar.",
   "coupons.create":
     "Cria cupom com name, type (singleCode|uniqueCode) e benefitText.",
   "coupons.assignGroup":

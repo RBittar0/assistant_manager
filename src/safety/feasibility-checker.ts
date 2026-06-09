@@ -56,6 +56,50 @@ export function matchToolsByPrompt(
   );
 }
 
+/**
+ * Garante tools de lookup quando o pedido cita entidade por nome
+ * mas a ação exige id (ex: desativar cupom "teste" → coupons.list + coupons.deactivate).
+ */
+export function refineRelevantTools(
+  userPrompt: string,
+  toolNames: string[],
+  availableTools: ToolMetadata[],
+): string[] {
+  const refined = new Set(toolNames);
+  const normalized = userPrompt.toLowerCase();
+  const byName = new Map(availableTools.map((tool) => [tool.name, tool]));
+
+  const ensure = (name: string) => {
+    if (byName.has(name)) refined.add(name);
+  };
+
+  if (/\b(cupom|cupons)\b/.test(normalized)) {
+    if (/\b(desativ|inativ)\w*/.test(normalized)) {
+      ensure("coupons.list");
+      ensure("coupons.deactivate");
+    }
+    if (/\b(atualiz|edit|alter)\w*/.test(normalized)) {
+      ensure("coupons.list");
+      ensure("coupons.update");
+    }
+    if (/\b(detalh|consult|busc|ver|mostr)\w*/.test(normalized)) {
+      ensure("coupons.list");
+      ensure("coupons.get");
+    }
+  }
+
+  if (/\b(cliente|clientes)\b/.test(normalized)) {
+    if (
+      /\b(reserva|remarc|cancel|confirm)\w*/.test(normalized) &&
+      !/\bcpn_|grp_/.test(normalized)
+    ) {
+      ensure("clients.search");
+    }
+  }
+
+  return [...refined];
+}
+
 export function checkFeasibility(
   userPrompt: string,
   availableTools: ToolMetadata[],

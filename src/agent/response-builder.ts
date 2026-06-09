@@ -24,12 +24,6 @@ export function buildAnalysisResponse(
     );
   }
 
-  if (analysis.destructiveOperations.length > 0) {
-    lines.push(
-      `Operações destrutivas: ${analysis.destructiveOperations.join(", ")}`,
-    );
-  }
-
   if (analysis.clarificationQuestion) {
     lines.push(`Pergunta: ${analysis.clarificationQuestion}`);
   }

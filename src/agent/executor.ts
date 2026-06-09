@@ -54,8 +54,11 @@ async function executeStep(
   context: Map<string, { stepId: string; result: ToolExecutionResult }>,
   confirmed: boolean,
 ): Promise<ExecutionResult> {
-  if (step.requiresConfirmation && !confirmed) {
-    logger.warn("Step pendente de confirmação", {
+  const tool = registry.getByName(step.toolName);
+  const isDestructive = tool?.metadata.destructive === true;
+
+  if (isDestructive && !confirmed) {
+    logger.warn("Step destrutivo pendente de confirmação", {
       stepId: step.id,
       toolName: step.toolName,
     });
@@ -83,7 +86,6 @@ async function executeStep(
     }
   }
 
-  const tool = registry.getByName(step.toolName);
   if (!tool) {
     return {
       stepId: step.id,

@@ -3,6 +3,7 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { applyDestructiveFlags } from "./plan-safety.js";
 import { formatToolForPlanner } from "../tools/enrich-metadata.js";
 import { logger } from "../utils/logger.js";
 
@@ -47,13 +48,20 @@ function validatePlan(plan: Plan, tools: ToolMetadata[]): string | null {
       return `Tool não disponível no catálogo filtrado: ${step.toolName}`;
     }
 
-    const tool = tools.find((entry) => entry.name === step.toolName);
-    if (tool?.destructive && !step.requiresConfirmation) {
-      return `Step ${step.id} usa tool destrutiva sem requiresConfirmation`;
-    }
   }
 
   return null;
+}
+
+function finalizePlanResult(result: PlanResult, tools: ToolMetadata[]): PlanResult {
+  if (result.status !== "planned" || !result.plan) {
+    return result;
+  }
+
+  return {
+    ...result,
+    plan: applyDestructiveFlags(result.plan, tools),
+  };
 }
 
 function buildPlannerPrompt(input: PlannerInput): string {
@@ -77,12 +85,13 @@ ${catalog}
 Regras:
 1. Retorne JSON com: status, intent, ambiguityReasons, missingInformation, clarificationQuestion, refusalReason, plan.
 2. status="planned" somente se conseguir montar steps executáveis com as tools acima.
-3. status="needs_clarification" se faltar dado obrigatório (ex: data, horário, id, qual cliente em caso de ambiguidade).
+3. status="needs_clarification" se faltar dado que não possa ser obtido via steps anteriores (ex: data/horário indefinidos, ambiguidade entre vários clientes homônimos). Nomes de cupom/cliente no pedido podem ser resolvidos com coupons.list ou clients.search + parameterBindings — não peça id nestes casos.
 4. status="not_supported" se as tools não cobrem o pedido.
 5. Cada step precisa de: id, toolName, description, parameters, dependsOn, requiresConfirmation.
 6. Use parameterBindings para referenciar saídas de steps anteriores:
    Formato: "{{steps.<step-id>.data.<caminho>}}"
-   Exemplo: "{{steps.find-client.data.items[0].id}}"
+   Exemplo cliente: "{{steps.find-client.data.items[0].id}}"
+   Exemplo cupom por nome: listar com coupons.list → binding id do item cujo name coincide com o pedido
 7. parameters contém apenas valores literais; bindings vão em parameterBindings.
 8. Steps destrutivos devem ter requiresConfirmation=true.
 9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
@@ -267,7 +276,7 @@ export async function createPlan(
 
   if (llm?.isConfigured()) {
     try {
-      const result = await planWithLlm(input, llm);
+      const result = finalizePlanResult(await planWithLlm(input, llm), input.tools);
       logger.info("Planejamento concluído (LLM)", { status: result.status });
       return result;
     } catch (error) {
@@ -277,7 +286,7 @@ export async function createPlan(
     }
   }
 
-  const result = planWithRules(input);
+  const result = finalizePlanResult(planWithRules(input), input.tools);
   logger.info("Planejamento concluído (regras)", { status: result.status });
   return result;
 }
