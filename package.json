@@ -9,7 +9,11 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "generate": "node scripts/generate-integration.mjs"
+    "generate": "node scripts/generate-integration.mjs",
+    "store:get": "tsx scripts/get-store.ts",
+    "store:hours": "tsx scripts/get-store.ts hours",
+    "store:members": "tsx scripts/get-store.ts members",
+    "store:features": "tsx scripts/get-store.ts features"
   },
   "keywords": ["dionisio", "agent", "crm"],
   "license": "UNLICENSED",
