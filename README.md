@@ -109,10 +109,36 @@ Regenerar services/tools a partir do OpenAPI:
 node scripts/generate-integration.mjs
 ```
 
+## Pipeline do agente
+
+```txt
+Prompt
+  → Análise Prévia (filtro grosseiro — não é uma tool)
+  → Planner (viabilidade fina + steps + bindings)
+  → Confirmação (--confirm para operações destrutivas)
+  → Executor
+```
+
+```bash
+# só análise + plano
+npm run dev -- --plan-only
+
+# executar com confirmação destrutivas
+npm run dev -- --confirm
+
+# pedido customizado (use aspas)
+npm run dev -- --plan-only "Lista os cupons"
+
+# alternativa explícita
+npm run dev -- --prompt "Lista os cupons" --plan-only
+```
+
+Tools expõem metadados enriquecidos (`inputFields`, `outputFields`, `outputSummary`) para o planner.
+
 ## Limitações atuais
 
-- Planner LLM e execução multi-step completos ainda em evolução
-- Bindings entre steps (`parameterBindings`) já suportados no executor
+- Planner via LLM requer `OPENROUTER_MODEL` no `.env` (fallback em regras para alguns fluxos)
+- Bindings entre steps (`parameterBindings`) suportados no executor
 
 ## Documentação
 

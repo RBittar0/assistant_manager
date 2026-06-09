@@ -1,0 +1,29 @@
+/**
+ * Expande o conjunto de tools candidatas com dependências comuns
+ * que a análise prévia por domínio pode não incluir.
+ */
+export function expandRelatedTools(toolNames: string[]): string[] {
+  const expanded = new Set(toolNames);
+
+  const needsClientLookup = [
+    "reservations.reschedule",
+    "reservations.cancel",
+    "reservations.confirm",
+    "reservations.update",
+  ].some((tool) => expanded.has(tool));
+
+  if (needsClientLookup) {
+    expanded.add("clients.search");
+    expanded.add("clients.list");
+  }
+
+  if (expanded.has("coupons.assignGroup")) {
+    expanded.add("clients.list");
+  }
+
+  if (expanded.has("clients.inactive") && expanded.has("coupons.create")) {
+    expanded.add("coupons.assignGroup");
+  }
+
+  return [...expanded];
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeLlmObject } from "./normalize-llm-json.js";
 import { logger } from "../utils/logger.js";
 
 export interface OpenRouterConfig {
@@ -106,7 +107,8 @@ export class OpenRouterClient {
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const jsonText = jsonMatch ? jsonMatch[0] : content;
 
-    const parsed = schema.parse(JSON.parse(jsonText));
+    const raw = JSON.parse(jsonText) as Record<string, unknown>;
+    const parsed = schema.parse(normalizeLlmObject(raw));
     return { content, parsed };
   }
 }

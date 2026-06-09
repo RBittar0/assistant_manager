@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { DionisioApiError } from "../api/dionisio-client.js";
 import type { AgentTool, ToolExecutionResult } from "../types/tool.js";
+import { enrichToolMetadata } from "./enrich-metadata.js";
 
 export interface ApiToolConfig<TInput> {
   operationId: string;
@@ -14,13 +15,16 @@ export interface ApiToolConfig<TInput> {
 export function createApiTool<TInput>(
   config: ApiToolConfig<TInput>,
 ): AgentTool<TInput, unknown> {
-  return {
+  const base = {
     metadata: {
       name: config.operationId,
       description: config.description,
       domain: config.domain,
       destructive: config.destructive,
       requiredConfirmation: config.destructive,
+      inputFields: [],
+      outputFields: [],
+      outputSummary: "",
     },
     inputSchema: config.inputSchema,
     execute: async (input: TInput): Promise<ToolExecutionResult> => {
@@ -45,5 +49,10 @@ export function createApiTool<TInput>(
         };
       }
     },
+  };
+
+  return {
+    ...base,
+    metadata: enrichToolMetadata(base as AgentTool),
   };
 }

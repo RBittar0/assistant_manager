@@ -14,3 +14,18 @@ export interface Plan {
   risks: string[];
   confirmationsRequired: string[];
 }
+
+export type PlanResultStatus =
+  | "planned"
+  | "needs_clarification"
+  | "not_supported";
+
+export interface PlanResult {
+  status: PlanResultStatus;
+  intent: string;
+  plan?: Plan;
+  ambiguityReasons: string[];
+  missingInformation: string[];
+  clarificationQuestion?: string;
+  refusalReason?: string;
+}

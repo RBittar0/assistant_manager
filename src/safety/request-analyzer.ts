@@ -12,30 +12,6 @@ import {
 } from "./destructive-operation-guard.js";
 import { checkFeasibility, matchToolsByPrompt } from "./feasibility-checker.js";
 
-const AMBIGUOUS_PATTERNS = [
-  /\bremarc(a|ar)\b.*\bjoão\b/i,
-  /\bremarc(a|ar)\b.*\breserva\b/i,
-  /\bcancel(a|ar)\b/i,
-];
-
-const MISSING_INFO_PATTERNS: Array<{
-  pattern: RegExp;
-  missing: string;
-  question: string;
-}> = [
-  {
-    pattern: /\bremarc(a|ar)\b.*\breserva\b/i,
-    missing: "nova data e horário da reserva",
-    question:
-      "Para qual data e horário você deseja remarcar a reserva?",
-  },
-  {
-    pattern: /\bcancel(a|ar)\b.*\breserva\b/i,
-    missing: "confirmação explícita do cancelamento",
-    question: "Você confirma o cancelamento desta reserva?",
-  },
-];
-
 const llmAnalysisSchema = z.object({
   status: z.enum([
     "ready",
@@ -52,8 +28,26 @@ const llmAnalysisSchema = z.object({
   refusalReason: z.string().optional(),
 });
 
+/**
+ * Análise prévia (fase 1): filtro grosseiro antes do planejamento.
+ * Ambiguidade fina e viabilidade de encadeamento ficam no Planner (fase 2).
+ */
 function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
   const { userPrompt, availableTools } = input;
+  const trimmed = userPrompt.trim();
+
+  if (trimmed.length < 3) {
+    return {
+      status: "needs_clarification",
+      intent: "pedido não identificado",
+      ambiguityReasons: ["Pedido muito curto ou vazio"],
+      missingInformation: ["descrição da tarefa desejada"],
+      relevantTools: [],
+      destructiveOperations: [],
+      clarificationQuestion: "O que você gostaria que eu fizesse?",
+    };
+  }
+
   const matchedTools = matchToolsByPrompt(userPrompt, availableTools);
   const relevantToolNames = matchedTools.map((tool) => tool.name);
   const destructiveOperations = findDestructiveTools(
@@ -79,51 +73,11 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
     };
   }
 
-  const ambiguityReasons: string[] = [];
-  const missingInformation: string[] = [];
-  let clarificationQuestion: string | undefined;
+  const isReadOnlyQuery = /\b(lista|listar|quantos|quais|mostra|mostrar|ver|consulta|consultar)\b/i.test(
+    userPrompt,
+  );
 
-  const ambiguityMessage =
-    "O pedido menciona uma ação que pode exigir dados adicionais do operador.";
-
-  for (const pattern of AMBIGUOUS_PATTERNS) {
-    if (pattern.test(userPrompt) && !ambiguityReasons.includes(ambiguityMessage)) {
-      ambiguityReasons.push(ambiguityMessage);
-    }
-  }
-
-  const hasDateOrTime =
-    /\b(segunda|terça|quarta|quinta|sexta|sábado|domingo|\d{1,2}\/\d{1,2}|\d{1,2}h)\b/i.test(
-      userPrompt,
-    );
-
-  for (const rule of MISSING_INFO_PATTERNS) {
-    if (rule.pattern.test(userPrompt) && !hasDateOrTime) {
-      missingInformation.push(rule.missing);
-      clarificationQuestion ??= rule.question;
-    }
-  }
-
-  if (/\bremarc(a|ar)\b/i.test(userPrompt) && !hasDateOrTime) {
-    missingInformation.push("data ou horário de destino");
-    clarificationQuestion ??=
-      "Para qual data e horário você deseja remarcar a reserva?";
-    ambiguityReasons.push("Data ou horário de destino não foram informados.");
-  }
-
-  if (missingInformation.length > 0) {
-    return {
-      status: "needs_clarification",
-      intent: inferIntent(userPrompt),
-      ambiguityReasons,
-      missingInformation,
-      relevantTools: relevantToolNames,
-      destructiveOperations,
-      clarificationQuestion,
-    };
-  }
-
-  if (requiresExplicitConfirmation(destructiveOperations)) {
+  if (requiresExplicitConfirmation(destructiveOperations) && !isReadOnlyQuery) {
     return {
       status: "requires_confirmation",
       intent: inferIntent(userPrompt),
@@ -132,20 +86,7 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
       relevantTools: relevantToolNames,
       destructiveOperations,
       clarificationQuestion:
-        "Esta operação é destrutiva ou irreversível. Confirma a execução?",
-    };
-  }
-
-  if (relevantToolNames.length === 0) {
-    return {
-      status: "not_supported",
-      intent: userPrompt,
-      ambiguityReasons: [],
-      missingInformation: [],
-      relevantTools: [],
-      destructiveOperations: [],
-      refusalReason:
-        "Não há tools registradas que correspondam a este pedido.",
+        "O plano pode incluir operações destrutivas. Confirme para executar.",
     };
   }
 
@@ -188,51 +129,56 @@ async function analyzeWithLlm(
   const toolsCatalog = input.availableTools
     .map(
       (tool: ToolMetadata) =>
-        `- ${tool.name} [${tool.domain}] destructive=${tool.destructive}: ${tool.description}`,
+        `- ${tool.name} [${tool.domain}]: ${tool.description}`,
     )
     .join("\n");
 
-  const prompt = `Analise o pedido do operador e retorne JSON com os campos:
-status, intent, ambiguityReasons, missingInformation, relevantTools, destructiveOperations, clarificationQuestion, refusalReason.
+  const prompt = `Análise PRÉVIA (filtro grosseiro) do pedido. Não crie plano — só classifique.
 
 Pedido: "${input.userPrompt}"
 
-Tools disponíveis:
+Tools:
 ${toolsCatalog}
 
 Regras:
-- Use apenas tools listadas em relevantTools.
-- Marque requires_confirmation quando houver operações destrutivas.
-- Se faltar informação obrigatória, use needs_clarification.
-- Se não houver tool compatível, use not_supported.`;
+- needs_clarification apenas se pedido vazio ou impossível de interpretar.
+- not_supported se nenhuma tool do catálogo cobre o domínio.
+- requires_confirmation se provavelmente haverá operação destrutiva.
+- ready nos demais casos (ambiguidade fina será resolvida no planejamento).
+- relevantTools: liste candidatas por domínio (pode incluir mais de uma).`;
 
   const { parsed } = await llm.chatStructured(
     [{ role: "user", content: prompt }],
     llmAnalysisSchema,
   );
 
-  return parsed;
+  const destructiveOperations =
+    parsed.destructiveOperations.length > 0
+      ? parsed.destructiveOperations
+      : findDestructiveTools(parsed.relevantTools, input.availableTools);
+
+  return { ...parsed, destructiveOperations };
 }
 
 export async function analyzeRequest(
   input: RequestAnalysisInput,
   llm?: OpenRouterClient,
 ): Promise<RequestAnalysisResult> {
-  logger.info("Analyzing user request", { prompt: input.userPrompt });
+  logger.info("Análise prévia do pedido", { prompt: input.userPrompt });
 
   if (llm?.isConfigured()) {
     try {
       const result = await analyzeWithLlm(input, llm);
-      logger.info("Request analysis completed (LLM)", { status: result.status });
+      logger.info("Análise prévia concluída (LLM)", { status: result.status });
       return result;
     } catch (error) {
-      logger.warn("LLM analysis failed, falling back to rules", {
+      logger.warn("Análise LLM falhou, usando regras", {
         error: error instanceof Error ? error.message : String(error),
       });
     }
   }
 
   const result = analyzeWithRules(input);
-  logger.info("Request analysis completed (rules)", { status: result.status });
+  logger.info("Análise prévia concluída (regras)", { status: result.status });
   return result;
 }

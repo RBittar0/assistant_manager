@@ -1,27 +1,9 @@
 import { Orchestrator } from "./agent/orchestrator.js";
+import { parseCliArgs } from "./utils/cli-args.js";
 import { loadEnv } from "./utils/env.js";
 import { logger } from "./utils/logger.js";
 
-const args = process.argv.slice(2);
-const testApiIndex = args.indexOf("--test-api");
-const testApi = testApiIndex !== -1;
-const testToolName =
-  testApi && args[testApiIndex + 1] && !args[testApiIndex + 1].startsWith("--")
-    ? args[testApiIndex + 1]
-    : "clients.list";
-const testParamsRaw =
-  testApi && args[testApiIndex + 2] && !args[testApiIndex + 2].startsWith("--")
-    ? args[testApiIndex + 2]
-    : undefined;
-const userPrompt = args
-  .filter(
-    (arg, i) =>
-      arg !== "--test-api" &&
-      i !== testApiIndex + 1 &&
-      i !== testApiIndex + 2,
-  )
-  .join(" ") ||
-  "Remarca a reserva do João de quinta para sábado no mesmo horário e confirma se tem mesa.";
+const cli = parseCliArgs(process.argv.slice(2));
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -32,24 +14,29 @@ async function main(): Promise<void> {
     nodeEnv: env.NODE_ENV,
     toolsRegistered: registry.listAll().length,
     domains: [...new Set(registry.listMetadata().map((tool) => tool.domain))],
+    llmEnabled: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_MODEL),
+    userPrompt: cli.userPrompt,
   });
 
-  if (testApi) {
-    const tool = registry.getByName(testToolName);
+  if (cli.testApi) {
+    const tool = registry.getByName(cli.testToolName);
     if (!tool) {
-      throw new Error(`Tool ${testToolName} não encontrada no registry`);
+      throw new Error(`Tool ${cli.testToolName} não encontrada no registry`);
     }
 
-    const params = testParamsRaw
-      ? (JSON.parse(testParamsRaw) as Record<string, unknown>)
+    const params = cli.testParamsRaw
+      ? (JSON.parse(cli.testParamsRaw) as Record<string, unknown>)
       : {};
     const result = await tool.execute(params);
-    console.log(`\n--- Teste de integração (${testToolName}) ---\n`);
+    console.log(`\n--- Teste de integração (${cli.testToolName}) ---\n`);
     console.log(JSON.stringify(result, null, 2));
     return;
   }
 
-  await orchestrator.handlePrompt(userPrompt);
+  await orchestrator.handlePrompt(cli.userPrompt, {
+    confirmed: cli.confirmed,
+    planOnly: cli.planOnly,
+  });
 }
 
 main().catch((error: unknown) => {

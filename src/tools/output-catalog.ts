@@ -1,0 +1,177 @@
+import type { ToolField } from "../types/tool.js";
+
+export interface ToolOutputSpec {
+  summary: string;
+  fields: ToolField[];
+}
+
+const LIST_OUTPUT: ToolOutputSpec = {
+  summary: "Lista paginada com total e items[]",
+  fields: [
+    { name: "total", type: "number", required: false },
+    { name: "items", type: "array<object>", required: false, description: "Registros encontrados" },
+    { name: "limit", type: "number", required: false },
+    { name: "offset", type: "number", required: false },
+  ],
+};
+
+const ENTITY_OUTPUT: ToolOutputSpec = {
+  summary: "Entidade única com campo id",
+  fields: [
+    { name: "id", type: "string", required: true, description: "Identificador do recurso" },
+  ],
+};
+
+const OVERRIDES: Record<string, ToolOutputSpec> = {
+  "clients.list": {
+    summary: "Página de clientes",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Clientes com id, name, phone, clientGroupIds[]",
+      },
+    ],
+  },
+  "clients.search": {
+    summary: "Clientes encontrados por nome ou telefone",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Clientes com id, name, phone",
+      },
+    ],
+  },
+  "clients.get": {
+    summary: "Detalhe de um cliente",
+    fields: [
+      { name: "id", type: "string", required: true },
+      { name: "name", type: "string", required: false },
+      { name: "phone", type: "string", required: false },
+      { name: "clientGroupIds", type: "array<string>", required: false },
+    ],
+  },
+  "clients.inactive": {
+    summary: "Clientes inativos há N dias",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Objetos com client{id,name,...} e lastVisitAt",
+      },
+    ],
+  },
+  "reservations.list": {
+    summary: "Reservas filtradas por data/status/clientId",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Reservas com id, clientId, duration.start (timestamp ms), status, partySize",
+      },
+    ],
+  },
+  "reservations.availability": {
+    summary: "Disponibilidade de mesas por data",
+    fields: [
+      { name: "date", type: "string", required: false },
+      {
+        name: "slots",
+        type: "array<object>",
+        required: false,
+        description: "Horários com capacidade disponível",
+      },
+    ],
+  },
+  "reservations.reschedule": ENTITY_OUTPUT,
+  "coupons.create": {
+    summary: "Cupom criado",
+    fields: [
+      { name: "id", type: "string", required: true, description: "ID do cupom (cpn_...)" },
+      { name: "name", type: "string", required: false },
+      { name: "status", type: "string", required: false },
+    ],
+  },
+  "coupons.assignGroup": {
+    summary: "Instâncias geradas para clientes do grupo",
+    fields: [
+      { name: "couponId", type: "string", required: true },
+      { name: "groupId", type: "string", required: true },
+      { name: "createdCount", type: "number", required: true },
+      {
+        name: "instances",
+        type: "array<object>",
+        required: false,
+        description: "Instâncias com id, code, clientId, state",
+      },
+    ],
+  },
+  "coupons.instances": LIST_OUTPUT,
+  "coupons.deactivate": ENTITY_OUTPUT,
+};
+
+const DESCRIPTION_OVERRIDES: Record<string, string> = {
+  "clients.search":
+    "Busca clientes por nome ou telefone. Use para resolver ambiguidade de nomes antes de operações em reservas.",
+  "clients.list":
+    "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo (ex: grp_inativos).",
+  "reservations.list":
+    "Lista reservas. Filtre por date (YYYY-MM-DD), status ou clientId obtido de clients.search.",
+  "reservations.availability":
+    "Consulta disponibilidade de mesas/horários numa data. Use antes de remarcar ou criar reserva.",
+  "reservations.reschedule":
+    "Remarca reserva para novo horário (start em timestamp ms). Operação destrutiva — exige confirmação.",
+  "reservations.get":
+    "Detalhe de uma reserva por id, incluindo start (timestamp ms) e clientId.",
+  "coupons.create":
+    "Cria cupom com name, type (singleCode|uniqueCode) e benefitText.",
+  "coupons.assignGroup":
+    "Distribui cupom para todos os clientes de um grupo (groupId). Retorna instâncias criadas.",
+  "coupons.deactivate":
+    "Desativa cupom irreversivelmente. Operação destrutiva — exige confirmação.",
+};
+
+export function getOutputSpec(operationId: string): ToolOutputSpec {
+  if (OVERRIDES[operationId]) return OVERRIDES[operationId];
+
+  const [, action] = operationId.split(".");
+  if (action === "list" || action === "search" || action === "inactive") {
+    return LIST_OUTPUT;
+  }
+  if (
+    action === "get" ||
+    action === "create" ||
+    action === "update" ||
+    action === "reschedule" ||
+    action === "confirm"
+  ) {
+    return ENTITY_OUTPUT;
+  }
+  if (action === "analytics" || action === "stats" || action === "insights") {
+    return {
+      summary: "Métricas e indicadores da operação",
+      fields: [{ name: "metrics", type: "object", required: false }],
+    };
+  }
+
+  return {
+    summary: `Resposta da operação ${operationId}`,
+    fields: [{ name: "data", type: "object", required: false }],
+  };
+}
+
+export function getDescriptionOverride(
+  operationId: string,
+  fallback: string,
+): string {
+  return DESCRIPTION_OVERRIDES[operationId] ?? fallback;
+}

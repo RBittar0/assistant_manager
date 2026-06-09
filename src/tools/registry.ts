@@ -1,6 +1,7 @@
 import type { DionisioClient } from "../api/dionisio-client.js";
 import { DionisioServices } from "../api/services/index.js";
 import type { AgentTool, ToolMetadata } from "../types/tool.js";
+import { enrichToolMetadata } from "./enrich-metadata.js";
 import { createAllTools } from "./definitions/index.js";
 
 export class ToolRegistry {
@@ -24,7 +25,14 @@ export class ToolRegistry {
   }
 
   listMetadata(): ToolMetadata[] {
-    return this.listAll().map((tool) => tool.metadata);
+    return this.listAll().map((tool) => enrichToolMetadata(tool));
+  }
+
+  getEnrichedMetadataFor(names: string[]): ToolMetadata[] {
+    return names
+      .map((name) => this.tools.get(name))
+      .filter((tool): tool is AgentTool => tool !== undefined)
+      .map((tool) => enrichToolMetadata(tool));
   }
 
   getByName(name: string): AgentTool | undefined {
@@ -39,7 +47,7 @@ export class ToolRegistry {
   }
 
   getMetadataByDomain(domain: string): ToolMetadata[] {
-    return this.filterByDomain(domain).map((tool) => tool.metadata);
+    return this.filterByDomain(domain).map((tool) => enrichToolMetadata(tool));
   }
 }
 
