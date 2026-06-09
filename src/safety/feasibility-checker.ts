@@ -75,8 +75,10 @@ export function refineRelevantTools(
 
   if (/\b(cupom|cupons)\b/.test(normalized)) {
     if (/\b(desativ|inativ)\w*/.test(normalized)) {
-      ensure("coupons.list");
       ensure("coupons.deactivate");
+      if (!/\bcpn_[a-z0-9]+\b/.test(normalized)) {
+        ensure("coupons.list");
+      }
     }
     if (/\b(atualiz|edit|alter)\w*/.test(normalized)) {
       ensure("coupons.list");

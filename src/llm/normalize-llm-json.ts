@@ -1,3 +1,30 @@
+import { isParameterBinding } from "../agent/parameter-resolver.js";
+
+function hoistBindingsFromParameters(step: Record<string, unknown>): void {
+  const params = step.parameters;
+  if (!params || typeof params !== "object") return;
+
+  const bindings: Record<string, string> =
+    step.parameterBindings && typeof step.parameterBindings === "object"
+      ? { ...(step.parameterBindings as Record<string, string>) }
+      : {};
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null) {
+      delete (params as Record<string, unknown>)[key];
+      continue;
+    }
+    if (isParameterBinding(value)) {
+      bindings[key] = value.trim();
+      delete (params as Record<string, unknown>)[key];
+    }
+  }
+
+  if (Object.keys(bindings).length > 0) {
+    step.parameterBindings = bindings;
+  }
+}
+
 export function normalizeLlmObject(raw: Record<string, unknown>): Record<string, unknown> {
   const normalized = { ...raw };
 
@@ -45,6 +72,11 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
         normalized.status = "needs_clarification";
       }
     } else {
+      for (const step of steps) {
+        if (step && typeof step === "object") {
+          hoistBindingsFromParameters(step as Record<string, unknown>);
+        }
+      }
       normalized.plan = {
         intent: typeof normalized.intent === "string" ? normalized.intent : "executar pedido",
         steps,
@@ -69,13 +101,8 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
     }
     if (Array.isArray(plan.steps)) {
       for (const step of plan.steps) {
-        if (step && typeof step === "object" && "parameters" in step) {
-          const params = (step as Record<string, unknown>).parameters;
-          if (params && typeof params === "object") {
-            for (const [key, value] of Object.entries(params)) {
-              if (value === null) delete (params as Record<string, unknown>)[key];
-            }
-          }
+        if (step && typeof step === "object") {
+          hoistBindingsFromParameters(step as Record<string, unknown>);
         }
       }
     }

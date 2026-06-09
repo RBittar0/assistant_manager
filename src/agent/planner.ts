@@ -3,6 +3,8 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
+import { normalizeStepBindings } from "./parameter-resolver.js";
 import { applyDestructiveFlags } from "./plan-safety.js";
 import { formatToolForPlanner } from "../tools/enrich-metadata.js";
 import { logger } from "../utils/logger.js";
@@ -53,15 +55,21 @@ function validatePlan(plan: Plan, tools: ToolMetadata[]): string | null {
   return null;
 }
 
-function finalizePlanResult(result: PlanResult, tools: ToolMetadata[]): PlanResult {
+function finalizePlanResult(
+  result: PlanResult,
+  tools: ToolMetadata[],
+  userPrompt: string,
+): PlanResult {
   if (result.status !== "planned" || !result.plan) {
     return result;
   }
 
-  return {
-    ...result,
-    plan: applyDestructiveFlags(result.plan, tools),
-  };
+  const plan = applyDestructiveFlags(
+    applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+    tools,
+  );
+
+  return { ...result, plan };
 }
 
 function buildPlannerPrompt(input: PlannerInput): string {
@@ -85,7 +93,7 @@ ${catalog}
 Regras:
 1. Retorne JSON com: status, intent, ambiguityReasons, missingInformation, clarificationQuestion, refusalReason, plan.
 2. status="planned" somente se conseguir montar steps executáveis com as tools acima.
-3. status="needs_clarification" se faltar dado que não possa ser obtido via steps anteriores (ex: data/horário indefinidos, ambiguidade entre vários clientes homônimos). Nomes de cupom/cliente no pedido podem ser resolvidos com coupons.list ou clients.search + parameterBindings — não peça id nestes casos.
+3. status="needs_clarification" se faltar dado que não possa ser obtido via steps anteriores (ex: data/horário indefinidos, ambiguidade entre vários clientes homônimos). Nomes de cupom/cliente no pedido podem ser resolvidos com coupons.list ou clients.search + parameterBindings — não peça id nestes casos. Se o operador informar ID explícito (cpn_..., cli_..., grp_..., res_...), use-o literalmente em parameters e NÃO crie step de list/search só para obtê-lo.
 4. status="not_supported" se as tools não cobrem o pedido.
 5. Cada step precisa de: id, toolName, description, parameters, dependsOn, requiresConfirmation.
 6. Use parameterBindings para referenciar saídas de steps anteriores:
@@ -111,15 +119,17 @@ async function planWithLlm(
     parsed.status === "planned" && parsed.plan
       ? {
           intent: parsed.plan.intent,
-          steps: parsed.plan.steps.map((step) => ({
-            id: step.id,
-            toolName: step.toolName,
-            description: step.description,
-            parameters: step.parameters ?? {},
-            parameterBindings: step.parameterBindings,
-            dependsOn: step.dependsOn ?? [],
-            requiresConfirmation: step.requiresConfirmation ?? false,
-          })),
+          steps: parsed.plan.steps.map((step) =>
+            normalizeStepBindings({
+              id: step.id,
+              toolName: step.toolName,
+              description: step.description,
+              parameters: step.parameters ?? {},
+              parameterBindings: step.parameterBindings,
+              dependsOn: step.dependsOn ?? [],
+              requiresConfirmation: step.requiresConfirmation ?? false,
+            }),
+          ),
           risks: parsed.plan.risks ?? [],
           confirmationsRequired: parsed.plan.confirmationsRequired ?? [],
         }
@@ -156,6 +166,36 @@ function planWithRules(input: PlannerInput): PlanResult {
   const isListOnly = /\b(lista|listar|liste|quantos|quais|mostra|mostrar)\b/i.test(
     userPrompt,
   );
+
+  const couponIdMatch = userPrompt.match(/\b(cpn_[a-z0-9]+)\b/i);
+  if (
+    couponIdMatch &&
+    toolNames.has("coupons.deactivate") &&
+    /\b(desativ|inativ)\w*/i.test(userPrompt)
+  ) {
+    const couponId = couponIdMatch[1];
+    return {
+      status: "planned",
+      intent: `Desativar cupom ${couponId}`,
+      plan: {
+        intent: `Desativar cupom ${couponId}`,
+        steps: [
+          {
+            id: "deactivate",
+            toolName: "coupons.deactivate",
+            description: `Desativar cupom ${couponId}`,
+            parameters: { id: couponId },
+            dependsOn: [],
+            requiresConfirmation: true,
+          },
+        ],
+        risks: ["coupons.deactivate"],
+        confirmationsRequired: ["coupons.deactivate"],
+      },
+      ambiguityReasons: [],
+      missingInformation: [],
+    };
+  }
 
   if (isListOnly) {
     const listTool =
@@ -276,7 +316,11 @@ export async function createPlan(
 
   if (llm?.isConfigured()) {
     try {
-      const result = finalizePlanResult(await planWithLlm(input, llm), input.tools);
+      const result = finalizePlanResult(
+        await planWithLlm(input, llm),
+        input.tools,
+        input.userPrompt,
+      );
       logger.info("Planejamento concluído (LLM)", { status: result.status });
       return result;
     } catch (error) {
@@ -286,7 +330,11 @@ export async function createPlan(
     }
   }
 
-  const result = finalizePlanResult(planWithRules(input), input.tools);
+  const result = finalizePlanResult(
+    planWithRules(input),
+    input.tools,
+    input.userPrompt,
+  );
   logger.info("Planejamento concluído (regras)", { status: result.status });
   return result;
 }

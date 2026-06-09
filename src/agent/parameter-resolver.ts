@@ -7,6 +7,36 @@ export interface StepResultContext {
 
 const BINDING_PATTERN = /^\{\{steps\.([^.}]+)(?:\.(.+))?\}\}$/;
 
+export function isParameterBinding(value: unknown): value is string {
+  return (
+    typeof value === "string" && BINDING_PATTERN.test(value.trim())
+  );
+}
+
+/**
+ * Move valores {{steps...}} de parameters para parameterBindings.
+ * O LLM às vezes coloca bindings no lugar errado.
+ */
+export function normalizeStepBindings<T extends {
+  parameters: Record<string, unknown>;
+  parameterBindings?: Record<string, string>;
+}>(step: T): T {
+  const parameters = { ...step.parameters };
+  const bindings: Record<string, string> = { ...step.parameterBindings };
+
+  for (const [key, value] of Object.entries(parameters)) {
+    if (isParameterBinding(value)) {
+      bindings[key] = value.trim();
+      delete parameters[key];
+    }
+  }
+
+  const parameterBindings =
+    Object.keys(bindings).length > 0 ? bindings : step.parameterBindings;
+
+  return { ...step, parameters, parameterBindings };
+}
+
 function getByPath(data: unknown, path: string): unknown {
   if (!path) return data;
 
@@ -49,11 +79,12 @@ export function resolveStepParameters(
   parameterBindings: Record<string, string> | undefined,
   context: Map<string, StepResultContext>,
 ): Record<string, unknown> {
-  const resolved = { ...parameters };
+  const { parameters: literals, parameterBindings: bindings } =
+    normalizeStepBindings({ parameters, parameterBindings });
 
-  if (!parameterBindings) return resolved;
+  const resolved = { ...literals };
 
-  for (const [key, binding] of Object.entries(parameterBindings)) {
+  for (const [key, binding] of Object.entries(bindings ?? {})) {
     const value = resolveBinding(binding, context);
     if (value !== undefined) {
       resolved[key] = value;
