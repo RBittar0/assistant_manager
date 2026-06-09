@@ -147,7 +147,7 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "coupons.list":
     "Lista cupons (filtro opcional: status). Retorna id e name — use para localizar cupom pelo nome antes de desativar, atualizar ou consultar.",
   "coupons.create":
-    "Cria cupom com name, type (singleCode|uniqueCode) e benefitText.",
+    "Cria cupom com name, type (singleCode|uniqueCode) e benefitText. O name é formatado automaticamente (ex: 'Reativação 15%' → REATIVACAO15; padrão: BEMVINDO10, VOLTASEMPRE).",
   "coupons.assignGroup":
     "Distribui cupom para todos os clientes de um grupo (groupId). Retorna instâncias criadas.",
   "coupons.deactivate":

@@ -1,5 +1,7 @@
 import type { CouponsService } from "../../../api/services/coupons/coupons.service.js";
 import * as schemas from "../../../api/services/coupons/coupons.schemas.js";
+import { formatCouponName } from "../../../utils/coupon-name.js";
+import { logger } from "../../../utils/logger.js";
 import { createApiTool } from "../../factory.js";
 import type { AgentTool } from "../../../types/tool.js";
 
@@ -19,7 +21,16 @@ export function createCouponsTools(service: CouponsService): AgentTool[] {
       domain: "cupons",
       destructive: false,
       inputSchema: schemas.createSchema,
-      handler: (input) => service.create(input),
+      handler: (input) => {
+        const name = formatCouponName(input.name);
+        if (name !== input.name) {
+          logger.info("Nome do cupom formatado", {
+            original: input.name,
+            formatted: name,
+          });
+        }
+        return service.create({ ...input, name });
+      },
     }),
     createApiTool({
       operationId: "coupons.analytics",

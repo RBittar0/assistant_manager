@@ -3,6 +3,7 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
 import { applyDestructiveFlags } from "./plan-safety.js";
@@ -64,9 +65,11 @@ function finalizePlanResult(
     return result;
   }
 
-  const plan = applyDestructiveFlags(
-    applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
-    tools,
+  const plan = normalizePlanParameters(
+    applyDestructiveFlags(
+      applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+      tools,
+    ),
   );
 
   return { ...result, plan };
@@ -103,7 +106,8 @@ Regras:
 7. parameters contém apenas valores literais; bindings vão em parameterBindings.
 8. Steps destrutivos devem ter requiresConfirmation=true.
 9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
-10. Não invente tools nem campos de input que não existam no catálogo.`;
+10. Não invente tools nem campos de input que não existam no catálogo.
+11. Em coupons.create, escolha um name descritivo em linguagem natural (ex: "Reativação 15%", "Volta sempre"). O sistema formata automaticamente para o padrão do CRM (BEMVINDO10, VOLTASEMPRE, ANIVERSARIO): maiúsculas, sem espaços, número do desconto no final quando houver.`;
 }
 
 async function planWithLlm(

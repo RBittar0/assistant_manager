@@ -1,3 +1,4 @@
+import { normalizeStepParameters } from "./plan-parameters.js";
 import { resolveStepParameters } from "./parameter-resolver.js";
 import type { Plan } from "../types/plan.js";
 import type { ToolExecutionResult } from "../types/tool.js";
@@ -97,10 +98,13 @@ async function executeStep(
     };
   }
 
-  const resolvedParameters = resolveStepParameters(
-    step.parameters,
-    step.parameterBindings,
-    context,
+  const resolvedParameters = normalizeStepParameters(
+    step.toolName,
+    resolveStepParameters(
+      step.parameters,
+      step.parameterBindings,
+      context,
+    ),
   );
 
   const parsed = tool.inputSchema.safeParse(resolvedParameters);
