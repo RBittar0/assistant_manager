@@ -144,7 +144,7 @@ function planWithRules(input: PlannerInput): PlanResult {
   const { userPrompt, tools } = input;
   const toolNames = new Set(tools.map((tool) => tool.name));
 
-  const isListOnly = /\b(lista|listar|quantos|quais|mostra|mostrar)\b/i.test(
+  const isListOnly = /\b(lista|listar|liste|quantos|quais|mostra|mostrar)\b/i.test(
     userPrompt,
   );
 

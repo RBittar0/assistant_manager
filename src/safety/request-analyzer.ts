@@ -73,7 +73,7 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
     };
   }
 
-  const isReadOnlyQuery = /\b(lista|listar|quantos|quais|mostra|mostrar|ver|consulta|consultar)\b/i.test(
+  const isReadOnlyQuery = /\b(lista|listar|liste|quantos|quais|mostra|mostrar|ver|consulta|consultar)\b/i.test(
     userPrompt,
   );
 

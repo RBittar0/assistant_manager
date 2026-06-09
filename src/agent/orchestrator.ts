@@ -109,10 +109,10 @@ export class Orchestrator {
       return { analysis, planResult, execution: null };
     }
 
-    // Fase 3: confirmação para operações destrutivas
+    // Fase 3: confirmação só se o plano incluir steps destrutivos
     const needsConfirmation =
-      analysis.status === "requires_confirmation" ||
-      planResult.plan.confirmationsRequired.length > 0;
+      planResult.plan.confirmationsRequired.length > 0 ||
+      planResult.plan.steps.some((step) => step.requiresConfirmation);
 
     if (needsConfirmation && !options.confirmed) {
       console.log(
