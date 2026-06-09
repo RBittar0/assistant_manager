@@ -2,15 +2,37 @@ import type { ToolMetadata } from "../types/tool.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 
 const DOMAIN_KEYWORDS: Record<string, string[]> = {
-  clientes: ["cliente", "clientes", "cadastro", "fidelidade"],
-  reservas: ["reserva", "reservas", "mesa", "mesas", "remarcar", "remarca"],
+  clientes: ["cliente", "clientes", "cadastro", "fidelidade", "inativos"],
+  reservas: [
+    "reserva",
+    "reservas",
+    "mesa",
+    "mesas",
+    "remarcar",
+    "remarca",
+    "agendamento",
+    "agenda",
+  ],
   pedidos: ["pedido", "pedidos", "comanda"],
   cupons: ["cupom", "cupons", "desconto"],
-  promocoes: ["promoção", "promocao", "promoções", "promocoes"],
-  delivery: ["delivery", "entrega"],
+  promocoes: [
+    "promoção",
+    "promocao",
+    "promoções",
+    "promocoes",
+    "campanha",
+  ],
+  delivery: ["delivery", "entrega", "pausa"],
   ifood: ["ifood", "i-food"],
-  loja: ["loja", "cardápio", "cardapio", "prato", "menu"],
-  analytics: ["relatório", "relatorio", "analytics", "gastaram", "métrica"],
+  loja: ["loja", "cardápio", "cardapio", "prato", "menu", "funcionamento"],
+  analytics: [
+    "relatório",
+    "relatorio",
+    "analytics",
+    "gastaram",
+    "métrica",
+    "faturamento",
+  ],
 };
 
 export function matchToolsByPrompt(

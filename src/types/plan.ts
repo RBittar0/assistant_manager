@@ -3,6 +3,7 @@ export interface PlanStep {
   toolName: string;
   description: string;
   parameters: Record<string, unknown>;
+  parameterBindings?: Record<string, string>;
   dependsOn: string[];
   requiresConfirmation: boolean;
 }

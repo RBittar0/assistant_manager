@@ -70,20 +70,49 @@ Toda chamada HTTP à API passa por `DionisioClient`. Tools nunca usam `fetch` di
 
 ```txt
 src/
-  agent/          # orquestração, planejamento e execução
-  api/            # cliente HTTP e services
-  llm/            # cliente OpenRouter
-  safety/         # análise inicial e guardas de segurança
-  tools/          # registry e definições de tools
-  types/          # tipos compartilhados
-  utils/          # env, logger
+  agent/                    # orquestração, planejamento e execução
+  api/
+    dionisio-client.ts      # HTTP centralizado
+    services/               # por domínio (clients, reservations, ...)
+  llm/                      # cliente OpenRouter
+  safety/                   # análise inicial e guardas de segurança
+  tools/
+    definitions/            # tools por domínio
+    factory.ts              # wrapper tool → service
+    registry.ts
+  types/
+  utils/
+scripts/
+  generate-integration.mjs    # gera services/tools do openapi.json
+```
+
+## Integração com a API
+
+Todas as 61 operações do Swagger estão integradas, organizadas por domínio:
+
+```txt
+src/api/services/<domínio>/     # chamadas HTTP (1 método ≈ 1 operationId)
+src/tools/definitions/<domínio>/ # tools expostas ao agente
+```
+
+Fluxo interno: **Tool → Service → DionisioClient → API**
+
+Teste rápido de integração:
+
+```bash
+npm run dev -- --test-api
+```
+
+Regenerar services/tools a partir do OpenAPI:
+
+```bash
+node scripts/generate-integration.mjs
 ```
 
 ## Limitações atuais
 
-- Tools mockadas (endpoints reais serão adicionados na próxima etapa)
-- `docs/API_ENDPOINTS.md` ainda é placeholder
-- Planejamento e execução completos serão implementados após mapear a API
+- Planner LLM e execução multi-step completos ainda em evolução
+- Bindings entre steps (`parameterBindings`) já suportados no executor
 
 ## Documentação
 

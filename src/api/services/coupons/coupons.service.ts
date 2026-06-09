@@ -1,0 +1,95 @@
+import type { DionisioClient } from "../../dionisio-client.js";
+import { buildUrl, splitInput } from "../http-helpers.js";
+import type { listInput } from "./coupons.schemas.js";
+import type { createInput } from "./coupons.schemas.js";
+import type { analyticsInput } from "./coupons.schemas.js";
+import type { instancesInput } from "./coupons.schemas.js";
+import type { assignGroupInput } from "./coupons.schemas.js";
+import type { deactivateInput } from "./coupons.schemas.js";
+import type { getInput } from "./coupons.schemas.js";
+import type { updateInput } from "./coupons.schemas.js";
+
+export class CouponsService {
+  constructor(private readonly client: DionisioClient) {}
+
+  async list(input: listInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      [],
+      ["status"],
+    );
+    return this.client.get(buildUrl("/coupons", { path, query }));
+  }
+
+  async create(input: createInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      [],
+      [],
+    );
+    return this.client.post(
+      buildUrl("/coupons", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+
+  async analytics(input: analyticsInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.get(buildUrl("/coupons/{id}/analytics", { path, query }));
+  }
+
+  async instances(input: instancesInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      ["state"],
+    );
+    return this.client.get(buildUrl("/coupons/{id}/instances", { path, query }));
+  }
+
+  async assignGroup(input: assignGroupInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.post(
+      buildUrl("/coupons/{id}/assign-group", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+
+  async deactivate(input: deactivateInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.post(buildUrl("/coupons/{id}/deactivate", { path, query }));
+  }
+
+  async get(input: getInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.get(buildUrl("/coupons/{id}", { path, query }));
+  }
+
+  async update(input: updateInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.patch(
+      buildUrl("/coupons/{id}", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+}

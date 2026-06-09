@@ -1,10 +1,12 @@
+import type { DionisioClient } from "../api/dionisio-client.js";
+import { DionisioServices } from "../api/services/index.js";
 import type { AgentTool, ToolMetadata } from "../types/tool.js";
-import { mockTools } from "./definitions/mock-tools.js";
+import { createAllTools } from "./definitions/index.js";
 
 export class ToolRegistry {
   private readonly tools = new Map<string, AgentTool>();
 
-  constructor(tools: AgentTool[] = mockTools) {
+  constructor(tools: AgentTool[]) {
     for (const tool of tools) {
       this.register(tool);
     }
@@ -41,6 +43,7 @@ export class ToolRegistry {
   }
 }
 
-export function createDefaultRegistry(): ToolRegistry {
-  return new ToolRegistry(mockTools);
+export function createDefaultRegistry(client: DionisioClient): ToolRegistry {
+  const services = new DionisioServices(client);
+  return new ToolRegistry(createAllTools(services));
 }
