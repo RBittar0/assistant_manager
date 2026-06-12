@@ -107,6 +107,19 @@ async function executeStep(
     ),
   );
 
+  const unresolvedBindings = resolvedParameters.__unresolvedBindings;
+  if (Array.isArray(unresolvedBindings) && unresolvedBindings.length > 0) {
+    delete resolvedParameters.__unresolvedBindings;
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        success: false,
+        error: `Parâmetro(s) não resolvido(s) a partir de steps anteriores: ${unresolvedBindings.join(", ")}.`,
+      },
+    };
+  }
+
   const parsed = tool.inputSchema.safeParse(resolvedParameters);
   if (!parsed.success) {
     return {

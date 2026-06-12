@@ -164,12 +164,20 @@ export function resolveStepParameters(
     normalizeStepBindings({ parameters, parameterBindings });
 
   const resolved = { ...literals };
+  const unresolvedBindings: string[] = [];
 
   for (const [key, binding] of Object.entries(bindings ?? {})) {
     const value = resolveBinding(binding, context);
-    if (value !== undefined) {
-      resolved[key] = value;
+    if (value === undefined) {
+      unresolvedBindings.push(key);
+      continue;
     }
+    resolved[key] = value;
+  }
+
+  if (unresolvedBindings.length > 0) {
+    (resolved as Record<string, unknown>).__unresolvedBindings =
+      unresolvedBindings;
   }
 
   return resolved;

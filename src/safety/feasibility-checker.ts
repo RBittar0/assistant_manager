@@ -99,6 +99,20 @@ export function refineRelevantTools(
     }
   }
 
+  if (/\b(agendamento|agendamentos|reserva|reservas)\b/.test(normalized)) {
+    ensure("reservations.list");
+    if (!/\bcli_[a-z0-9]+\b/.test(normalized)) {
+      ensure("clients.search");
+      ensure("clients.reservations");
+    }
+  }
+
+  if (/\b(confirma|confirmar)\b/.test(normalized) && /\breserv/.test(normalized)) {
+    ensure("reservations.confirm");
+    ensure("clients.search");
+    ensure("reservations.list");
+  }
+
   return [...refined];
 }
 

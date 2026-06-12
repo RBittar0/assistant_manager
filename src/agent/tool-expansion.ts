@@ -15,6 +15,12 @@ export function expandRelatedTools(toolNames: string[]): string[] {
   if (needsClientLookup) {
     expanded.add("clients.search");
     expanded.add("clients.list");
+    expanded.add("reservations.list");
+  }
+
+  if (expanded.has("reservations.list")) {
+    expanded.add("clients.search");
+    expanded.add("clients.reservations");
   }
 
   if (expanded.has("coupons.deactivate")) {

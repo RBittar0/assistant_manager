@@ -1,3 +1,110 @@
+const CLIENT_ID_PATTERN = /\bcli_[a-z0-9]+\b/i;
+
+/** Nomes comuns sem acento → forma usada na busca da API */
+const PT_FIRST_NAME_ACCENTS: Record<string, string> = {
+  joao: "João",
+  jose: "José",
+  maria: "Maria",
+  ana: "Ana",
+  pedro: "Pedro",
+  paulo: "Paulo",
+  lucas: "Lucas",
+  marcos: "Marcos",
+  renata: "Renata",
+  camila: "Camila",
+};
+
+export function normalizeClientSearchName(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return trimmed;
+
+  const parts = trimmed.split(/\s+/);
+  const normalized = parts.map((part) => {
+    const key = part
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+    return PT_FIRST_NAME_ACCENTS[key] ?? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+  });
+
+  return normalized.join(" ");
+}
+
+/**
+ * Extrai nome de cliente citado no pedido (não ID cli_...).
+ * Ex.: "o joao possui agendamento?" → João
+ */
+export function extractClientNameFromPrompt(userPrompt: string): string | null {
+  if (CLIENT_ID_PATTERN.test(userPrompt)) return null;
+
+  const patterns = [
+    /\b(?:confirma|confirmar)\s+(?:a\s+)?reserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)/i,
+    /\breserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:para|pra)\b/i,
+    /\b(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:para|pra)\s+amanh/i,
+    /\b(?:o|a)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:possui|tem|possuem|tinha)\b/i,
+    /\bcliente\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)/i,
+    /\b(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:agendamento|reserva)/i,
+    /\b([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:possui|tem)\s+(?:algum\s+)?(?:agendamento|reserva)/i,
+  ];
+
+  const stopWords = new Set(["algum", "alguma", "o", "a", "e", "reserva", "reservas"]);
+  const trailingStopWords = new Set([
+    "para",
+    "pra",
+    "pro",
+    "na",
+    "no",
+    "em",
+    "de",
+    "do",
+    "da",
+    "amanha",
+    "amanhã",
+    "hoje",
+    "ontem",
+  ]);
+
+  for (const pattern of patterns) {
+    const match = userPrompt.match(pattern);
+    if (match?.[1]) {
+      const words = match[1].trim().split(/\s+/);
+      const kept: string[] = [];
+      for (const word of words) {
+        const key = word
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/\p{M}/gu, "");
+        if (trailingStopWords.has(key)) break;
+        kept.push(word);
+      }
+      const raw = kept.join(" ").trim();
+      if (!raw || stopWords.has(raw.toLowerCase())) continue;
+      return normalizeClientSearchName(raw);
+    }
+  }
+
+  return null;
+}
+
+export function promptAsksConfirmReservation(userPrompt: string): boolean {
+  return (
+    /\b(confirma|confirmar)\b/i.test(userPrompt) &&
+    /\b(reserva|reservas|agendamento)\b/i.test(userPrompt)
+  );
+}
+
+export function promptAsksClientReservations(userPrompt: string): boolean {
+  if (promptAsksConfirmReservation(userPrompt)) return false;
+
+  if (!/\b(agendamento|agendamentos|reserva|reservas)\b/i.test(userPrompt)) {
+    return false;
+  }
+  return (
+    extractClientNameFromPrompt(userPrompt) !== null ||
+    /\b(?:o|a)\s+[A-Za-zÀ-ú]+\b/i.test(userPrompt)
+  );
+}
+
 export function promptAsksNeverUsedCoupon(userPrompt: string): boolean {
   return /\bnunca\s+usaram?\s+cupom|\bnunca\s+usou\s+cupom|\bsem\s+usar\s+cupom|\bn[aã]o\s+usaram?\s+cupom|\bnao\s+usaram?\s+cupom/i.test(
     userPrompt,

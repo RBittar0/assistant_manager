@@ -1,5 +1,30 @@
 import { isParameterBinding } from "../agent/parameter-resolver.js";
 
+function normalizeDependsOn(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string");
+  }
+  if (typeof value === "string" && value.length > 0) {
+    return [value];
+  }
+  return [];
+}
+
+function normalizeStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string");
+  }
+  if (typeof value === "string" && value.length > 0) {
+    return [value];
+  }
+  return [];
+}
+
+function normalizePlanStep(step: Record<string, unknown>): void {
+  hoistBindingsFromParameters(step);
+  step.dependsOn = normalizeDependsOn(step.dependsOn);
+}
+
 function hoistBindingsFromParameters(step: Record<string, unknown>): void {
   const params = step.parameters;
   if (!params || typeof params !== "object") return;
@@ -50,6 +75,10 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
 
   if (normalized.missingInformation === undefined) {
     normalized.missingInformation = [];
+  } else {
+    normalized.missingInformation = normalizeStringArray(
+      normalized.missingInformation,
+    );
   }
 
   if (normalized.destructiveOperations === undefined) {
@@ -74,7 +103,7 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
     } else {
       for (const step of steps) {
         if (step && typeof step === "object") {
-          hoistBindingsFromParameters(step as Record<string, unknown>);
+          normalizePlanStep(step as Record<string, unknown>);
         }
       }
       normalized.plan = {
@@ -102,7 +131,7 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
     if (Array.isArray(plan.steps)) {
       for (const step of plan.steps) {
         if (step && typeof step === "object") {
-          hoistBindingsFromParameters(step as Record<string, unknown>);
+          normalizePlanStep(step as Record<string, unknown>);
         }
       }
     }

@@ -3,8 +3,9 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
-import { applyTopSpendersPlanFromPrompt } from "./client-plan.js";
+import { applyClientReservationLookupFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyCouponNameFromPrompt } from "./coupon-plan.js";
+import { formatDateContextForPrompt } from "../utils/date-context.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
@@ -63,24 +64,31 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
-  if (result.status !== "planned" || !result.plan) {
-    return result;
+  const resolved = applyConfirmReservationPlanFromPrompt(
+    applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+    userPrompt,
+    tools,
+  );
+
+  if (resolved.status !== "planned" || !resolved.plan) {
+    return resolved;
   }
 
   const plan = normalizePlanParameters(
     applyDestructiveFlags(
       applyTopSpendersPlanFromPrompt(
         applyCouponNameFromPrompt(
-          applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+          applyLiteralIdsFromPrompt(resolved.plan, userPrompt, tools),
           userPrompt,
         ),
         userPrompt,
       ),
       tools,
     ),
+    userPrompt,
   );
 
-  return { ...result, plan };
+  return { ...resolved, plan };
 }
 
 function buildPlannerPrompt(input: PlannerInput): string {
@@ -90,6 +98,8 @@ function buildPlannerPrompt(input: PlannerInput): string {
     .map((tool) => tool.name);
 
   return `Você é o planejador do Dionísio Assistant. Crie um plano de execução em JSON.
+
+${formatDateContextForPrompt()}
 
 Pedido do operador:
 "${input.userPrompt}"
@@ -118,7 +128,11 @@ Regras:
 9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
 10. Não invente tools nem campos de input que não existam no catálogo.
 11. Em coupons.create, se o operador informar o nome do cupom (ex: "cupom TESTE40"), use exatamente esse nome no campo name. Caso contrário, escolha um name descritivo — o sistema formata para o padrão do CRM (BEMVINDO10, VOLTASEMPRE): maiúsculas, sem espaços.
-12. clients.topSpenders retorna items[] com client{name,...}, spent e couponsUsed. Se o pedido combina gasto mínimo com "nunca usaram cupom", use APENAS clients.topSpenders e filtre couponsUsed === 0 — NÃO chame coupons.instances nem clients.list para verificar uso de cupom.`;
+12. clients.topSpenders retorna items[] com client{name,...}, spent e couponsUsed. Se o pedido combina gasto mínimo com "nunca usaram cupom", use APENAS clients.topSpenders e filtre couponsUsed === 0 — NÃO chame coupons.instances nem clients.list para verificar uso de cupom.
+13. Agendamentos/reservas por nome de cliente (ex: "o João possui agendamento?"): use clients.search com o nome citado → reservations.list ou clients.reservations com clientId/id via binding. NÃO peça cli_... ao operador.
+14. Para filtrar reservas por dia ("quinta-feira", "amanhã"), calcule a data ISO (YYYY-MM-DD) a partir da data de referência acima e use em reservations.list.parameters.date quando disponível.
+15. Confirmar reserva por nome (ex: "confirma a reserva do Rafael para amanhã"): clients.search → reservations.list com date + clientId → reservations.confirm com id via binding. NÃO peça res_... ao operador. dependsOn deve ser array, ex: ["step-anterior"].
+16. Em reservations.create, informe adults/children/clientId/areaId; NÃO calcule start manualmente — o sistema deriva o timestamp a partir da data relativa e horário citados no pedido.`;
 }
 
 async function planWithLlm(

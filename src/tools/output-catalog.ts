@@ -164,6 +164,8 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
     "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo (ex: grp_inativos).",
   "clients.topSpenders":
     "Ranking de clientes por gasto (period, minSpent). Cada item traz spent e couponsUsed — para 'nunca usaram cupom', basta filtrar couponsUsed === 0; não use coupons.instances.",
+  "clients.reservations":
+    "Reservas/agendamentos de um cliente por id (cli_...). Use após clients.search quando o operador citar o nome.",
   "reservations.list":
     "Lista reservas. Filtre por date (YYYY-MM-DD), status ou clientId obtido de clients.search.",
   "reservations.availability":

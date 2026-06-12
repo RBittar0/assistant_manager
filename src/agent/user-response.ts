@@ -3,6 +3,13 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { ConsensusResult } from "../safety/consensus-validator.js";
 import type { PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
+import {
+  formatReservationForUser,
+  formatReservationSummary,
+  formatReservationsData,
+} from "../utils/format-reservation.js";
+import { formatDateContextForPrompt } from "../utils/date-context.js";
+import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
 export interface UserResponseInput {
@@ -119,7 +126,18 @@ function summarizeStep(entry: ExecutionResult): string {
       return `**${total}** cliente(s) no ranking de gasto.`;
     }
 
-    case "clients.search":
+    case "clients.search": {
+      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
+      const names = asArray(data?.items)
+        .map(itemName)
+        .filter((name): name is string => Boolean(name))
+        .slice(0, 5);
+      const namesPart = names.length > 0 ? `: ${names.join(", ")}` : "";
+      const homonym =
+        total > 1 ? " (vários homônimos — resultado usa o primeiro)" : "";
+      return `**${total}** cliente(s) encontrado(s)${namesPart}${homonym}.`;
+    }
+
     case "clients.list": {
       const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
       const names = asArray(data?.items)
@@ -130,13 +148,37 @@ function summarizeStep(entry: ExecutionResult): string {
       return `**${total}** cliente(s)${namesPart}`;
     }
 
+    case "clients.reservations":
     case "reservations.list": {
-      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
-      return `**${total}** reserva(s) encontrada(s).`;
+      const items = asArray(data?.items);
+      const total = typeof data?.total === "number" ? data.total : items.length;
+      if (total === 0) return `Nenhuma reserva encontrada.`;
+      if (items.length === 1) {
+        return `1 reserva: ${formatReservationSummary(items[0])}.`;
+      }
+      const preview = items
+        .slice(0, 3)
+        .map((item) => formatReservationSummary(item))
+        .join("; ");
+      const suffix = items.length > 3 ? ` (+${items.length - 3} outras)` : "";
+      return `**${total}** reserva(s): ${preview}${suffix}`;
     }
 
     case "reservations.reschedule":
       return `Reserva remarcada com sucesso.`;
+
+    case "reservations.create": {
+      if (data) {
+        return `Reserva criada: ${formatReservationForUser(data)}.`;
+      }
+      return "Reserva criada.";
+    }
+
+    case "reservations.confirm": {
+      const id = data?.id ?? "reserva";
+      const status = data?.status ?? "confirmed";
+      return `Reserva **${id}** confirmada (status: ${status}).`;
+    }
 
     case "store.get": {
       const name = data?.name;
@@ -156,16 +198,29 @@ function summarizeStep(entry: ExecutionResult): string {
   }
 }
 
+function formatExecutionDetail(entry: ExecutionResult): string {
+  if (!entry.result.success) {
+    return entry.result.error ?? "erro desconhecido";
+  }
+
+  if (
+    entry.toolName === "clients.reservations" ||
+    entry.toolName === "reservations.list"
+  ) {
+    return formatReservationsData(entry.result.data);
+  }
+
+  return JSON.stringify(entry.result.data);
+}
+
 function buildExecutionContext(input: UserResponseInput): string {
   if (!input.execution?.length) return "Nenhum step executado.";
 
   return input.execution
     .map((entry) => {
       const status = entry.result.success ? "sucesso" : "falha";
-      const detail = entry.result.success
-        ? JSON.stringify(entry.result.data)
-        : entry.result.error;
-      return `- ${entry.toolName} (${status}): ${detail}`;
+      const detail = formatExecutionDetail(entry);
+      return `- ${entry.toolName} (${status}):\n${detail}`;
     })
     .join("\n");
 }
@@ -270,6 +325,8 @@ async function buildUserResponseWithLlm(
 ): Promise<string> {
   const prompt = `Você é o Dionísio Assistant. Escreva a resposta final ao operador em português, clara e concisa.
 
+${formatDateContextForPrompt()}
+
 Pedido do operador:
 "${input.userPrompt}"
 
@@ -291,6 +348,8 @@ ${buildExecutionContext(input)}
 Regras:
 - Responda em 1–4 frases curtas, ou bullets se houver vários resultados.
 - Use apenas dados presentes nos resultados — não invente.
+- Datas/horários já vêm formatados (início/término) — use exatamente esses valores, sem placeholders.
+- Ao comparar reservas com dias relativos ("quinta-feira"), use a data de referência acima — não invente outra data.
 - Se houve falha, diga o que funcionou e o que não funcionou.
 - Se precisar de esclarecimento ou pedido foi recusado, pergunte ou explique diretamente.
 - Tom profissional e direto, sem JSON.`;
@@ -303,6 +362,23 @@ export async function buildUserResponse(
   input: UserResponseInput,
   llm?: OpenRouterClient,
 ): Promise<string> {
+  const reservationCreateResponse = tryBuildReservationCreateResponse(
+    input.execution,
+  );
+  if (reservationCreateResponse) {
+    logger.info("Resposta ao usuário gerada (regras — criação de reserva)");
+    return reservationCreateResponse;
+  }
+
+  const reservationDateResponse = tryBuildReservationDateResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (reservationDateResponse) {
+    logger.info("Resposta ao usuário gerada (regras — data da reserva)");
+    return reservationDateResponse;
+  }
+
   if (llm?.isConfigured()) {
     try {
       const message = await buildUserResponseWithLlm(input, llm);
