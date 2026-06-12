@@ -88,6 +88,17 @@ export function refineRelevantTools(
       ensure("coupons.list");
       ensure("coupons.get");
     }
+    if (/\b(crie|criar|nova|novo)\b/.test(normalized)) {
+      ensure("coupons.create");
+    }
+  }
+
+  if (
+    /\b(campanha|reativ)\w*/.test(normalized) &&
+    /\binativ\w*/.test(normalized)
+  ) {
+    ensure("clients.inactive");
+    ensure("coupons.create");
   }
 
   if (/\b(cliente|clientes)\b/.test(normalized)) {
@@ -148,6 +159,13 @@ export function shouldDeferClarificationToPlanner(userPrompt: string): boolean {
     /\b(?:quando|qual|que\s+horas?|listar?|mostr\w*|ver|consult\w*)\b/.test(
       normalized,
     )
+  ) {
+    return true;
+  }
+
+  if (
+    /\b(campanha|reativ)\w*/.test(normalized) &&
+    /\binativ\w*/.test(normalized)
   ) {
     return true;
   }

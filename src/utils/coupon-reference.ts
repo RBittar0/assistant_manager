@@ -31,6 +31,7 @@ export function extractCouponDiscountHintFromPrompt(
   const patterns = [
     /\bcupom\s+de\s+(\d+%)/i,
     /\bcupom\s+(?:com\s+)?(\d+%)\s+de\s+desconto/i,
+    /\b(?:um\s+)?cupom\s+(?:de\s+)?(\d+%)/i,
     /\bdesconto\s+de\s+(\d+%)/i,
     /\b(\d+%)\s+de\s+desconto/i,
   ];
@@ -127,4 +128,32 @@ export function normalizeCouponListStatus(
   }
 
   return normalized;
+}
+
+export function promptAsksReactivationCampaign(userPrompt: string): boolean {
+  const normalized = userPrompt.toLowerCase();
+  return (
+    /\b(campanha|reativ)\w*/.test(normalized) &&
+    /\binativ\w*/.test(normalized) &&
+    /\b(cupom|desconto|\d+%)/.test(normalized)
+  );
+}
+
+/** Dias sem visita citados no pedido (ex.: "inativos há 60 dias"). */
+export function extractInactiveDaysFromPrompt(userPrompt: string): number | null {
+  const patterns = [
+    /\binativ\w*[^.]{0,40}?\b(\d+)\s*dias?\b/i,
+    /\bh[aá]\s*(\d+)\s*dias?\b/i,
+    /\b(\d+)\s*dias?\s+(?:sem\s+visita|inativ)/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = userPrompt.match(pattern);
+    if (match?.[1]) {
+      const days = Number.parseInt(match[1], 10);
+      if (days > 0) return days;
+    }
+  }
+
+  return null;
 }

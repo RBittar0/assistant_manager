@@ -146,6 +146,7 @@ export class Orchestrator {
     const planResult = await createPlan(
       { userPrompt, analysis, tools: candidateTools },
       this.llm,
+      this.registry.listMetadata(),
     );
 
     this.emitPanel(logSink, "\n--- Plano ---\n", buildPlanResponse(planResult));

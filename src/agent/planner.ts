@@ -5,19 +5,20 @@ import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
 import { applyClientReservationLookupFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyCreateReservationPlanFromPrompt, applyRescheduleReservationPlanFromPrompt } from "./reservation-plan.js";
-import { applyCouponNameFromPrompt } from "./coupon-plan.js";
-import { formatAgentContextForPrompt } from "../utils/agent-context.js";
+import { applyCouponNameFromPrompt, applyReactivationCampaignPlanFromPrompt } from "./coupon-plan.js";
+import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
 import { applyDestructiveFlags } from "./plan-safety.js";
-import { formatToolForPlanner } from "../tools/enrich-metadata.js";
 import { logger } from "../utils/logger.js";
 
 export interface PlannerInput {
   userPrompt: string;
   analysis: RequestAnalysisResult;
   tools: ToolMetadata[];
+  /** Segunda passagem após needs_clarification — catálogo completo. */
+  clarificationRetry?: PlannerPromptInput["clarificationRetry"];
 }
 
 const planStepSchema = z.object({
@@ -65,10 +66,14 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
-  const resolved = applyRescheduleReservationPlanFromPrompt(
-    applyCreateReservationPlanFromPrompt(
-      applyConfirmReservationPlanFromPrompt(
-        applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+  const resolved = applyReactivationCampaignPlanFromPrompt(
+    applyRescheduleReservationPlanFromPrompt(
+      applyCreateReservationPlanFromPrompt(
+        applyConfirmReservationPlanFromPrompt(
+          applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+          userPrompt,
+          tools,
+        ),
         userPrompt,
         tools,
       ),
@@ -98,53 +103,6 @@ function finalizePlanResult(
   );
 
   return { ...resolved, plan };
-}
-
-function buildPlannerPrompt(input: PlannerInput): string {
-  const catalog = input.tools.map(formatToolForPlanner).join("\n\n");
-  const destructive = input.tools
-    .filter((tool) => tool.destructive)
-    .map((tool) => tool.name);
-
-  return `Você é o planejador do Dionísio Assistant. Crie um plano de execução em JSON.
-
-${formatAgentContextForPrompt()}
-
-Pedido do operador:
-"${input.userPrompt}"
-
-Intenção detectada na análise prévia: ${input.analysis.intent}
-Tools candidatas (use APENAS estas): ${input.tools.map((t) => t.name).join(", ")}
-Operações destrutivas no catálogo: ${destructive.join(", ") || "nenhuma"}
-
-Catálogo detalhado:
-${catalog}
-
-Regras:
-1. Retorne JSON com: status, intent, ambiguityReasons, missingInformation, clarificationQuestion, refusalReason, plan.
-2. status="planned" somente se conseguir montar steps executáveis com as tools acima.
-3. status="needs_clarification" se faltar dado que não possa ser obtido via steps anteriores (ex: data/horário indefinidos, ambiguidade entre vários clientes homônimos). Nomes de cupom/cliente no pedido podem ser resolvidos com coupons.list ou clients.search + parameterBindings — não peça id nestes casos. Se o operador informar ID explícito (cpn_..., cli_..., grp_..., res_...), use-o literalmente em parameters e NÃO crie step de list/search só para obtê-lo.
-4. status="not_supported" se as tools não cobrem o pedido.
-5. Cada step precisa de: id, toolName, description, parameters, dependsOn, requiresConfirmation.
-6. Use parameterBindings para referenciar saídas de steps anteriores:
-   Formato: "{{steps.<step-id>.data.<caminho>}}"
-   Exemplo cliente: "{{steps.find-client.data.items[0].id}}"
-   Exemplo cupom por nome: coupons.list → "{{steps.<list-id>.data.items[?name=TESTE15].id}}"
-   Exemplo cupom por desconto: coupons.list → "{{steps.<list-id>.data.items[?benefit.text~=66%].id}}"
-   Filtro status em coupons.list: use "active" ou "inactive" (não "ativo"/"inativo").
-7. parameters contém apenas valores literais; bindings vão em parameterBindings.
-8. Steps destrutivos devem ter requiresConfirmation=true.
-9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
-10. Não invente tools nem campos de input que não existam no catálogo.
-11. Em coupons.create, se o operador informar o nome do cupom (ex: "cupom TESTE40"), use exatamente esse nome no campo name. Caso contrário, escolha um name descritivo — o sistema formata para o padrão do CRM (BEMVINDO10, VOLTASEMPRE): maiúsculas, sem espaços.
-12. clients.topSpenders retorna items[] com client{name,...}, spent e couponsUsed. Se o pedido combina gasto mínimo com "nunca usaram cupom", use APENAS clients.topSpenders e filtre couponsUsed === 0 — NÃO chame coupons.instances nem clients.list para verificar uso de cupom.
-13. Agendamentos/reservas por nome de cliente (ex: "o João possui agendamento?", "quando é a reserva de Rafael?"): use clients.search com o nome citado → reservations.list ou clients.reservations com clientId/id via binding. NÃO peça telefone nem cli_... ao operador.
-14. Para filtrar reservas por dia ("quinta-feira", "amanhã"), calcule a data ISO (YYYY-MM-DD) a partir da data de referência acima e use em reservations.list.parameters.date quando disponível.
-15. Confirmar reserva por nome (ex: "confirma a reserva do Rafael para amanhã"): clients.search → reservations.list com date + clientId → reservations.confirm com id via binding. NÃO peça res_... ao operador. dependsOn deve ser array, ex: ["step-anterior"].
-16. Em reservations.create, informe adults/children/clientId/areaId; NÃO calcule start manualmente — o sistema deriva o timestamp a partir da data relativa e horário citados no pedido. Para reservar por NOME de cliente, use clients.search → reservations.availability (opcional) → reservations.create com clientId via binding — NÃO peça telefone se o cliente já está cadastrado.
-17. areaId opcional: area_salao (salão), area_varanda (varanda), area_mezanino (mezanino).
-18. Reagendar por nome (ex: "reagende a reserva do Rafael da quinta pro domingo", "reagende o proximo agendamento do Rafael para amanha no mesmo horario"): clients.search → reservations.list (date da origem, ou sem date se for "proximo agendamento") + clientId → reservations.reschedule com id via binding. O novo horário mantém o da reserva original quando o operador disser "mesmo horario". Se pedir confirmar em seguida, acrescente reservations.confirm após reschedule. NÃO peça telefone, adultos ou área — vêm da reserva existente.
-19. Você não tem memória de mensagens anteriores. Se o pedido referir algo de "antes" sem dados concretos, use needs_clarification e peça as informações completas neste pedido.`;
 }
 
 async function planWithLlm(
@@ -349,19 +307,57 @@ function planWithRules(input: PlannerInput): PlanResult {
 export async function createPlan(
   input: PlannerInput,
   llm?: OpenRouterClient,
+  allTools?: ToolMetadata[],
 ): Promise<PlanResult> {
   logger.info("Iniciando planejamento", {
     prompt: input.userPrompt,
     tools: input.tools.map((tool) => tool.name),
+    retry: Boolean(input.clarificationRetry),
   });
 
   if (llm?.isConfigured()) {
     try {
-      const result = finalizePlanResult(
+      let result = finalizePlanResult(
         await planWithLlm(input, llm),
         input.tools,
         input.userPrompt,
       );
+
+      if (
+        result.status === "needs_clarification" &&
+        allTools?.length &&
+        !input.clarificationRetry
+      ) {
+        logger.info(
+          "Planejamento pediu esclarecimento — reavaliando com catálogo completo",
+          {
+            missing: result.missingInformation,
+          },
+        );
+
+        result = finalizePlanResult(
+          await planWithLlm(
+            {
+              ...input,
+              tools: allTools,
+              clarificationRetry: {
+                intent: result.intent,
+                missingInformation: result.missingInformation,
+                clarificationQuestion: result.clarificationQuestion,
+              },
+            },
+            llm,
+          ),
+          allTools,
+          input.userPrompt,
+        );
+
+        logger.info("Planejamento concluído (LLM — retry)", {
+          status: result.status,
+        });
+        return result;
+      }
+
       logger.info("Planejamento concluído (LLM)", { status: result.status });
       return result;
     } catch (error) {

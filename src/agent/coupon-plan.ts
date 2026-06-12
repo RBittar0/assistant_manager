@@ -1,8 +1,12 @@
-import type { Plan, PlanStep } from "../types/plan.js";
+import type { Plan, PlanResult, PlanStep } from "../types/plan.js";
+import type { ToolMetadata } from "../types/tool.js";
 import {
+  extractCouponDiscountHintFromPrompt,
   extractCouponNameFromPrompt,
+  extractInactiveDaysFromPrompt,
   normalizeCouponListStatus,
   promptAsksInactiveCoupons,
+  promptAsksReactivationCampaign,
   resolveCouponIdBinding,
 } from "../utils/coupon-reference.js";
 
@@ -101,7 +105,7 @@ export function applyCouponNameFromPrompt(
     ({ step }) => step.toolName === "coupons.instances",
   );
 
-  if (!idBindingPreview && actionIndexes.length === 0) {
+  if (actionIndexes.length === 0) {
     return { ...plan, steps };
   }
 
@@ -149,4 +153,111 @@ export function applyCouponNameFromPrompt(
   }
 
   return { ...plan, steps };
+}
+
+function fixReactivationPlan(
+  result: PlanResult,
+  days: number,
+  discount: string,
+): PlanResult {
+  if (!result.plan) return result;
+
+  const steps = result.plan.steps
+    .filter((step) => step.toolName !== "coupons.assignGroup")
+    .map((step) => {
+      if (step.toolName === "clients.inactive") {
+        return { ...step, parameters: { ...step.parameters, days } };
+      }
+      if (step.toolName === "coupons.create") {
+        return {
+          ...step,
+          parameters: {
+            ...step.parameters,
+            benefitText: discount,
+            type: step.parameters.type ?? "singleCode",
+          },
+        };
+      }
+      return step;
+    });
+
+  return {
+    ...result,
+    status: "planned",
+    intent: `Campanha de reativação — inativos há ${days} dias com cupom ${discount}`,
+    plan: {
+      ...result.plan,
+      intent: `Campanha de reativação — inativos há ${days} dias com cupom ${discount}`,
+      steps,
+    },
+    ambiguityReasons: [],
+    missingInformation: [],
+    clarificationQuestion: undefined,
+  };
+}
+
+/**
+ * Campanha de reativação: clients.inactive → coupons.create.
+ * Distribuir instâncias aos inativos filtrados NÃO é suportado pelas tools disponíveis.
+ */
+export function applyReactivationCampaignPlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksReactivationCampaign(userPrompt)) {
+    return result;
+  }
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  if (!toolNames.has("clients.inactive") || !toolNames.has("coupons.create")) {
+    return result;
+  }
+
+  const days = extractInactiveDaysFromPrompt(userPrompt) ?? 60;
+  const discount = extractCouponDiscountHintFromPrompt(userPrompt) ?? "15%";
+
+  if (
+    result.status === "planned" &&
+    result.plan?.steps.some((step) => step.toolName === "clients.inactive")
+  ) {
+    return fixReactivationPlan(result, days, discount);
+  }
+
+  const plan: Plan = {
+    intent: `Campanha de reativação — inativos há ${days} dias com cupom ${discount}`,
+    steps: [
+      {
+        id: "list-inactive",
+        toolName: "clients.inactive",
+        description: `Listar clientes inativos há ${days} dias`,
+        parameters: { days },
+        dependsOn: [],
+        requiresConfirmation: false,
+      },
+      {
+        id: "create-coupon",
+        toolName: "coupons.create",
+        description: `Criar cupom de reativação (${discount})`,
+        parameters: {
+          name: `Reativacao ${discount}`,
+          benefitText: discount,
+          type: "singleCode",
+        },
+        dependsOn: ["list-inactive"],
+        requiresConfirmation: false,
+      },
+    ],
+    risks: [],
+    confirmationsRequired: [],
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+    clarificationQuestion: undefined,
+  };
 }

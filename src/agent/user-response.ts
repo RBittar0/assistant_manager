@@ -10,6 +10,7 @@ import {
 } from "../utils/format-reservation.js";
 import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
+import { tryBuildReactivationCampaignResponse } from "../utils/coupon-response.js";
 import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
@@ -367,6 +368,15 @@ export async function buildUserResponse(
   if (refusalResponse) {
     logger.info("Resposta ao usuário gerada (regras — recusa)");
     return refusalResponse;
+  }
+
+  const reactivationResponse = tryBuildReactivationCampaignResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (reactivationResponse) {
+    logger.info("Resposta ao usuário gerada (regras — campanha de reativação)");
+    return reactivationResponse;
   }
 
   const reservationCreateResponse = tryBuildReservationCreateResponse(

@@ -64,7 +64,7 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
         name: "items",
         type: "array<object>",
         required: false,
-        description: "Objetos com client{id,name,...} e lastVisitAt",
+        description: "Objetos com client{id,name,phone,clientGroupIds[]} e lastVisitAt",
       },
     ],
   },
@@ -160,6 +160,8 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
 const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "clients.search":
     "Busca clientes por nome ou telefone. Use para resolver ambiguidade de nomes antes de operações em reservas.",
+  "clients.inactive":
+    "Clientes sem visita há N dias (parâmetro days). Retorna client com clientGroupIds — use para campanhas de reativação.",
   "clients.list":
     "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo (ex: grp_inativos).",
   "clients.topSpenders":

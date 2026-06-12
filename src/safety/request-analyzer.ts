@@ -138,10 +138,11 @@ Catálogo de tools (descrição, inputs e outputs):
 ${toolsCatalog}
 
 Regras:
-- needs_clarification APENAS se pedido vazio, ilegível ou impossível de interpretar o domínio.
+- needs_clarification APENAS se pedido vazio, ilegível ou domínio impossível de interpretar.
 - not_supported se nenhuma tool do catálogo cobre o domínio.
-- ready nos demais casos — inclusive quando faltam campos obrigatórios (telefone, horário) que o planejador pedirá depois.
-- Exemplo: "crie um cliente chamado João" → ready com clients.create (telefone será pedido no planejamento).
+- ready nos demais casos — campos como telefone, groupId, ids técnicos são resolvidos no planejamento via consultas à API.
+- Exemplo: "crie um cliente chamado João" → ready (telefone no planejamento se faltar).
+- Exemplo: "campanha de reativação para inativos há 60 dias com cupom 15%" → ready com clients.inactive + coupons.create (sem assignGroup).
 - Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate.
 - Nomes citados no pedido NÃO são informação faltante nesta etapa.
 - Nunca retorne requires_confirmation nesta etapa.
