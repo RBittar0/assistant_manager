@@ -111,6 +111,101 @@ export function resolveTomorrowIso(from: Date = new Date()): string {
   return tomorrow.toLocaleDateString("en-CA", { timeZone: TIMEZONE });
 }
 
+/** Resolve weekday mencionado em um trecho (ex.: "da proxima quinta"). */
+export function resolveWeekdayFromMatch(
+  matchText: string,
+  weekdayIndex: number,
+  from: Date = new Date(),
+): string {
+  const forceNext =
+    /\b(proxim[ao]|pr[oó]xim[ao]|que\s+vem)\b/i.test(matchText);
+  const start = getDateContext(from);
+  let daysAhead = weekdayIndex - start.weekdayIndex;
+  if (daysAhead < 0) daysAhead += 7;
+  if (forceNext && daysAhead === 0) daysAhead = 7;
+
+  const target = new Date(from.getTime() + daysAhead * 86_400_000);
+  return target.toLocaleDateString("en-CA", { timeZone: TIMEZONE });
+}
+
+function weekdayIndexFromText(text: string): number | null {
+  for (const { index, pattern } of WEEKDAY_PATTERNS) {
+    if (pattern.test(text)) return index;
+  }
+  return null;
+}
+
+/** Datas de origem/destino em pedidos de reagendamento. */
+export function extractRescheduleDatesFromPrompt(
+  userPrompt: string,
+  from: Date = new Date(),
+): {
+  sourceDate: string | null;
+  targetDate: string | null;
+  pickNextSource: boolean;
+} {
+  const pickNextSource = /\bproxim[oa]\s+(?:agendamento|reserva)\b/i.test(
+    userPrompt,
+  );
+
+  const sourceMatch = userPrompt.match(
+    /\b(?:da|de)\s+(?:a\s+)?(?:(?:proxim[ao]|pr[oó]xim[ao]|que\s+vem)\s+)?(?:(?:feira)\s*)?(domingo|segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[aá]bado)\b/i,
+  );
+  const targetMatch = userPrompt.match(
+    /\b(?:para|pra|pro)\s+(?:o\s+)?(?:(?:proxim[ao]|pr[oó]xim[ao]|que\s+vem)\s+)?(?:(?:feira)\s*)?(domingo|segunda(?:-feira)?|ter[cç]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[aá]bado)\b/i,
+  );
+
+  const sourceWeekday = sourceMatch?.[1]
+    ? weekdayIndexFromText(sourceMatch[1])
+    : null;
+  const targetWeekday = targetMatch?.[1]
+    ? weekdayIndexFromText(targetMatch[1])
+    : null;
+
+  let sourceDate =
+    sourceMatch && sourceWeekday !== null
+      ? resolveWeekdayFromMatch(sourceMatch[0], sourceWeekday, from)
+      : null;
+
+  let targetDate =
+    targetMatch && targetWeekday !== null
+      ? resolveWeekdayFromMatch(targetMatch[0], targetWeekday, from)
+      : null;
+
+  if (!targetDate) {
+    const paraSegment = userPrompt.match(/\b(?:para|pra|pro)\s+([^,.]+)/i)?.[1];
+    if (paraSegment) {
+      targetDate = resolveRelativeDateFromPrompt(paraSegment.trim(), from);
+    }
+  }
+
+  if (pickNextSource) {
+    sourceDate = null;
+  }
+
+  return { sourceDate, targetDate, pickNextSource };
+}
+
+export function extractLocalTimeFromTimestamp(
+  ms: number,
+): { hours: number; minutes: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: TIMEZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+      .formatToParts(new Date(ms))
+      .map((part) => [part.type, part.value]),
+  );
+
+  return {
+    hours: Number(parts.hour),
+    minutes: Number(parts.minute),
+  };
+}
+
 /** Resolve data relativa citada no pedido → ISO YYYY-MM-DD. */
 export function resolveRelativeDateFromPrompt(
   userPrompt: string,
@@ -125,7 +220,17 @@ export function resolveRelativeDateFromPrompt(
 
   const weekday = extractRequestedWeekdayIndex(userPrompt);
   if (weekday !== null) {
-    return resolveNextWeekdayDate(weekday, from);
+    const start = getDateContext(from);
+    let daysAhead = weekday - start.weekdayIndex;
+    if (daysAhead < 0) daysAhead += 7;
+    if (
+      daysAhead === 0 &&
+      /\b(proxim[ao]|pr[oó]xim[ao]|que\s+vem)\b/i.test(userPrompt)
+    ) {
+      daysAhead = 7;
+    }
+    const target = new Date(from.getTime() + daysAhead * 86_400_000);
+    return target.toLocaleDateString("en-CA", { timeZone: TIMEZONE });
   }
 
   const explicit = userPrompt.match(/\b(\d{4}-\d{2}-\d{2})\b/);
@@ -139,10 +244,14 @@ export function resolveRelativeDateFromPrompt(
   return null;
 }
 
-/** Extrai horário citado no pedido (ex.: "as 17h", "17:30"). */
+/** Extrai horário citado no pedido (ex.: "as 17h", "17:30"). Ignora "mesmo horario". */
 export function extractTimeFromPrompt(
   userPrompt: string,
 ): { hours: number; minutes: number } | null {
+  if (/\bmesm[oa]\s+hor[áa]rio\b/i.test(userPrompt)) {
+    return null;
+  }
+
   const patterns = [
     /\b(?:as|às)\s*(\d{1,2})(?::(\d{2}))?\s*h?\b/i,
     /\b(\d{1,2}):(\d{2})\b/,

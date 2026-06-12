@@ -38,6 +38,14 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
   if (CLIENT_ID_PATTERN.test(userPrompt)) return null;
 
   const patterns = [
+    /\b(?:a\s+)?(?:reserva|agendamento|agendamentos|reservas)\s+(?:do|da|de)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\b(?:quando|qual)\s+(?:é|e)\s+(?:a\s+)?(?:reserva|agendamento)\s+(?:do|da|de)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\b(?:crie|cria|criar|agende|agendar)\s+(?:um\s+|uma\s+|a\s+)?(?:agendamento|reserva)\s+(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\b(?:agendamento|reserva)\s+(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /,\s*(?:pro|pra|para)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\b(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)\s*,/i,
+    /\b(?:reagend\w*|remarc\w*)\s+(?:a\s+)?reserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\breserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)\s+da\b/i,
     /\b(?:confirma|confirmar)\s+(?:a\s+)?reserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)/i,
     /\breserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:para|pra)\b/i,
     /\b(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:para|pra)\s+amanh/i,
@@ -62,6 +70,20 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
     "amanhã",
     "hoje",
     "ontem",
+    "sexta",
+    "segunda",
+    "terca",
+    "terça",
+    "quarta",
+    "quinta",
+    "sabado",
+    "sábado",
+    "domingo",
+    "proxima",
+    "próxima",
+    "proximo",
+    "próximo",
+    "feira",
   ]);
 
   for (const pattern of patterns) {
@@ -88,7 +110,7 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
 
 export function promptAsksConfirmReservation(userPrompt: string): boolean {
   return (
-    /\b(confirma|confirmar)\b/i.test(userPrompt) &&
+    /\bconfirm\w*\b/i.test(userPrompt) &&
     /\b(reserva|reservas|agendamento)\b/i.test(userPrompt)
   );
 }
@@ -99,9 +121,15 @@ export function promptAsksClientReservations(userPrompt: string): boolean {
   if (!/\b(agendamento|agendamentos|reserva|reservas)\b/i.test(userPrompt)) {
     return false;
   }
+
+  if (extractClientNameFromPrompt(userPrompt) !== null) {
+    return true;
+  }
+
   return (
-    extractClientNameFromPrompt(userPrompt) !== null ||
-    /\b(?:o|a)\s+[A-Za-zÀ-ú]+\b/i.test(userPrompt)
+    /\b(?:quando|qual\s+(?:a\s+)?data|que\s+horas?|quais?\s+(?:as\s+)?reservas?)\b/i.test(
+      userPrompt,
+    ) && /\b(?:do|da|de)\s+[A-Za-zÀ-ú]/i.test(userPrompt)
   );
 }
 

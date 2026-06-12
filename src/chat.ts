@@ -17,7 +17,7 @@ async function main(): Promise<void> {
   await runChatTerminal(orchestrator, {
     logSink: "file",
     welcomeMessage:
-      "Olá! Sou o assistente da Dionísio. O que você precisa? (digite sair para encerrar)",
+      "Olá! Sou o assistente da Dionísio. Cada mensagem é independente — inclua o contexto necessário. O que você precisa? (digite sair para encerrar)",
   });
 }
 

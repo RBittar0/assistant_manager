@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanStep } from "../types/plan.js";
+import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { logger } from "../utils/logger.js";
 
 export const DEFAULT_CONSENSUS_RUNS = 3;
@@ -54,7 +55,9 @@ function buildValidatorPrompt(
     "Identifique qualquer divergência entre o pedido do operador e as operações irreversíveis que seriam executadas.",
   ];
 
-  return `Validação de consenso (${runIndex + 1}/${totalRuns}).
+  return `${formatAgentContextForPrompt()}
+
+Validação de consenso (${runIndex + 1}/${totalRuns}).
 
 ${angles[runIndex % angles.length]}
 
@@ -71,6 +74,10 @@ ${plan.steps
   .filter((step) => !step.requiresConfirmation)
   .map((step) => `- ${step.toolName}: ${step.description}`)
   .join("\n") || "(nenhum)"}
+
+Regras:
+- Use as datas ISO indicadas no plano e na intenção — não recalcule dias da semana.
+- Em reagendamentos, buscar cliente e reserva por nome/data nos steps anteriores é esperado — não exija telefone nem detalhes que vêm da API.
 
 Responda JSON com:
 - aligned: true se as operações destrutivas refletem o pedido; false se houver divergência, alvo errado ou ação não solicitada.

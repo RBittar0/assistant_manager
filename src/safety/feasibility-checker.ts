@@ -92,6 +92,11 @@ export function refineRelevantTools(
 
   if (/\b(cliente|clientes)\b/.test(normalized)) {
     if (
+      /\b(crie|criar|cadastre|cadastrar|registrar|novo)\b/.test(normalized)
+    ) {
+      ensure("clients.create");
+    }
+    if (
       /\b(reserva|remarc|cancel|confirm)\w*/.test(normalized) &&
       !/\bcpn_|grp_/.test(normalized)
     ) {
@@ -114,6 +119,40 @@ export function refineRelevantTools(
   }
 
   return [...refined];
+}
+
+/** Pedidos interpretáveis cujo esclarecimento de campos faltantes fica no Planner. */
+export function shouldDeferClarificationToPlanner(userPrompt: string): boolean {
+  const normalized = userPrompt.toLowerCase();
+
+  if (
+    /\b(crie|criar|cadastre|cadastrar|registrar|novo)\b/.test(normalized) &&
+    /\bcliente\b/.test(normalized)
+  ) {
+    return true;
+  }
+
+  if (
+    /\b(crie|criar|nova|agende|agendar)\b/.test(normalized) &&
+    /\b(reserva|agendamento)\b/.test(normalized)
+  ) {
+    return true;
+  }
+
+  if (/\b(remarc|reagend)\w*/.test(normalized) && /\breserv/.test(normalized)) {
+    return true;
+  }
+
+  if (
+    /\b(reserva|agendamento)\b/.test(normalized) &&
+    /\b(?:quando|qual|que\s+horas?|listar?|mostr\w*|ver|consult\w*)\b/.test(
+      normalized,
+    )
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 export function checkFeasibility(

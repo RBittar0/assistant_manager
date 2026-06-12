@@ -279,6 +279,7 @@ export class Orchestrator {
       planResult.plan,
       this.registry,
       destructiveApproved,
+      userPrompt,
     );
 
     this.emitPanel(

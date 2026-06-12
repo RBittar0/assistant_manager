@@ -8,8 +8,9 @@ import {
   formatReservationSummary,
   formatReservationsData,
 } from "../utils/format-reservation.js";
-import { formatDateContextForPrompt } from "../utils/date-context.js";
-import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse } from "../utils/reservation-response.js";
+import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
+import { formatAgentContextForPrompt } from "../utils/agent-context.js";
+import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
 export interface UserResponseInput {
@@ -164,8 +165,12 @@ function summarizeStep(entry: ExecutionResult): string {
       return `**${total}** reserva(s): ${preview}${suffix}`;
     }
 
-    case "reservations.reschedule":
-      return `Reserva remarcada com sucesso.`;
+    case "reservations.reschedule": {
+      if (data) {
+        return `Reserva remarcada: ${formatReservationForUser(data)}.`;
+      }
+      return "Reserva remarcada com sucesso.";
+    }
 
     case "reservations.create": {
       if (data) {
@@ -239,33 +244,15 @@ function buildPlanContext(planResult: PlanResult | null): string {
 function buildUserResponseWithRules(input: UserResponseInput): string {
   const { analysis, planResult, consensus, execution } = input;
 
-  if (analysis.status === "needs_clarification") {
-    return (
-      analysis.clarificationQuestion ??
-      "Preciso de mais informações para atender seu pedido."
-    );
-  }
+  const clarification = tryBuildClarificationResponse(
+    analysis,
+    planResult,
+    input.userPrompt,
+  );
+  if (clarification) return clarification;
 
-  if (analysis.status === "not_supported") {
-    return (
-      analysis.refusalReason ??
-      "Não consigo atender este pedido com as ferramentas disponíveis."
-    );
-  }
-
-  if (planResult?.status === "needs_clarification") {
-    return (
-      planResult.clarificationQuestion ??
-      "Preciso de mais detalhes para montar o plano de execução."
-    );
-  }
-
-  if (planResult?.status === "not_supported") {
-    return (
-      planResult.refusalReason ??
-      "Não foi possível planejar a execução deste pedido."
-    );
-  }
+  const refusal = tryBuildRefusalResponse(analysis, planResult);
+  if (refusal) return refusal;
 
   if (consensus && !consensus.passed) {
     const reasons = consensus.votes
@@ -325,7 +312,7 @@ async function buildUserResponseWithLlm(
 ): Promise<string> {
   const prompt = `Você é o Dionísio Assistant. Escreva a resposta final ao operador em português, clara e concisa.
 
-${formatDateContextForPrompt()}
+${formatAgentContextForPrompt()}
 
 Pedido do operador:
 "${input.userPrompt}"
@@ -352,6 +339,7 @@ Regras:
 - Ao comparar reservas com dias relativos ("quinta-feira"), use a data de referência acima — não invente outra data.
 - Se houve falha, diga o que funcionou e o que não funcionou.
 - Se precisar de esclarecimento ou pedido foi recusado, pergunte ou explique diretamente.
+- Se o operador referir algo de mensagens anteriores ("aquela reserva", "o telefone que passei"), lembre que você não tem memória — peça os dados completos nesta mensagem.
 - Tom profissional e direto, sem JSON.`;
 
   const content = await llm.chat([{ role: "user", content: prompt }]);
@@ -362,12 +350,49 @@ export async function buildUserResponse(
   input: UserResponseInput,
   llm?: OpenRouterClient,
 ): Promise<string> {
+  const clarificationResponse = tryBuildClarificationResponse(
+    input.analysis,
+    input.planResult,
+    input.userPrompt,
+  );
+  if (clarificationResponse) {
+    logger.info("Resposta ao usuário gerada (regras — esclarecimento)");
+    return clarificationResponse;
+  }
+
+  const refusalResponse = tryBuildRefusalResponse(
+    input.analysis,
+    input.planResult,
+  );
+  if (refusalResponse) {
+    logger.info("Resposta ao usuário gerada (regras — recusa)");
+    return refusalResponse;
+  }
+
   const reservationCreateResponse = tryBuildReservationCreateResponse(
     input.execution,
   );
   if (reservationCreateResponse) {
     logger.info("Resposta ao usuário gerada (regras — criação de reserva)");
     return reservationCreateResponse;
+  }
+
+  const rescheduleSuccessResponse = tryBuildRescheduleSuccessResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (rescheduleSuccessResponse) {
+    logger.info("Resposta ao usuário gerada (regras — reagendamento)");
+    return rescheduleSuccessResponse;
+  }
+
+  const rescheduleFailureResponse = tryBuildRescheduleFailureResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (rescheduleFailureResponse) {
+    logger.info("Resposta ao usuário gerada (regras — reagendamento sem reserva)");
+    return rescheduleFailureResponse;
   }
 
   const reservationDateResponse = tryBuildReservationDateResponse(

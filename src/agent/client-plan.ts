@@ -9,6 +9,7 @@ import {
   promptAsksTopSpendersWithoutCoupons,
 } from "../utils/client-reference.js";
 import { resolveRelativeDateFromPrompt } from "../utils/date-context.js";
+import { promptAsksCreateReservation, promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
 
 /**
  * Pedidos que combinam gasto mínimo + "nunca usaram cupom" bastam com
@@ -162,6 +163,14 @@ export function applyClientReservationLookupFromPrompt(
   userPrompt: string,
   tools: ToolMetadata[],
 ): PlanResult {
+  if (promptAsksCreateReservation(userPrompt)) {
+    return result;
+  }
+
+  if (promptAsksRescheduleReservation(userPrompt)) {
+    return result;
+  }
+
   if (!promptAsksClientReservations(userPrompt)) {
     return result;
   }
@@ -185,6 +194,7 @@ export function applyClientReservationLookupFromPrompt(
 
   if (alreadyPlanned) return result;
 
+  // Sobrescreve needs_clarification do LLM quando o nome do cliente está no pedido
   const plan: Plan = {
     intent: `Consultar agendamentos de ${clientName}`,
     steps: [

@@ -1,4 +1,5 @@
 import { isParameterBinding } from "../agent/parameter-resolver.js";
+import { normalizeMissingInformation } from "../utils/clarification-response.js";
 
 function normalizeDependsOn(value: unknown): string[] {
   if (Array.isArray(value)) {
@@ -18,6 +19,13 @@ function normalizeStringArray(value: unknown): string[] {
     return [value];
   }
   return [];
+}
+
+function normalizeMissingInformationArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return normalizeMissingInformation(value);
+  }
+  return normalizeStringArray(value);
 }
 
 function normalizePlanStep(step: Record<string, unknown>): void {
@@ -76,7 +84,7 @@ export function normalizeLlmObject(raw: Record<string, unknown>): Record<string,
   if (normalized.missingInformation === undefined) {
     normalized.missingInformation = [];
   } else {
-    normalized.missingInformation = normalizeStringArray(
+    normalized.missingInformation = normalizeMissingInformationArray(
       normalized.missingInformation,
     );
   }

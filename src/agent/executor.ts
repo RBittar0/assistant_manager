@@ -1,4 +1,5 @@
 import { normalizeStepParameters } from "./plan-parameters.js";
+import { pickNextReservationListData } from "./reservation-plan.js";
 import { resolveStepParameters } from "./parameter-resolver.js";
 import type { Plan } from "../types/plan.js";
 import type { ToolExecutionResult } from "../types/tool.js";
@@ -15,6 +16,7 @@ export async function executePlan(
   plan: Plan,
   registry: ToolRegistry,
   confirmed = false,
+  userPrompt?: string,
 ): Promise<ExecutionResult[]> {
   const results: ExecutionResult[] = [];
   const context = new Map<
@@ -39,7 +41,7 @@ export async function executePlan(
     }
 
     for (const step of readySteps) {
-      const result = await executeStep(step, registry, context, confirmed);
+      const result = await executeStep(step, registry, context, confirmed, userPrompt);
       results.push(result);
       context.set(step.id, { stepId: step.id, result: result.result });
       completed.add(step.id);
@@ -54,6 +56,7 @@ async function executeStep(
   registry: ToolRegistry,
   context: Map<string, { stepId: string; result: ToolExecutionResult }>,
   confirmed: boolean,
+  userPrompt?: string,
 ): Promise<ExecutionResult> {
   const tool = registry.getByName(step.toolName);
   const isDestructive = tool?.metadata.destructive === true;
@@ -105,6 +108,8 @@ async function executeStep(
       step.parameterBindings,
       context,
     ),
+    userPrompt,
+    context,
   );
 
   const unresolvedBindings = resolvedParameters.__unresolvedBindings;
@@ -140,5 +145,17 @@ async function executeStep(
   });
 
   const result = await tool.execute(parsed.data);
+
+  if (step.parameters.__pickNextReservation === true && result.success) {
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        ...result,
+        data: pickNextReservationListData(result.data),
+      },
+    };
+  }
+
   return { stepId: step.id, toolName: step.toolName, result };
 }

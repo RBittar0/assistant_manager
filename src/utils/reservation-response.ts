@@ -1,6 +1,7 @@
 import type { ExecutionResult } from "../agent/executor.js";
 import {
   extractRequestedWeekdayIndex,
+  extractRescheduleDatesFromPrompt,
   getDateContext,
   getWeekdayIndexFromTimestamp,
   getWeekdayNameFromTimestamp,
@@ -10,6 +11,7 @@ import {
   WEEKDAYS_PT,
 } from "./date-context.js";
 import { formatReservationForUser, formatTimestampMs } from "./format-reservation.js";
+import { promptAsksRescheduleReservation } from "./reservation-reference.js";
 
 function asRecord(data: unknown): Record<string, unknown> | null {
   return data !== null && typeof data === "object" && !Array.isArray(data)
@@ -92,6 +94,7 @@ export function tryBuildReservationDateResponse(
   execution: ExecutionResult[] | null,
 ): string | null {
   if (!execution?.length) return null;
+  if (promptAsksRescheduleReservation(userPrompt)) return null;
   if (!/\b(agendamento|agendamentos|reserva|reservas)\b/i.test(userPrompt)) {
     return null;
   }
@@ -189,4 +192,73 @@ export function tryBuildReservationCreateResponse(
   }
 
   return `Reserva criada com sucesso: ${details}.`;
+}
+
+/** Resposta determinística após reagendamento bem-sucedido — usa dados reais da API. */
+export function tryBuildRescheduleSuccessResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksRescheduleReservation(userPrompt)) {
+    return null;
+  }
+
+  const rescheduleStep = execution.find(
+    (entry) =>
+      entry.toolName === "reservations.reschedule" && entry.result.success,
+  );
+  if (!rescheduleStep) return null;
+
+  const confirmStep = execution.find(
+    (entry) =>
+      entry.toolName === "reservations.confirm" && entry.result.success,
+  );
+
+  const clientName = findClientName(execution);
+  const reservation = confirmStep?.result.data ?? rescheduleStep.result.data;
+  const details = formatReservationForUser(reservation);
+
+  let message = clientName
+    ? `A reserva de ${clientName} foi reagendada: ${details}.`
+    : `Reserva reagendada: ${details}.`;
+
+  if (confirmStep) {
+    message += " A reserva está confirmada.";
+  }
+
+  return message;
+}
+
+/** Resposta quando reagendamento não encontra reserva na data de origem. */
+export function tryBuildRescheduleFailureResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksRescheduleReservation(userPrompt)) {
+    return null;
+  }
+
+  const listStep = execution.find(
+    (entry) =>
+      (entry.toolName === "reservations.list" ||
+        entry.toolName === "clients.reservations") &&
+      entry.result.success,
+  );
+  if (!listStep) return null;
+
+  const items = asArray(asRecord(listStep.result.data)?.items);
+  if (items.length > 0) return null;
+
+  const clientName = findClientName(execution) ?? "O cliente";
+  const { sourceDate, pickNextSource } =
+    extractRescheduleDatesFromPrompt(userPrompt);
+  const dateLabel = pickNextSource
+    ? "próximo agendamento"
+    : sourceDate
+      ? new Date(`${sourceDate}T12:00:00`).toLocaleDateString("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+        })
+      : "a data informada";
+
+  return `${clientName} não possui reserva em ${dateLabel}. Não foi possível reagendar.`;
 }

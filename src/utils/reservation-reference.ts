@@ -1,0 +1,69 @@
+const AREA_ALIASES: Record<string, "area_salao" | "area_varanda" | "area_mezanino"> =
+  {
+    salao: "area_salao",
+    salão: "area_salao",
+    varanda: "area_varanda",
+    mezanino: "area_mezanino",
+  };
+
+export function promptAsksCreateReservation(userPrompt: string): boolean {
+  if (promptAsksRescheduleReservation(userPrompt)) return false;
+
+  return (
+    /\b(crie|cria|criar|agende|agendar|nova|novo)\b/i.test(userPrompt) &&
+    /\b(reserva|reservas|agendamento|agendamentos)\b/i.test(userPrompt)
+  );
+}
+
+export function promptAsksRescheduleReservation(userPrompt: string): boolean {
+  return (
+    /\b(reagend\w*|remarc\w*)\b/i.test(userPrompt) &&
+    /\b(reserva|reservas|agendamento|agendamentos)\b/i.test(userPrompt)
+  );
+}
+
+/** "proximo agendamento" / "proxima reserva" — origem sem data explícita. */
+export function promptAsksNextReservation(userPrompt: string): boolean {
+  return /\bproxim[oa]\s+(?:agendamento|reserva)\b/i.test(userPrompt);
+}
+
+/** "mesmo horario" — mantém horário da reserva original no reagendamento. */
+export function promptKeepsOriginalReservationTime(userPrompt: string): boolean {
+  return /\bmesm[oa]\s+hor[áa]rio\b/i.test(userPrompt);
+}
+
+export function extractPartySizeFromPrompt(userPrompt: string): number | null {
+  const patterns = [
+    /\b(\d+)\s+pessoas?\b/i,
+    /\b(\d+)\s+(?:adultos?|convidados?)\b/i,
+    /\bpara\s+(\d+)\s+pessoas?\b/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = userPrompt.match(pattern);
+    if (match?.[1]) {
+      const size = Number.parseInt(match[1], 10);
+      if (size > 0) return size;
+    }
+  }
+
+  return null;
+}
+
+export function extractAreaIdFromPrompt(
+  userPrompt: string,
+): "area_salao" | "area_varanda" | "area_mezanino" | null {
+  const normalized = userPrompt
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+
+  for (const [alias, areaId] of Object.entries(AREA_ALIASES)) {
+    const key = alias.normalize("NFD").replace(/\p{M}/gu, "");
+    if (new RegExp(`\\b${key}\\b`, "i").test(normalized)) {
+      return areaId;
+    }
+  }
+
+  return null;
+}

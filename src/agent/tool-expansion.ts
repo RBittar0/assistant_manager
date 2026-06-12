@@ -18,6 +18,17 @@ export function expandRelatedTools(toolNames: string[]): string[] {
     expanded.add("reservations.list");
   }
 
+  if (expanded.has("reservations.reschedule")) {
+    expanded.add("clients.search");
+    expanded.add("reservations.list");
+    expanded.add("reservations.availability");
+  }
+
+  if (expanded.has("reservations.create")) {
+    expanded.add("clients.search");
+    expanded.add("reservations.availability");
+  }
+
   if (expanded.has("reservations.list")) {
     expanded.add("clients.search");
     expanded.add("clients.reservations");

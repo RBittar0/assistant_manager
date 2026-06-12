@@ -6,11 +6,13 @@ import type {
 } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
 import { formatToolForPlanner } from "../tools/enrich-metadata.js";
+import { formatSessionContextForPrompt } from "../utils/agent-context.js";
 import { logger } from "../utils/logger.js";
 import {
   checkFeasibility,
   matchToolsByPrompt,
   refineRelevantTools,
+  shouldDeferClarificationToPlanner,
 } from "./feasibility-checker.js";
 
 const llmAnalysisSchema = z.object({
@@ -126,7 +128,9 @@ async function analyzeWithLlm(
     input.availableTools,
   );
 
-  const prompt = `Análise PRÉVIA (filtro grosseiro) do pedido. Não crie plano — só classifique.
+  const prompt = `${formatSessionContextForPrompt()}
+
+Análise PRÉVIA (filtro grosseiro) do pedido. Não crie plano — só classifique.
 
 Pedido: "${input.userPrompt}"
 
@@ -134,13 +138,14 @@ Catálogo de tools (descrição, inputs e outputs):
 ${toolsCatalog}
 
 Regras:
-- needs_clarification apenas se pedido vazio ou impossível de interpretar.
+- needs_clarification APENAS se pedido vazio, ilegível ou impossível de interpretar o domínio.
 - not_supported se nenhuma tool do catálogo cobre o domínio.
-- ready nos demais casos — inclusive quando o operador cita entidade por NOME (cupom, cliente, etc.).
-- Nomes citados no pedido NÃO são informação faltante nesta etapa: o planejador pode resolver via list/search e bindings.
-- Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate (listar → achar name → desativar por id).
+- ready nos demais casos — inclusive quando faltam campos obrigatórios (telefone, horário) que o planejador pedirá depois.
+- Exemplo: "crie um cliente chamado João" → ready com clients.create (telefone será pedido no planejamento).
+- Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate.
+- Nomes citados no pedido NÃO são informação faltante nesta etapa.
 - Nunca retorne requires_confirmation nesta etapa.
-- relevantTools: liste todas as tools necessárias para o encadeamento (inclua list/search quando a ação exige id).`;
+- relevantTools: liste todas as tools necessárias para o encadeamento.`;
 
   const { parsed } = await llm.chatStructured(
     [{ role: "user", content: prompt }],
@@ -156,7 +161,52 @@ Regras:
     input.availableTools,
   );
 
-  return { ...parsed, status, relevantTools, destructiveOperations: [] };
+  return reconcileAnalysisWithRules(input, {
+    ...parsed,
+    status,
+    relevantTools,
+    destructiveOperations: [],
+  });
+}
+
+function reconcileAnalysisWithRules(
+  input: RequestAnalysisInput,
+  llmResult: RequestAnalysisResult,
+): RequestAnalysisResult {
+  const rulesResult = analyzeWithRules(input);
+
+  const mergedTools = refineRelevantTools(
+    input.userPrompt,
+    [...new Set([...llmResult.relevantTools, ...rulesResult.relevantTools])],
+    input.availableTools,
+  );
+
+  const vagueClarification =
+    llmResult.status === "needs_clarification" &&
+    !llmResult.clarificationQuestion?.trim() &&
+    llmResult.missingInformation.length === 0;
+
+  const deferToPlanner = shouldDeferClarificationToPlanner(input.userPrompt);
+  const hasActionableTools = mergedTools.length > 0;
+
+  if (
+    llmResult.status === "needs_clarification" &&
+    (deferToPlanner || (vagueClarification && hasActionableTools))
+  ) {
+    return {
+      ...llmResult,
+      status: "ready",
+      relevantTools: mergedTools,
+      intent: llmResult.intent || rulesResult.intent,
+      missingInformation: [],
+      clarificationQuestion: undefined,
+    };
+  }
+
+  return {
+    ...llmResult,
+    relevantTools: mergedTools.length > 0 ? mergedTools : llmResult.relevantTools,
+  };
 }
 
 export async function analyzeRequest(
