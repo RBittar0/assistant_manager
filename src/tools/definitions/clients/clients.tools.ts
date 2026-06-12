@@ -31,7 +31,7 @@ export function createClientsTools(service: ClientsService): AgentTool[] {
     }),
     createApiTool({
       operationId: "clients.topSpenders",
-      description: "Clientes que mais gastaram",
+      description: "Ranking por gasto (period, minSpent). Retorna spent e couponsUsed por cliente.",
       domain: "clientes",
       destructive: false,
       inputSchema: schemas.topSpendersSchema,

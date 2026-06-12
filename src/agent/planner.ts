@@ -3,6 +3,7 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyCouponNameFromPrompt } from "./coupon-plan.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
@@ -68,8 +69,11 @@ function finalizePlanResult(
 
   const plan = normalizePlanParameters(
     applyDestructiveFlags(
-      applyCouponNameFromPrompt(
-        applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+      applyTopSpendersPlanFromPrompt(
+        applyCouponNameFromPrompt(
+          applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+          userPrompt,
+        ),
         userPrompt,
       ),
       tools,
@@ -113,7 +117,8 @@ Regras:
 8. Steps destrutivos devem ter requiresConfirmation=true.
 9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
 10. Não invente tools nem campos de input que não existam no catálogo.
-11. Em coupons.create, se o operador informar o nome do cupom (ex: "cupom TESTE40"), use exatamente esse nome no campo name. Caso contrário, escolha um name descritivo — o sistema formata para o padrão do CRM (BEMVINDO10, VOLTASEMPRE): maiúsculas, sem espaços.`;
+11. Em coupons.create, se o operador informar o nome do cupom (ex: "cupom TESTE40"), use exatamente esse nome no campo name. Caso contrário, escolha um name descritivo — o sistema formata para o padrão do CRM (BEMVINDO10, VOLTASEMPRE): maiúsculas, sem espaços.
+12. clients.topSpenders retorna items[] com client{name,...}, spent e couponsUsed. Se o pedido combina gasto mínimo com "nunca usaram cupom", use APENAS clients.topSpenders e filtre couponsUsed === 0 — NÃO chame coupons.instances nem clients.list para verificar uso de cupom.`;
 }
 
 async function planWithLlm(

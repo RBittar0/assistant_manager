@@ -99,6 +99,26 @@ function summarizeStep(entry: ExecutionResult): string {
       return `**${total}** cliente(s) inativo(s) encontrado(s).`;
     }
 
+    case "clients.topSpenders": {
+      const items = asArray(data?.items);
+      const withoutCoupons = items.filter((item) => {
+        const record = asRecord(item);
+        return record?.couponsUsed === 0;
+      });
+      const lines = withoutCoupons.map((item) => {
+        const record = asRecord(item);
+        const client = asRecord(record?.client);
+        const name = typeof client?.name === "string" ? client.name : "Cliente";
+        const spent = typeof record?.spent === "number" ? record.spent : "?";
+        return `${name} (R$${spent})`;
+      });
+      if (lines.length > 0) {
+        return `**${lines.length}** cliente(s) sem uso de cupom: ${lines.join(", ")}.`;
+      }
+      const total = typeof data?.total === "number" ? data.total : items.length;
+      return `**${total}** cliente(s) no ranking de gasto.`;
+    }
+
     case "clients.search":
     case "clients.list": {
       const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;

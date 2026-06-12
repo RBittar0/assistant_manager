@@ -68,6 +68,21 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
       },
     ],
   },
+  "clients.topSpenders": {
+    summary: "Ranking de clientes por gasto",
+    fields: [
+      { name: "period", type: "string", required: false, description: "month | all" },
+      { name: "minSpent", type: "number", required: false },
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description:
+          "Cada item: client{id,name,phone,...}, spent (R$), couponsUsed (nº de cupons usados). Para 'nunca usaram cupom', filtre couponsUsed === 0.",
+      },
+    ],
+  },
   "reservations.list": {
     summary: "Reservas filtradas por data/status/clientId",
     fields: [
@@ -147,6 +162,8 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
     "Busca clientes por nome ou telefone. Use para resolver ambiguidade de nomes antes de operações em reservas.",
   "clients.list":
     "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo (ex: grp_inativos).",
+  "clients.topSpenders":
+    "Ranking de clientes por gasto (period, minSpent). Cada item traz spent e couponsUsed — para 'nunca usaram cupom', basta filtrar couponsUsed === 0; não use coupons.instances.",
   "reservations.list":
     "Lista reservas. Filtre por date (YYYY-MM-DD), status ou clientId obtido de clients.search.",
   "reservations.availability":
