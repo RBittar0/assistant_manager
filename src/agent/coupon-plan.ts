@@ -2,6 +2,7 @@ import type { Plan, PlanStep } from "../types/plan.js";
 import {
   extractCouponNameFromPrompt,
   normalizeCouponListStatus,
+  promptAsksInactiveCoupons,
   resolveCouponIdBinding,
 } from "../utils/coupon-reference.js";
 
@@ -59,13 +60,25 @@ export function applyCouponNameFromPrompt(
 
   let steps = plan.steps.map((step) => {
     if (step.toolName === "coupons.list") {
-      return {
-        ...step,
-        parameters: normalizeCouponListStatus(step.parameters),
-      };
+      const parameters = normalizeCouponListStatus(step.parameters);
+
+      // Busca inativos: lista todos (sem filtro) para não perder cupons fora do filtro da API
+      if (promptAsksInactiveCoupons(userPrompt)) {
+        delete parameters.status;
+      }
+
+      return { ...step, parameters };
     }
     return step;
   });
+
+  if (promptAsksInactiveCoupons(userPrompt)) {
+    steps = steps.filter(
+      (step) =>
+        step.toolName !== "coupons.instances" ||
+        !/\binst[aâ]ncias?\b/i.test(step.description),
+    );
+  }
 
   const createIndex = steps.findIndex(
     (step) => step.toolName === "coupons.create",

@@ -1,4 +1,5 @@
 import type { DionisioClient } from "../../dionisio-client.js";
+import { fetchAllPages } from "../fetch-all-pages.js";
 import { buildUrl, splitInput } from "../http-helpers.js";
 import type { listInput } from "./coupons.schemas.js";
 import type { createInput } from "./coupons.schemas.js";
@@ -13,12 +14,17 @@ export class CouponsService {
   constructor(private readonly client: DionisioClient) {}
 
   async list(input: listInput): Promise<unknown> {
-    const { path, query } = splitInput(
+    const { query } = splitInput(
       input as Record<string, unknown>,
       [],
-      ["status"],
+      ["status", "limit", "offset"],
     );
-    return this.client.get(buildUrl("/coupons", { path, query }));
+
+    return fetchAllPages(this.client, (offset, limit) =>
+      buildUrl("/coupons", {
+        query: { ...query, limit, offset },
+      }),
+    );
   }
 
   async create(input: createInput): Promise<unknown> {
@@ -46,9 +52,15 @@ export class CouponsService {
     const { path, query } = splitInput(
       input as Record<string, unknown>,
       ["id"],
-      ["state"],
+      ["state", "limit", "offset"],
     );
-    return this.client.get(buildUrl("/coupons/{id}/instances", { path, query }));
+
+    return fetchAllPages(this.client, (offset, limit) =>
+      buildUrl("/coupons/{id}/instances", {
+        path,
+        query: { ...query, limit, offset },
+      }),
+    );
   }
 
   async assignGroup(input: assignGroupInput): Promise<unknown> {

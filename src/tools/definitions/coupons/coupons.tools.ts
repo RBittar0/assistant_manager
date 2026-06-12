@@ -9,7 +9,7 @@ export function createCouponsTools(service: CouponsService): AgentTool[] {
   return [
     createApiTool({
       operationId: "coupons.list",
-      description: "Lista cupons (filtro: status).",
+      description: "Lista cupons (filtro: status). Retorna todas as páginas automaticamente.",
       domain: "cupons",
       destructive: false,
       inputSchema: schemas.listSchema,
@@ -42,7 +42,7 @@ export function createCouponsTools(service: CouponsService): AgentTool[] {
     }),
     createApiTool({
       operationId: "coupons.instances",
-      description: "Lista instancias/codigos do cupom (filtro: state).",
+      description: "Lista instancias/codigos do cupom (filtro: state). Retorna todas as páginas automaticamente.",
       domain: "cupons",
       destructive: false,
       inputSchema: schemas.instancesSchema,

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const listSchema = z.object({
   status: z.string().optional(),
+  limit: z.number().optional(),
+  offset: z.number().optional(),
 });
 
 export const createSchema = z.object({
@@ -20,6 +22,8 @@ export const analyticsSchema = z.object({
 export const instancesSchema = z.object({
   id: z.string(),
   state: z.string().optional(),
+  limit: z.number().optional(),
+  offset: z.number().optional(),
 });
 
 export const assignGroupSchema = z.object({

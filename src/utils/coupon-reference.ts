@@ -98,6 +98,12 @@ export function resolveCouponIdBinding(
   return null;
 }
 
+export function promptAsksInactiveCoupons(userPrompt: string): boolean {
+  return /\bcupons?\s+inativos?\b|\binativos?\s+cupons?\b|\bcupom\s+inativo\b|\bprocure\s+.*cupons?\s+inativos?\b/i.test(
+    userPrompt,
+  );
+}
+
 const COUPON_STATUS_MAP: Record<string, string> = {
   ativo: "active",
   active: "active",

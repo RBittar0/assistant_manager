@@ -156,7 +156,7 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "reservations.get":
     "Detalhe de uma reserva por id, incluindo start (timestamp ms) e clientId.",
   "coupons.list":
-    "Lista cupons (filtro opcional: status). Retorna id, name e benefit.text — use name ou benefit.text para localizar cupom citado pelo operador.",
+    "Lista cupons (filtro opcional: status). Retorna id, name e benefit.text — pagina automaticamente. Use name ou benefit.text para localizar cupom citado pelo operador.",
   "coupons.create":
     "Cria cupom com name, type (singleCode|uniqueCode) e benefitText. O name é formatado automaticamente (ex: 'Reativação 15%' → REATIVACAO15; padrão: BEMVINDO10, VOLTASEMPRE).",
   "coupons.assignGroup":

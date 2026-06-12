@@ -7,7 +7,7 @@ export function createClientsTools(service: ClientsService): AgentTool[] {
   return [
     createApiTool({
       operationId: "clients.list",
-      description: "Lista clientes",
+      description: "Lista clientes (filtros: q, groupId). Retorna todas as paginas automaticamente.",
       domain: "clientes",
       destructive: false,
       inputSchema: schemas.listSchema,

@@ -44,11 +44,21 @@ function summarizeStep(entry: ExecutionResult): string {
   switch (toolName) {
     case "coupons.list": {
       const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
-      const names = asArray(data?.items)
+      const items = asArray(data?.items);
+      const names = items
         .map(itemName)
         .filter((name): name is string => Boolean(name));
       if (names.length === 0) {
         return `Nenhum cupom encontrado.`;
+      }
+      const inactive = items.filter(
+        (item) => asRecord(item)?.status === "inactive",
+      );
+      if (inactive.length > 0 && inactive.length < items.length) {
+        const inactiveNames = inactive
+          .map(itemName)
+          .filter((name): name is string => Boolean(name));
+        return `**${inactiveNames.length}** cupom(ns) inativo(s): ${inactiveNames.join(", ")} (${total} no total).`;
       }
       const preview = names.slice(0, 8).join(", ");
       const suffix = names.length > 8 ? ` (+${names.length - 8} outros)` : "";

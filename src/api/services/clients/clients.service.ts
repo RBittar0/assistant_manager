@@ -1,4 +1,5 @@
 import type { DionisioClient } from "../../dionisio-client.js";
+import { fetchAllPages } from "../fetch-all-pages.js";
 import { buildUrl, splitInput } from "../http-helpers.js";
 import type { listInput } from "./clients.schemas.js";
 import type { createInput } from "./clients.schemas.js";
@@ -14,12 +15,17 @@ export class ClientsService {
   constructor(private readonly client: DionisioClient) {}
 
   async list(input: listInput): Promise<unknown> {
-    const { path, query } = splitInput(
+    const { query } = splitInput(
       input as Record<string, unknown>,
       [],
-      ["q","groupId","limit","offset"],
+      ["q", "groupId", "limit", "offset"],
     );
-    return this.client.get(buildUrl("/clients", { path, query }));
+
+    return fetchAllPages(this.client, (offset, limit) =>
+      buildUrl("/clients", {
+        query: { ...query, limit, offset },
+      }),
+    );
   }
 
   async create(input: createInput): Promise<unknown> {
