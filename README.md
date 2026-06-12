@@ -120,15 +120,30 @@ Prompt
   → Resposta ao operador (input + plano + resultados)
 ```
 
+### Dois terminais simultâneos
+
+Abra **dois terminais** ao mesmo tempo:
+
+| Terminal | Comando | Função |
+|----------|---------|--------|
+| **1 — Chat** | `npm run chat` | Input do operador + respostas (`user:` / `assistant_manager:`) |
+| **2 — Logs** | `npm run logs` | Acompanha em tempo real análise, plano, consenso e execução |
+
+Os logs técnicos do chat vão para `.dionisio/agent.log` e aparecem no terminal 2.
+
 ```bash
-# só análise + plano
-npm run dev -- --plan-only
+# Terminal 1
+npm run chat
 
-# pedido customizado (use aspas)
-npm run dev -- --plan-only "Lista os cupons"
+# Terminal 2 (em paralelo)
+npm run logs
+```
 
-# alternativa explícita
-npm run dev -- --prompt "Lista os cupons" --plan-only
+Para um pedido único com tudo no mesmo terminal (como antes):
+
+```bash
+npm run dev -- "Liste os cupons"
+npm run dev -- --plan-only "Liste os cupons"
 ```
 
 Tools expõem metadados enriquecidos (`inputFields`, `outputFields`, `outputSummary`) para o planner.

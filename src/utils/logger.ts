@@ -1,14 +1,33 @@
-type LogLevel = "debug" | "info" | "warn" | "error";
+import { writeAgentLog } from "./agent-log.js";
 
-function log(level: LogLevel, message: string, data?: unknown): void {
+type LogLevel = "debug" | "info" | "warn" | "error";
+export type LogSink = "console" | "file";
+
+let sink: LogSink = "console";
+
+export function setLogSink(value: LogSink): void {
+  sink = value;
+}
+
+function formatLine(level: LogLevel, message: string, data?: unknown): string {
   const timestamp = new Date().toISOString();
   const prefix = `[${timestamp}] [${level.toUpperCase()}]`;
 
   if (data !== undefined) {
-    console.log(prefix, message, JSON.stringify(data, null, 2));
-  } else {
-    console.log(prefix, message);
+    return `${prefix} ${message} ${JSON.stringify(data, null, 2)}`;
   }
+  return `${prefix} ${message}`;
+}
+
+function log(level: LogLevel, message: string, data?: unknown): void {
+  const line = formatLine(level, message, data);
+
+  if (sink === "file") {
+    writeAgentLog(line);
+    return;
+  }
+
+  console.log(line);
 }
 
 export const logger = {

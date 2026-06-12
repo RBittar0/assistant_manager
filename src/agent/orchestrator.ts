@@ -21,12 +21,15 @@ import { analyzeRequest } from "../safety/request-analyzer.js";
 import { createDefaultRegistry, type ToolRegistry } from "../tools/registry.js";
 import type { PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
+import { writeAgentLogBlock } from "../utils/agent-log.js";
 import type { Env } from "../utils/env.js";
-import { logger } from "../utils/logger.js";
+import { logger, type LogSink } from "../utils/logger.js";
 import type { ExecutionResult } from "./executor.js";
 
 export interface OrchestratorOptions {
   planOnly?: boolean;
+  /** console = npm run dev | file = npm run chat (ver com npm run logs) */
+  logSink?: LogSink;
   /** Número de validações LLM em consenso (padrão: 3). */
   consensusRuns?: number;
   /** Pula validação de consenso e bloqueia ops destrutivas (útil para testes). */
@@ -76,17 +79,27 @@ export class Orchestrator {
     return this.registry;
   }
 
+  private emitPanel(logSink: LogSink, ...lines: string[]): void {
+    if (logSink === "file") {
+      writeAgentLogBlock(...lines);
+      return;
+    }
+    for (const line of lines) {
+      console.log(line);
+    }
+  }
+
   private async finalizeResponse(
     userPrompt: string,
     partial: Omit<HandlePromptResult, "userResponse">,
+    logSink: LogSink,
   ): Promise<HandlePromptResult> {
     const userResponse = await buildUserResponse(
       { userPrompt, ...partial },
       this.llm,
     );
 
-    console.log("\n--- Resposta ---\n");
-    console.log(userResponse);
+    this.emitPanel(logSink, "\n--- Resposta ---\n", userResponse);
 
     return { ...partial, userResponse };
   }
@@ -95,6 +108,7 @@ export class Orchestrator {
     userPrompt: string,
     options: OrchestratorOptions = {},
   ): Promise<HandlePromptResult> {
+    const logSink = options.logSink ?? "console";
     logger.info("Prompt recebido", { userPrompt });
 
     // Fase 1: análise prévia (filtro grosseiro — não é uma tool)
@@ -106,19 +120,22 @@ export class Orchestrator {
       this.llm,
     );
 
-    console.log("\n--- Análise Prévia ---\n");
-    console.log(buildAnalysisResponse(analysis));
+    this.emitPanel(logSink, "\n--- Análise Prévia ---\n", buildAnalysisResponse(analysis));
 
     if (
       analysis.status === "needs_clarification" ||
       analysis.status === "not_supported"
     ) {
-      return this.finalizeResponse(userPrompt, {
-        analysis,
-        planResult: null,
-        consensus: null,
-        execution: null,
-      });
+      return this.finalizeResponse(
+        userPrompt,
+        {
+          analysis,
+          planResult: null,
+          consensus: null,
+          execution: null,
+        },
+        logSink,
+      );
     }
 
     // Fase 2: planejamento com viabilidade fina + criação de steps
@@ -131,25 +148,32 @@ export class Orchestrator {
       this.llm,
     );
 
-    console.log("\n--- Plano ---\n");
-    console.log(buildPlanResponse(planResult));
+    this.emitPanel(logSink, "\n--- Plano ---\n", buildPlanResponse(planResult));
 
     if (planResult.status !== "planned" || !planResult.plan) {
-      return this.finalizeResponse(userPrompt, {
-        analysis,
-        planResult,
-        consensus: null,
-        execution: null,
-      });
+      return this.finalizeResponse(
+        userPrompt,
+        {
+          analysis,
+          planResult,
+          consensus: null,
+          execution: null,
+        },
+        logSink,
+      );
     }
 
     if (options.planOnly) {
-      return this.finalizeResponse(userPrompt, {
-        analysis,
-        planResult,
-        consensus: null,
-        execution: null,
-      });
+      return this.finalizeResponse(
+        userPrompt,
+        {
+          analysis,
+          planResult,
+          consensus: null,
+          execution: null,
+        },
+        logSink,
+      );
     }
 
     let consensus: ConsensusResult | null = null;
@@ -158,27 +182,37 @@ export class Orchestrator {
     // Fase 3: consenso aprova ops destrutivas (substitui --confirm manual)
     if (planRequiresConfirmation(planResult.plan)) {
       if (options.skipConsensus) {
-        console.log(
+        this.emitPanel(
+          logSink,
           "\n⛔ Execução bloqueada: plano inclui operações irreversíveis e consenso foi desabilitado.\n",
         );
-        return this.finalizeResponse(userPrompt, {
-          analysis,
-          planResult,
-          consensus: null,
-          execution: null,
-        });
+        return this.finalizeResponse(
+          userPrompt,
+          {
+            analysis,
+            planResult,
+            consensus: null,
+            execution: null,
+          },
+          logSink,
+        );
       }
 
       if (!this.llm?.isConfigured()) {
-        console.log(
+        this.emitPanel(
+          logSink,
           "\n⛔ Execução bloqueada: operações irreversíveis exigem LLM configurado para validação de consenso.\n",
         );
-        return this.finalizeResponse(userPrompt, {
-          analysis,
-          planResult,
-          consensus: null,
-          execution: null,
-        });
+        return this.finalizeResponse(
+          userPrompt,
+          {
+            analysis,
+            planResult,
+            consensus: null,
+            execution: null,
+          },
+          logSink,
+        );
       }
 
       const runs = options.consensusRuns ?? DEFAULT_CONSENSUS_RUNS;
@@ -191,38 +225,52 @@ export class Orchestrator {
           runs,
         );
 
-        console.log("\n--- Consenso (operações irreversíveis) ---\n");
-        console.log(buildConsensusResponse(consensus));
+        this.emitPanel(
+          logSink,
+          "\n--- Consenso (operações irreversíveis) ---\n",
+          buildConsensusResponse(consensus),
+        );
 
         if (!consensus.passed) {
-          console.log(
+          this.emitPanel(
+            logSink,
             "\n⛔ Execução bloqueada: consenso não validou que o plano reflete o pedido.\n",
           );
-          return this.finalizeResponse(userPrompt, {
-            analysis,
-            planResult,
-            consensus,
-            execution: null,
-          });
+          return this.finalizeResponse(
+            userPrompt,
+            {
+              analysis,
+              planResult,
+              consensus,
+              execution: null,
+            },
+            logSink,
+          );
         }
 
         destructiveApproved = true;
-        console.log(
+        this.emitPanel(
+          logSink,
           "\n✓ Consenso aprovado — executando operações irreversíveis.\n",
         );
       } catch (error) {
         logger.warn("Validação de consenso falhou", {
           error: error instanceof Error ? error.message : String(error),
         });
-        console.log(
+        this.emitPanel(
+          logSink,
           "\n⛔ Execução bloqueada: não foi possível validar consenso das operações irreversíveis.\n",
         );
-        return this.finalizeResponse(userPrompt, {
-          analysis,
-          planResult,
-          consensus: null,
-          execution: null,
-        });
+        return this.finalizeResponse(
+          userPrompt,
+          {
+            analysis,
+            planResult,
+            consensus: null,
+            execution: null,
+          },
+          logSink,
+        );
       }
     }
 
@@ -233,14 +281,21 @@ export class Orchestrator {
       destructiveApproved,
     );
 
-    console.log("\n--- Execução ---\n");
-    console.log(buildExecutionResponse(execution));
+    this.emitPanel(
+      logSink,
+      "\n--- Execução ---\n",
+      buildExecutionResponse(execution),
+    );
 
-    return this.finalizeResponse(userPrompt, {
-      analysis,
-      planResult,
-      consensus,
-      execution,
-    });
+    return this.finalizeResponse(
+      userPrompt,
+      {
+        analysis,
+        planResult,
+        consensus,
+        execution,
+      },
+      logSink,
+    );
   }
 }
