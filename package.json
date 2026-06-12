@@ -15,7 +15,8 @@
     "store:get": "tsx scripts/get-store.ts",
     "store:hours": "tsx scripts/get-store.ts hours",
     "store:members": "tsx scripts/get-store.ts members",
-    "store:features": "tsx scripts/get-store.ts features"
+    "store:features": "tsx scripts/get-store.ts features",
+    "reset": "tsx scripts/reset-db.ts"
   },
   "keywords": ["dionisio", "agent", "crm"],
   "license": "UNLICENSED",
