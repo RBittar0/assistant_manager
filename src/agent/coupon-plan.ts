@@ -1,35 +1,63 @@
 import type { Plan, PlanStep } from "../types/plan.js";
 import {
-  buildCouponIdBinding,
   extractCouponNameFromPrompt,
   normalizeCouponListStatus,
+  resolveCouponIdBinding,
 } from "../utils/coupon-reference.js";
 
-function findListStepForDeactivate(
-  deactivateStep: PlanStep,
-  steps: PlanStep[],
-): PlanStep | undefined {
-  const listStep = steps.find(
-    (step) =>
-      step.toolName === "coupons.list" &&
-      deactivateStep.dependsOn.includes(step.id),
-  );
-  if (listStep) return listStep;
+const COUPON_ID_TOOLS = new Set([
+  "coupons.deactivate",
+  "coupons.instances",
+  "coupons.get",
+  "coupons.update",
+  "coupons.analytics",
+]);
 
-  return steps.find((step) => step.toolName === "coupons.list");
+function mentionsClients(userPrompt: string): boolean {
+  return /\bcliente?s?\b/i.test(userPrompt);
+}
+
+function stripEmptyParameters(
+  parameters: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(parameters).filter(
+      ([, value]) => value !== "" && value !== null && value !== undefined,
+    ),
+  );
+}
+
+function applyIdBindingToStep(
+  step: PlanStep,
+  listStepId: string,
+  idBinding: string,
+): PlanStep {
+  return {
+    ...step,
+    parameters: stripEmptyParameters(
+      Object.fromEntries(
+        Object.entries(step.parameters).filter(([key]) => key !== "id"),
+      ),
+    ),
+    parameterBindings: {
+      ...step.parameterBindings,
+      id: idBinding,
+    },
+    dependsOn: [...new Set([...step.dependsOn, listStepId])],
+  };
 }
 
 /**
- * Ajusta plano para resolver cupom por nome via coupons.list + binding filtrado.
+ * Ajusta plano para resolver cupom por nome ou desconto via coupons.list + binding.
  */
 export function applyCouponNameFromPrompt(
   plan: Plan,
   userPrompt: string,
 ): Plan {
   const couponName = extractCouponNameFromPrompt(userPrompt);
-  if (!couponName) return plan;
+  const idBindingPreview = resolveCouponIdBinding("list-coupons", userPrompt);
 
-  const steps = plan.steps.map((step) => {
+  let steps = plan.steps.map((step) => {
     if (step.toolName === "coupons.list") {
       return {
         ...step,
@@ -42,7 +70,7 @@ export function applyCouponNameFromPrompt(
   const createIndex = steps.findIndex(
     (step) => step.toolName === "coupons.create",
   );
-  if (createIndex !== -1) {
+  if (createIndex !== -1 && couponName) {
     steps[createIndex] = {
       ...steps[createIndex],
       parameters: {
@@ -52,52 +80,60 @@ export function applyCouponNameFromPrompt(
     };
   }
 
-  const deactivateIndex = steps.findIndex(
-    (step) => step.toolName === "coupons.deactivate",
-  );
-  if (deactivateIndex === -1) return { ...plan, steps };
+  const actionIndexes = steps
+    .map((step, index) => ({ step, index }))
+    .filter(({ step }) => COUPON_ID_TOOLS.has(step.toolName));
 
-  const deactivateStep = steps[deactivateIndex];
-  const listStep = findListStepForDeactivate(deactivateStep, steps);
+  const hasInstances = actionIndexes.some(
+    ({ step }) => step.toolName === "coupons.instances",
+  );
+
+  if (!idBindingPreview && actionIndexes.length === 0) {
+    return { ...plan, steps };
+  }
+
+  if (!idBindingPreview) {
+    return { ...plan, steps };
+  }
+
+  let listStep = steps.find((step) => step.toolName === "coupons.list");
+  let listStepId = listStep?.id;
 
   if (!listStep) {
-    const listId = "list-coupons";
-    const listStepNew: PlanStep = {
-      id: listId,
+    listStepId = "list-coupons";
+    listStep = {
+      id: listStepId,
       toolName: "coupons.list",
-      description: `Listar cupons para localizar "${couponName}"`,
+      description: "Listar cupons para localizar o cupom citado",
       parameters: {},
       dependsOn: [],
       requiresConfirmation: false,
     };
-
-    const updatedDeactivate: PlanStep = {
-      ...deactivateStep,
-      parameters: {},
-      parameterBindings: {
-        ...deactivateStep.parameterBindings,
-        id: buildCouponIdBinding(listId, couponName),
-      },
-      dependsOn: [...new Set([...deactivateStep.dependsOn, listId])],
-    };
-
-    return {
-      ...plan,
-      steps: [listStepNew, ...steps.filter((_, i) => i !== deactivateIndex), updatedDeactivate],
-    };
+    steps = [listStep, ...steps];
   }
 
-  steps[deactivateIndex] = {
-    ...deactivateStep,
-    parameters: Object.fromEntries(
-      Object.entries(deactivateStep.parameters).filter(([key]) => key !== "id"),
-    ),
-    parameterBindings: {
-      ...deactivateStep.parameterBindings,
-      id: buildCouponIdBinding(listStep.id, couponName),
-    },
-    dependsOn: [...new Set([...deactivateStep.dependsOn, listStep.id])],
-  };
+  const idBinding = resolveCouponIdBinding(listStepId!, userPrompt)!;
+
+  for (const { index } of actionIndexes) {
+    steps[index] = applyIdBindingToStep(steps[index]!, listStepId!, idBinding);
+  }
+
+  if (hasInstances && mentionsClients(userPrompt)) {
+    const hasClientList = steps.some((step) => step.toolName === "clients.list");
+    if (!hasClientList) {
+      const instancesStep = steps.find(
+        (step) => step.toolName === "coupons.instances",
+      );
+      steps.push({
+        id: "list-clients",
+        toolName: "clients.list",
+        description: "Listar clientes para identificar quem recebeu o cupom",
+        parameters: {},
+        dependsOn: instancesStep ? [instancesStep.id] : [],
+        requiresConfirmation: false,
+      });
+    }
+  }
 
   return { ...plan, steps };
 }

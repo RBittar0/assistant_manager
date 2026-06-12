@@ -73,6 +73,17 @@ function summarizeStep(entry: ExecutionResult): string {
         : `Cupom distribuído para o grupo.`;
     }
 
+    case "coupons.instances": {
+      const items = asArray(data?.items);
+      const clientIds = items
+        .map((item) => asRecord(item)?.clientId)
+        .filter((id): id is string => typeof id === "string");
+      const total =
+        typeof data?.total === "number" ? data.total : clientIds.length;
+      if (total === 0) return `Nenhuma instância encontrada para o cupom.`;
+      return `**${total}** instância(s) do cupom (${clientIds.length} clientId(s) listado(s)).`;
+    }
+
     case "clients.inactive": {
       const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
       return `**${total}** cliente(s) inativo(s) encontrado(s).`;

@@ -37,26 +37,91 @@ export function normalizeStepBindings<T extends {
   return { ...step, parameters, parameterBindings };
 }
 
+function splitPath(path: string): string[] {
+  const segments: string[] = [];
+  let current = "";
+  let bracketDepth = 0;
+
+  for (const char of path) {
+    if (char === "[") bracketDepth++;
+    if (char === "]") bracketDepth--;
+    if (char === "." && bracketDepth === 0) {
+      if (current) segments.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+
+  if (current) segments.push(current);
+  return segments;
+}
+
+function normalizeFilterValue(raw: string): string {
+  const trimmed = raw.trim();
+  if (
+    (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+    (trimmed.startsWith('"') && trimmed.endsWith('"'))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+function getFieldValue(obj: unknown, fieldPath: string): unknown {
+  return fieldPath.split(".").reduce<unknown>((current, key) => {
+    if (current === null || current === undefined) return undefined;
+    if (typeof current === "object") {
+      return (current as Record<string, unknown>)[key];
+    }
+    return undefined;
+  }, obj);
+}
+
+function matchFilterItem(
+  item: unknown,
+  fieldPath: string,
+  expected: string,
+  mode: "exact" | "contains",
+): boolean {
+  const actual = getFieldValue(item, fieldPath);
+  if (typeof actual !== "string") return false;
+
+  if (mode === "contains") {
+    return actual.toUpperCase().includes(expected.toUpperCase());
+  }
+
+  return actual.toUpperCase() === expected.toUpperCase();
+}
+
 function getByPath(data: unknown, path: string): unknown {
   if (!path) return data;
 
-  return path.split(".").reduce<unknown>((current, segment) => {
+  return splitPath(path).reduce<unknown>((current, segment) => {
     if (current === null || current === undefined) return undefined;
 
-    const filterMatch = segment.match(/^(\w+)\[\?(\w+)=([^\]]+)\]$/);
-    if (filterMatch) {
-      const [, key, field, rawValue] = filterMatch;
+    const containsMatch = segment.match(/^(\w+)\[\?([\w.]+)~=(.+)\]$/);
+    if (containsMatch) {
+      const [, key, fieldPath, rawValue] = containsMatch;
       const arr = (current as Record<string, unknown>)[key];
       if (!Array.isArray(arr)) return undefined;
 
-      const expected = rawValue.trim().toUpperCase();
-      return arr.find((item) => {
-        if (!item || typeof item !== "object") return false;
-        const actual = (item as Record<string, unknown>)[field];
-        return (
-          typeof actual === "string" && actual.toUpperCase() === expected
-        );
-      });
+      const expected = normalizeFilterValue(rawValue);
+      return arr.find((item) =>
+        matchFilterItem(item, fieldPath, expected, "contains"),
+      );
+    }
+
+    const filterMatch = segment.match(/^(\w+)\[\?([\w.]+)=(.+)\]$/);
+    if (filterMatch) {
+      const [, key, fieldPath, rawValue] = filterMatch;
+      const arr = (current as Record<string, unknown>)[key];
+      if (!Array.isArray(arr)) return undefined;
+
+      const expected = normalizeFilterValue(rawValue);
+      return arr.find((item) =>
+        matchFilterItem(item, fieldPath, expected, "exact"),
+      );
     }
 
     const arrayMatch = segment.match(/^(\w+)\[(\d+)\]$/);

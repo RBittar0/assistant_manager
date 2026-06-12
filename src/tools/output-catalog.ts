@@ -127,7 +127,18 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
       },
     ],
   },
-  "coupons.instances": LIST_OUTPUT,
+  "coupons.instances": {
+    summary: "Instâncias/códigos do cupom distribuídos",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description: "Instâncias com id, code, clientId, state",
+      },
+    ],
+  },
   "coupons.deactivate": ENTITY_OUTPUT,
 };
 
@@ -145,7 +156,7 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "reservations.get":
     "Detalhe de uma reserva por id, incluindo start (timestamp ms) e clientId.",
   "coupons.list":
-    "Lista cupons (filtro opcional: status). Retorna id e name — use para localizar cupom pelo nome antes de desativar, atualizar ou consultar.",
+    "Lista cupons (filtro opcional: status). Retorna id, name e benefit.text — use name ou benefit.text para localizar cupom citado pelo operador.",
   "coupons.create":
     "Cria cupom com name, type (singleCode|uniqueCode) e benefitText. O name é formatado automaticamente (ex: 'Reativação 15%' → REATIVACAO15; padrão: BEMVINDO10, VOLTASEMPRE).",
   "coupons.assignGroup":

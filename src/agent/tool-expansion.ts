@@ -21,6 +21,11 @@ export function expandRelatedTools(toolNames: string[]): string[] {
     expanded.add("coupons.list");
   }
 
+  if (expanded.has("coupons.instances")) {
+    expanded.add("coupons.list");
+    expanded.add("clients.list");
+  }
+
   if (
     expanded.has("coupons.get") ||
     expanded.has("coupons.update") ||

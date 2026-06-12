@@ -2,6 +2,47 @@ import { formatCouponName } from "./coupon-name.js";
 
 const COUPON_ID_PATTERN = /\bcpn_[a-z0-9]+\b/i;
 
+const COUPON_NAME_STOP_WORDS = new Set([
+  "de",
+  "do",
+  "da",
+  "dos",
+  "das",
+  "o",
+  "a",
+  "e",
+]);
+
+function isUsableCouponName(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed || COUPON_NAME_STOP_WORDS.has(trimmed.toLowerCase())) {
+    return false;
+  }
+  if (/^\d+%?$/.test(trimmed)) return false;
+  return formatCouponName(trimmed).length >= 2;
+}
+
+/**
+ * Extrai percentual citado no pedido (ex.: "cupom de 66%" → 66%).
+ */
+export function extractCouponDiscountHintFromPrompt(
+  userPrompt: string,
+): string | null {
+  const patterns = [
+    /\bcupom\s+de\s+(\d+%)/i,
+    /\bcupom\s+(?:com\s+)?(\d+%)\s+de\s+desconto/i,
+    /\bdesconto\s+de\s+(\d+%)/i,
+    /\b(\d+%)\s+de\s+desconto/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = userPrompt.match(pattern);
+    if (match?.[1]) return match[1];
+  }
+
+  return null;
+}
+
 /**
  * Extrai nome de cupom citado no pedido (não ID cpn_...).
  * Ex.: "desative o cupom TESTE15" → TESTE15
@@ -18,7 +59,7 @@ export function extractCouponNameFromPrompt(userPrompt: string): string | null {
 
   for (const pattern of patterns) {
     const match = userPrompt.match(pattern);
-    if (match?.[1]) {
+    if (match?.[1] && isUsableCouponName(match[1])) {
       return formatCouponName(match[1]);
     }
   }
@@ -26,8 +67,35 @@ export function extractCouponNameFromPrompt(userPrompt: string): string | null {
   return null;
 }
 
-export function buildCouponIdBinding(listStepId: string, couponName: string): string {
+export function buildCouponIdBinding(
+  listStepId: string,
+  couponName: string,
+): string {
   return `{{steps.${listStepId}.data.items[?name=${couponName}].id}}`;
+}
+
+export function buildCouponIdBindingByBenefitHint(
+  listStepId: string,
+  hint: string,
+): string {
+  return `{{steps.${listStepId}.data.items[?benefit.text~=${hint}].id}}`;
+}
+
+export function resolveCouponIdBinding(
+  listStepId: string,
+  userPrompt: string,
+): string | null {
+  const discountHint = extractCouponDiscountHintFromPrompt(userPrompt);
+  if (discountHint) {
+    return buildCouponIdBindingByBenefitHint(listStepId, discountHint);
+  }
+
+  const couponName = extractCouponNameFromPrompt(userPrompt);
+  if (couponName) {
+    return buildCouponIdBinding(listStepId, couponName);
+  }
+
+  return null;
 }
 
 const COUPON_STATUS_MAP: Record<string, string> = {

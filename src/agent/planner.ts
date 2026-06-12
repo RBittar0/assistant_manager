@@ -107,6 +107,7 @@ Regras:
    Formato: "{{steps.<step-id>.data.<caminho>}}"
    Exemplo cliente: "{{steps.find-client.data.items[0].id}}"
    Exemplo cupom por nome: coupons.list → "{{steps.<list-id>.data.items[?name=TESTE15].id}}"
+   Exemplo cupom por desconto: coupons.list → "{{steps.<list-id>.data.items[?benefit.text~=66%].id}}"
    Filtro status em coupons.list: use "active" ou "inactive" (não "ativo"/"inativo").
 7. parameters contém apenas valores literais; bindings vão em parameterBindings.
 8. Steps destrutivos devem ter requiresConfirmation=true.
