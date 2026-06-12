@@ -117,6 +117,7 @@ Prompt
   → Planner (viabilidade fina + steps + bindings)
   → Consenso (3 validações LLM para operações destrutivas)
   → Executor
+  → Resposta ao operador (input + plano + resultados)
 ```
 
 ```bash

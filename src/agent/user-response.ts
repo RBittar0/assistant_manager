@@ -1,0 +1,279 @@
+import type { ExecutionResult } from "./executor.js";
+import type { OpenRouterClient } from "../llm/openrouter-client.js";
+import type { ConsensusResult } from "../safety/consensus-validator.js";
+import type { PlanResult } from "../types/plan.js";
+import type { RequestAnalysisResult } from "../types/request-analysis.js";
+import { logger } from "../utils/logger.js";
+
+export interface UserResponseInput {
+  userPrompt: string;
+  analysis: RequestAnalysisResult;
+  planResult: PlanResult | null;
+  consensus: ConsensusResult | null;
+  execution: ExecutionResult[] | null;
+}
+
+function asRecord(data: unknown): Record<string, unknown> | null {
+  return data !== null && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : null;
+}
+
+function asArray(data: unknown): unknown[] {
+  return Array.isArray(data) ? data : [];
+}
+
+function itemName(item: unknown): string | undefined {
+  const record = asRecord(item);
+  if (!record) return undefined;
+  const nested = asRecord(record.client);
+  if (typeof nested?.name === "string") return nested.name;
+  if (typeof record.name === "string") return record.name;
+  return undefined;
+}
+
+function summarizeStep(entry: ExecutionResult): string {
+  const { toolName, result } = entry;
+
+  if (!result.success) {
+    return `**${toolName}** — falhou: ${result.error ?? "erro desconhecido"}`;
+  }
+
+  const data = asRecord(result.data);
+
+  switch (toolName) {
+    case "coupons.list": {
+      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
+      const names = asArray(data?.items)
+        .map(itemName)
+        .filter((name): name is string => Boolean(name));
+      if (names.length === 0) {
+        return `Nenhum cupom encontrado.`;
+      }
+      const preview = names.slice(0, 8).join(", ");
+      const suffix = names.length > 8 ? ` (+${names.length - 8} outros)` : "";
+      return `**${total}** cupom(ns): ${preview}${suffix}`;
+    }
+
+    case "coupons.create": {
+      const name = data?.name ?? "cupom";
+      const id = data?.id ?? "";
+      return `Cupom **${name}** criado${id ? ` (\`${id}\`)` : ""}.`;
+    }
+
+    case "coupons.deactivate": {
+      const name = data?.name ?? "cupom";
+      return `Cupom **${name}** desativado.`;
+    }
+
+    case "coupons.assignGroup": {
+      const count = data?.createdCount;
+      return typeof count === "number"
+        ? `Cupom distribuído — **${count}** instância(s) gerada(s).`
+        : `Cupom distribuído para o grupo.`;
+    }
+
+    case "clients.inactive": {
+      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
+      return `**${total}** cliente(s) inativo(s) encontrado(s).`;
+    }
+
+    case "clients.search":
+    case "clients.list": {
+      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
+      const names = asArray(data?.items)
+        .map(itemName)
+        .filter((name): name is string => Boolean(name))
+        .slice(0, 5);
+      const namesPart = names.length > 0 ? `: ${names.join(", ")}` : "";
+      return `**${total}** cliente(s)${namesPart}`;
+    }
+
+    case "reservations.list": {
+      const total = typeof data?.total === "number" ? data.total : asArray(data?.items).length;
+      return `**${total}** reserva(s) encontrada(s).`;
+    }
+
+    case "reservations.reschedule":
+      return `Reserva remarcada com sucesso.`;
+
+    case "store.get": {
+      const name = data?.name;
+      return typeof name === "string"
+        ? `Dados da loja **${name}**.`
+        : `Dados da loja consultados.`;
+    }
+
+    default:
+      if (typeof data?.total === "number") {
+        return `${toolName}: **${data.total}** registro(s).`;
+      }
+      if (typeof data?.id === "string") {
+        return `${toolName}: concluído (\`${data.id}\`).`;
+      }
+      return `${toolName}: concluído.`;
+  }
+}
+
+function buildExecutionContext(input: UserResponseInput): string {
+  if (!input.execution?.length) return "Nenhum step executado.";
+
+  return input.execution
+    .map((entry) => {
+      const status = entry.result.success ? "sucesso" : "falha";
+      const detail = entry.result.success
+        ? JSON.stringify(entry.result.data)
+        : entry.result.error;
+      return `- ${entry.toolName} (${status}): ${detail}`;
+    })
+    .join("\n");
+}
+
+function buildPlanContext(planResult: PlanResult | null): string {
+  if (!planResult?.plan) return "Sem plano.";
+
+  return planResult.plan.steps
+    .map(
+      (step) =>
+        `- ${step.toolName}: ${step.description} | params: ${JSON.stringify(step.parameters)}`,
+    )
+    .join("\n");
+}
+
+function buildUserResponseWithRules(input: UserResponseInput): string {
+  const { analysis, planResult, consensus, execution } = input;
+
+  if (analysis.status === "needs_clarification") {
+    return (
+      analysis.clarificationQuestion ??
+      "Preciso de mais informações para atender seu pedido."
+    );
+  }
+
+  if (analysis.status === "not_supported") {
+    return (
+      analysis.refusalReason ??
+      "Não consigo atender este pedido com as ferramentas disponíveis."
+    );
+  }
+
+  if (planResult?.status === "needs_clarification") {
+    return (
+      planResult.clarificationQuestion ??
+      "Preciso de mais detalhes para montar o plano de execução."
+    );
+  }
+
+  if (planResult?.status === "not_supported") {
+    return (
+      planResult.refusalReason ??
+      "Não foi possível planejar a execução deste pedido."
+    );
+  }
+
+  if (consensus && !consensus.passed) {
+    const reasons = consensus.votes
+      .filter((vote) => !vote.aligned)
+      .map((vote) => vote.reasoning)
+      .join(" ");
+    return `Não executei as operações irreversíveis — o consenso não validou o plano.${reasons ? ` ${reasons}` : ""}`;
+  }
+
+  if (consensus?.passed && !execution?.length) {
+    return "O consenso aprovou o plano, mas a execução não foi realizada.";
+  }
+
+  if (!execution?.length) {
+    if (planResult?.plan) {
+      const steps = planResult.plan.steps
+        .map((step) => step.description)
+        .join("; ");
+      return `Plano pronto (${planResult.plan.steps.length} etapa(s)): ${steps}`;
+    }
+    return "Nenhuma ação foi executada.";
+  }
+
+  const summaries = execution.map(summarizeStep);
+  const failures = execution.filter((entry) => !entry.result.success);
+  const successes = execution.filter((entry) => entry.result.success);
+
+  if (failures.length === 0) {
+    if (summaries.length === 1) {
+      return summaries[0]!;
+    }
+    return ["Pronto! Resumo do que foi feito:", ...summaries.map((s) => `• ${s}`)].join(
+      "\n",
+    );
+  }
+
+  const lines = ["Nem tudo foi concluído:"];
+
+  if (successes.length > 0) {
+    lines.push("", "**Concluído:**");
+    for (const entry of successes) {
+      lines.push(`• ${summarizeStep(entry)}`);
+    }
+  }
+
+  lines.push("", "**Falhou:**");
+  for (const entry of failures) {
+    lines.push(`• ${summarizeStep(entry)}`);
+  }
+
+  return lines.join("\n");
+}
+
+async function buildUserResponseWithLlm(
+  input: UserResponseInput,
+  llm: OpenRouterClient,
+): Promise<string> {
+  const prompt = `Você é o Dionísio Assistant. Escreva a resposta final ao operador em português, clara e concisa.
+
+Pedido do operador:
+"${input.userPrompt}"
+
+Intenção detectada: ${input.analysis.intent}
+Status análise: ${input.analysis.status}
+
+Plano:
+${buildPlanContext(input.planResult)}
+
+${
+  input.consensus
+    ? `Consenso (ops irreversíveis): ${input.consensus.passed ? "aprovado" : "rejeitado"} (${input.consensus.alignedCount}/${input.consensus.runs})`
+    : ""
+}
+
+Resultados da execução:
+${buildExecutionContext(input)}
+
+Regras:
+- Responda em 1–4 frases curtas, ou bullets se houver vários resultados.
+- Use apenas dados presentes nos resultados — não invente.
+- Se houve falha, diga o que funcionou e o que não funcionou.
+- Se precisar de esclarecimento ou pedido foi recusado, pergunte ou explique diretamente.
+- Tom profissional e direto, sem JSON.`;
+
+  const content = await llm.chat([{ role: "user", content: prompt }]);
+  return content.trim();
+}
+
+export async function buildUserResponse(
+  input: UserResponseInput,
+  llm?: OpenRouterClient,
+): Promise<string> {
+  if (llm?.isConfigured()) {
+    try {
+      const message = await buildUserResponseWithLlm(input, llm);
+      logger.info("Resposta ao usuário gerada (LLM)");
+      return message;
+    } catch (error) {
+      logger.warn("Resposta LLM falhou, usando regras", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  logger.info("Resposta ao usuário gerada (regras)");
+  return buildUserResponseWithRules(input);
+}

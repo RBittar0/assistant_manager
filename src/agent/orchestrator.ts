@@ -8,6 +8,7 @@ import {
   buildExecutionResponse,
   buildPlanResponse,
 } from "./response-builder.js";
+import { buildUserResponse } from "./user-response.js";
 import {
   DEFAULT_CONSENSUS_RUNS,
   validateDestructivePlanConsensus,
@@ -37,6 +38,7 @@ export interface HandlePromptResult {
   planResult: PlanResult | null;
   consensus: ConsensusResult | null;
   execution: ExecutionResult[] | null;
+  userResponse: string;
 }
 
 export interface OrchestratorDeps {
@@ -74,6 +76,21 @@ export class Orchestrator {
     return this.registry;
   }
 
+  private async finalizeResponse(
+    userPrompt: string,
+    partial: Omit<HandlePromptResult, "userResponse">,
+  ): Promise<HandlePromptResult> {
+    const userResponse = await buildUserResponse(
+      { userPrompt, ...partial },
+      this.llm,
+    );
+
+    console.log("\n--- Resposta ---\n");
+    console.log(userResponse);
+
+    return { ...partial, userResponse };
+  }
+
   async handlePrompt(
     userPrompt: string,
     options: OrchestratorOptions = {},
@@ -96,7 +113,12 @@ export class Orchestrator {
       analysis.status === "needs_clarification" ||
       analysis.status === "not_supported"
     ) {
-      return { analysis, planResult: null, consensus: null, execution: null };
+      return this.finalizeResponse(userPrompt, {
+        analysis,
+        planResult: null,
+        consensus: null,
+        execution: null,
+      });
     }
 
     // Fase 2: planejamento com viabilidade fina + criação de steps
@@ -113,11 +135,21 @@ export class Orchestrator {
     console.log(buildPlanResponse(planResult));
 
     if (planResult.status !== "planned" || !planResult.plan) {
-      return { analysis, planResult, consensus: null, execution: null };
+      return this.finalizeResponse(userPrompt, {
+        analysis,
+        planResult,
+        consensus: null,
+        execution: null,
+      });
     }
 
     if (options.planOnly) {
-      return { analysis, planResult, consensus: null, execution: null };
+      return this.finalizeResponse(userPrompt, {
+        analysis,
+        planResult,
+        consensus: null,
+        execution: null,
+      });
     }
 
     let consensus: ConsensusResult | null = null;
@@ -129,14 +161,24 @@ export class Orchestrator {
         console.log(
           "\n⛔ Execução bloqueada: plano inclui operações irreversíveis e consenso foi desabilitado.\n",
         );
-        return { analysis, planResult, consensus: null, execution: null };
+        return this.finalizeResponse(userPrompt, {
+          analysis,
+          planResult,
+          consensus: null,
+          execution: null,
+        });
       }
 
       if (!this.llm?.isConfigured()) {
         console.log(
           "\n⛔ Execução bloqueada: operações irreversíveis exigem LLM configurado para validação de consenso.\n",
         );
-        return { analysis, planResult, consensus: null, execution: null };
+        return this.finalizeResponse(userPrompt, {
+          analysis,
+          planResult,
+          consensus: null,
+          execution: null,
+        });
       }
 
       const runs = options.consensusRuns ?? DEFAULT_CONSENSUS_RUNS;
@@ -156,7 +198,12 @@ export class Orchestrator {
           console.log(
             "\n⛔ Execução bloqueada: consenso não validou que o plano reflete o pedido.\n",
           );
-          return { analysis, planResult, consensus, execution: null };
+          return this.finalizeResponse(userPrompt, {
+            analysis,
+            planResult,
+            consensus,
+            execution: null,
+          });
         }
 
         destructiveApproved = true;
@@ -170,7 +217,12 @@ export class Orchestrator {
         console.log(
           "\n⛔ Execução bloqueada: não foi possível validar consenso das operações irreversíveis.\n",
         );
-        return { analysis, planResult, consensus: null, execution: null };
+        return this.finalizeResponse(userPrompt, {
+          analysis,
+          planResult,
+          consensus: null,
+          execution: null,
+        });
       }
     }
 
@@ -184,6 +236,11 @@ export class Orchestrator {
     console.log("\n--- Execução ---\n");
     console.log(buildExecutionResponse(execution));
 
-    return { analysis, planResult, consensus, execution };
+    return this.finalizeResponse(userPrompt, {
+      analysis,
+      planResult,
+      consensus,
+      execution,
+    });
   }
 }
