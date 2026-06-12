@@ -68,7 +68,7 @@ async function executeStep(
       toolName: step.toolName,
       result: {
         success: false,
-        error: "Confirmação explícita necessária antes da execução.",
+        error: "Operação destrutiva não aprovada pelo consenso.",
       },
     };
   }

@@ -3,6 +3,7 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
+import { applyCouponNameFromPrompt } from "./coupon-plan.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
@@ -67,7 +68,10 @@ function finalizePlanResult(
 
   const plan = normalizePlanParameters(
     applyDestructiveFlags(
-      applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+      applyCouponNameFromPrompt(
+        applyLiteralIdsFromPrompt(result.plan, userPrompt, tools),
+        userPrompt,
+      ),
       tools,
     ),
   );
@@ -102,12 +106,13 @@ Regras:
 6. Use parameterBindings para referenciar saídas de steps anteriores:
    Formato: "{{steps.<step-id>.data.<caminho>}}"
    Exemplo cliente: "{{steps.find-client.data.items[0].id}}"
-   Exemplo cupom por nome: listar com coupons.list → binding id do item cujo name coincide com o pedido
+   Exemplo cupom por nome: coupons.list → "{{steps.<list-id>.data.items[?name=TESTE15].id}}"
+   Filtro status em coupons.list: use "active" ou "inactive" (não "ativo"/"inativo").
 7. parameters contém apenas valores literais; bindings vão em parameterBindings.
 8. Steps destrutivos devem ter requiresConfirmation=true.
 9. Ordene steps por dependsOn (buscar cliente → buscar reserva → consultar → ação).
 10. Não invente tools nem campos de input que não existam no catálogo.
-11. Em coupons.create, escolha um name descritivo em linguagem natural (ex: "Reativação 15%", "Volta sempre"). O sistema formata automaticamente para o padrão do CRM (BEMVINDO10, VOLTASEMPRE, ANIVERSARIO): maiúsculas, sem espaços, número do desconto no final quando houver.`;
+11. Em coupons.create, se o operador informar o nome do cupom (ex: "cupom TESTE40"), use exatamente esse nome no campo name. Caso contrário, escolha um name descritivo — o sistema formata para o padrão do CRM (BEMVINDO10, VOLTASEMPRE): maiúsculas, sem espaços.`;
 }
 
 async function planWithLlm(

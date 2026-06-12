@@ -115,16 +115,13 @@ node scripts/generate-integration.mjs
 Prompt
   → Análise Prévia (filtro grosseiro — não é uma tool)
   → Planner (viabilidade fina + steps + bindings)
-  → Confirmação (--confirm para operações destrutivas)
+  → Consenso (3 validações LLM para operações destrutivas)
   → Executor
 ```
 
 ```bash
 # só análise + plano
 npm run dev -- --plan-only
-
-# executar com confirmação destrutivas
-npm run dev -- --confirm
 
 # pedido customizado (use aspas)
 npm run dev -- --plan-only "Lista os cupons"

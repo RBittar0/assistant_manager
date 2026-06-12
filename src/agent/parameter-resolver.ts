@@ -43,6 +43,22 @@ function getByPath(data: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, segment) => {
     if (current === null || current === undefined) return undefined;
 
+    const filterMatch = segment.match(/^(\w+)\[\?(\w+)=([^\]]+)\]$/);
+    if (filterMatch) {
+      const [, key, field, rawValue] = filterMatch;
+      const arr = (current as Record<string, unknown>)[key];
+      if (!Array.isArray(arr)) return undefined;
+
+      const expected = rawValue.trim().toUpperCase();
+      return arr.find((item) => {
+        if (!item || typeof item !== "object") return false;
+        const actual = (item as Record<string, unknown>)[field];
+        return (
+          typeof actual === "string" && actual.toUpperCase() === expected
+        );
+      });
+    }
+
     const arrayMatch = segment.match(/^(\w+)\[(\d+)\]$/);
     if (arrayMatch) {
       const [, key, index] = arrayMatch;

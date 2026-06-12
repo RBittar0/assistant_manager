@@ -1,3 +1,4 @@
+import { buildConsensusResponse } from "./consensus-response.js";
 import { executePlan } from "./executor.js";
 import { createPlan } from "./planner.js";
 import { planRequiresConfirmation } from "./plan-safety.js";
@@ -7,6 +8,11 @@ import {
   buildExecutionResponse,
   buildPlanResponse,
 } from "./response-builder.js";
+import {
+  DEFAULT_CONSENSUS_RUNS,
+  validateDestructivePlanConsensus,
+  type ConsensusResult,
+} from "../safety/consensus-validator.js";
 import { DionisioClient } from "../api/dionisio-client.js";
 import { DionisioServices } from "../api/services/index.js";
 import { OpenRouterClient } from "../llm/openrouter-client.js";
@@ -19,13 +25,17 @@ import { logger } from "../utils/logger.js";
 import type { ExecutionResult } from "./executor.js";
 
 export interface OrchestratorOptions {
-  confirmed?: boolean;
   planOnly?: boolean;
+  /** Número de validações LLM em consenso (padrão: 3). */
+  consensusRuns?: number;
+  /** Pula validação de consenso e bloqueia ops destrutivas (útil para testes). */
+  skipConsensus?: boolean;
 }
 
 export interface HandlePromptResult {
   analysis: RequestAnalysisResult;
   planResult: PlanResult | null;
+  consensus: ConsensusResult | null;
   execution: ExecutionResult[] | null;
 }
 
@@ -86,7 +96,7 @@ export class Orchestrator {
       analysis.status === "needs_clarification" ||
       analysis.status === "not_supported"
     ) {
-      return { analysis, planResult: null, execution: null };
+      return { analysis, planResult: null, consensus: null, execution: null };
     }
 
     // Fase 2: planejamento com viabilidade fina + criação de steps
@@ -103,32 +113,77 @@ export class Orchestrator {
     console.log(buildPlanResponse(planResult));
 
     if (planResult.status !== "planned" || !planResult.plan) {
-      return { analysis, planResult, execution: null };
+      return { analysis, planResult, consensus: null, execution: null };
     }
 
     if (options.planOnly) {
-      return { analysis, planResult, execution: null };
+      return { analysis, planResult, consensus: null, execution: null };
     }
 
-    // Fase 3: confirmação só se o plano incluir tools x-destructive
-    if (planRequiresConfirmation(planResult.plan) && !options.confirmed) {
-      console.log(
-        "\n⚠️  Execução pausada: o plano inclui operações irreversíveis.",
-        `Confirme com --confirm (${planResult.plan.confirmationsRequired.join(", ")})\n`,
-      );
-      return { analysis, planResult, execution: null };
+    let consensus: ConsensusResult | null = null;
+    let destructiveApproved = !planRequiresConfirmation(planResult.plan);
+
+    // Fase 3: consenso aprova ops destrutivas (substitui --confirm manual)
+    if (planRequiresConfirmation(planResult.plan)) {
+      if (options.skipConsensus) {
+        console.log(
+          "\n⛔ Execução bloqueada: plano inclui operações irreversíveis e consenso foi desabilitado.\n",
+        );
+        return { analysis, planResult, consensus: null, execution: null };
+      }
+
+      if (!this.llm?.isConfigured()) {
+        console.log(
+          "\n⛔ Execução bloqueada: operações irreversíveis exigem LLM configurado para validação de consenso.\n",
+        );
+        return { analysis, planResult, consensus: null, execution: null };
+      }
+
+      const runs = options.consensusRuns ?? DEFAULT_CONSENSUS_RUNS;
+
+      try {
+        consensus = await validateDestructivePlanConsensus(
+          userPrompt,
+          planResult.plan,
+          this.llm,
+          runs,
+        );
+
+        console.log("\n--- Consenso (operações irreversíveis) ---\n");
+        console.log(buildConsensusResponse(consensus));
+
+        if (!consensus.passed) {
+          console.log(
+            "\n⛔ Execução bloqueada: consenso não validou que o plano reflete o pedido.\n",
+          );
+          return { analysis, planResult, consensus, execution: null };
+        }
+
+        destructiveApproved = true;
+        console.log(
+          "\n✓ Consenso aprovado — executando operações irreversíveis.\n",
+        );
+      } catch (error) {
+        logger.warn("Validação de consenso falhou", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        console.log(
+          "\n⛔ Execução bloqueada: não foi possível validar consenso das operações irreversíveis.\n",
+        );
+        return { analysis, planResult, consensus: null, execution: null };
+      }
     }
 
     // Fase 4: execução
     const execution = await executePlan(
       planResult.plan,
       this.registry,
-      options.confirmed ?? false,
+      destructiveApproved,
     );
 
     console.log("\n--- Execução ---\n");
     console.log(buildExecutionResponse(execution));
 
-    return { analysis, planResult, execution };
+    return { analysis, planResult, consensus, execution };
   }
 }

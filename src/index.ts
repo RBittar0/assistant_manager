@@ -34,8 +34,9 @@ async function main(): Promise<void> {
   }
 
   await orchestrator.handlePrompt(cli.userPrompt, {
-    confirmed: cli.confirmed,
     planOnly: cli.planOnly,
+    consensusRuns: cli.consensusRuns,
+    skipConsensus: cli.skipConsensus,
   });
 }
 

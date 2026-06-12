@@ -3,8 +3,9 @@ export interface CliArgs {
   testApi: boolean;
   testToolName: string;
   testParamsRaw?: string;
-  confirmed: boolean;
   planOnly: boolean;
+  consensusRuns?: number;
+  skipConsensus: boolean;
 }
 
 const DEFAULT_PROMPT =
@@ -12,8 +13,9 @@ const DEFAULT_PROMPT =
 
 export function parseCliArgs(argv: string[]): CliArgs {
   let testApi = false;
-  let confirmed = false;
   let planOnly = false;
+  let skipConsensus = false;
+  let consensusRuns: number | undefined;
   let testToolName = "clients.list";
   let testParamsRaw: string | undefined;
   const promptParts: string[] = [];
@@ -36,13 +38,22 @@ export function parseCliArgs(argv: string[]): CliArgs {
       continue;
     }
 
-    if (arg === "--confirm") {
-      confirmed = true;
+    if (arg === "--plan-only") {
+      planOnly = true;
       continue;
     }
 
-    if (arg === "--plan-only") {
-      planOnly = true;
+    if (arg === "--skip-consensus") {
+      skipConsensus = true;
+      continue;
+    }
+
+    if (arg === "--consensus-runs") {
+      const next = argv[i + 1];
+      if (next && !next.startsWith("--")) {
+        consensusRuns = Number.parseInt(next, 10);
+        i++;
+      }
       continue;
     }
 
@@ -67,7 +78,8 @@ export function parseCliArgs(argv: string[]): CliArgs {
     testApi,
     testToolName,
     testParamsRaw,
-    confirmed,
     planOnly,
+    consensusRuns,
+    skipConsensus,
   };
 }

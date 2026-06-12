@@ -12,11 +12,9 @@ export function formatCouponName(raw: string): string {
     .replace(/\p{M}/gu, "")
     .toUpperCase();
 
-  const percentMatch = withoutAccents.match(/(\d+)\s*%/);
-  const digits = percentMatch?.[1] ?? "";
-
-  const letters = withoutAccents.replace(/[^A-Z]/g, "");
-  const formatted = digits ? `${letters}${digits}` : letters;
+  // Mantém letras e dígitos; remove espaços, acentos já normalizados e símbolos.
+  // "TESTE15" → TESTE15 | "Reativação 15%" → REATIVACAO15 | "Volta sempre" → VOLTASEMPRE
+  const formatted = withoutAccents.replace(/[^A-Z0-9]/g, "");
 
   return formatted || "CUPOM";
 }
