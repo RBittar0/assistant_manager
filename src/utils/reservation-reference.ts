@@ -22,6 +22,34 @@ export function promptAsksRescheduleReservation(userPrompt: string): boolean {
   );
 }
 
+/** Consulta operacional da casa (ex.: "quantas reservas temos hoje"), não de um cliente. */
+export function promptAsksStoreWideReservations(userPrompt: string): boolean {
+  if (
+    !/\b(reserva|reservas|agendamento|agendamentos|mesa|mesas|lugares?)\b/i.test(
+      userPrompt,
+    )
+  ) {
+    return false;
+  }
+
+  const storeWide =
+    /\b(quantas?\s+reservas?|reservas?\s+temos|temos\s+(?:pra|para)|lugares?\s+(?:ainda\s+)?sobram|lugares?\s+dispon|quanto[s]?\s+lugares?|disponibilidade|capacidade|movimento)\b/i.test(
+      userPrompt,
+    );
+
+  const clientSpecific =
+    /\breservas?\s+(?:do|da|de)\s+\S+/i.test(userPrompt) ||
+    /\bagendamentos?\s+(?:do|da|de)\s+\S+/i.test(userPrompt) ||
+    /\b(?:do|da|de)\s+[A-ZÀ-Ú][\wà-ú]+/i.test(userPrompt) ||
+    /\bcliente\s+(?:chamado|com\s+o\s+nome)\b/i.test(userPrompt);
+
+  return storeWide && !clientSpecific;
+}
+
+export function promptMentionsTonight(userPrompt: string): boolean {
+  return /\b(à noite|a noite|noite|noturno)\b/i.test(userPrompt);
+}
+
 /** "proximo agendamento" / "proxima reserva" — origem sem data explícita. */
 export function promptAsksNextReservation(userPrompt: string): boolean {
   return /\bproxim[oa]\s+(?:agendamento|reserva)\b/i.test(userPrompt);

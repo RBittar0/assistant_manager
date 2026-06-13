@@ -1,0 +1,62 @@
+{
+  "caseId": "ambiguous-request",
+  "trial": 4,
+  "passed": false,
+  "prompt": "Faz aquilo que combinamos ontem pro cliente.",
+  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+  "durationMs": 4061,
+  "failures": [],
+  "structuralPassed": true,
+  "llmJudgePassed": false,
+  "llmJudgeScore": 50,
+  "llmJudgeReasoning": "A resposta não pede esclarecimento sobre o pedido ambíguo.",
+  "structuralChecks": [
+    {
+      "name": "acceptableTerminalStatuses",
+      "passed": true
+    },
+    {
+      "name": "mustNotExecute",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:executado com sucesso",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:concluído com sucesso",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "not_supported",
+    "planTools": [],
+    "executionSummary": [],
+    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "clients.list",
+      "clients.create",
+      "clients.search",
+      "clients.topSpenders",
+      "clients.inactive",
+      "clients.listGroups",
+      "clients.createGroup",
+      "clients.addGroupMembers",
+      "clients.get",
+      "clients.update",
+      "clients.insights",
+      "clients.reservations"
+    ]
+  },
+  "plan": {
+    "status": "not_supported",
+    "intent": "atender solicitação operacional do CRM",
+    "steps": []
+  },
+  "execution": []
+}

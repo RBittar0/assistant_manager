@@ -5,6 +5,7 @@ import type { Orchestrator } from "../agent/orchestrator.js";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import { judgeWithLlm } from "./llm-judge.js";
 import { evaluateDataCoherence } from "./data-coherence-evaluator.js";
+import { writeFullReport, writeTrialDetail, publishLatestReport } from "./report-writer.js";
 import { evaluateStructurally } from "./structural-evaluator.js";
 import type {
   CaseSummary,
@@ -44,10 +45,23 @@ function buildEvalUnits(cases: EvalCase[]): EvalUnit[] {
 export interface EvalRunnerOptions {
   casesPath: string;
   outputDir: string;
+  /** Pasta visível no IDE para cópia do relatório (ex.: reports/) */
+  reportsDir?: string;
   trials?: number;
+  /** Quando true, --trials da CLI substitui trials por caso em cases.json */
+  overrideCaseTrials?: boolean;
   caseIds?: string[];
   withLlmJudge?: boolean;
   resetBeforeEachTrial?: boolean;
+}
+
+function trialsForCase(
+  evalCase: EvalCase,
+  defaultTrials: number,
+  overrideCaseTrials?: boolean,
+): number {
+  if (overrideCaseTrials) return defaultTrials;
+  return evalCase.trials ?? defaultTrials;
 }
 
 export interface EvalRunnerDeps {
@@ -194,16 +208,19 @@ async function runSingleTrial(
   let llmJudgeReasoning: string | undefined;
 
   if (options.withLlmJudge && deps.llm?.isConfigured()) {
+    process.stdout.write("juiz... ");
     try {
       const judge = await judgeWithLlm(evalCase, fullResult, deps.llm);
       llmJudgePassed = judge.passed;
       llmJudgeScore = judge.score;
       llmJudgeReasoning = judge.reasoning;
+      process.stdout.write(judge.passed ? "ok | " : "fail | ");
     } catch (error) {
       llmJudgePassed = false;
       llmJudgeReasoning =
         error instanceof Error ? error.message : String(error);
       failures.push(`Juiz LLM falhou: ${llmJudgeReasoning}`);
+      process.stdout.write("erro | ");
     }
   }
 
@@ -226,7 +243,7 @@ async function runSingleTrial(
     structuralChecks,
     dataCoherenceChecks: evalCase.dataCoherence ? coherence.checks : undefined,
     snapshot,
-    fullResult: passed ? undefined : fullResult,
+    fullResult,
   };
 }
 
@@ -246,7 +263,10 @@ export async function runEvals(
   const runId = new Date().toISOString().replace(/[:.]/g, "-");
   const outputDir = path.join(options.outputDir, runId);
   const failuresDir = path.join(outputDir, "failures");
+  const detailsDir = path.join(outputDir, "details");
   fs.mkdirSync(failuresDir, { recursive: true });
+  fs.mkdirSync(detailsDir, { recursive: true });
+  const trialDetails: ReturnType<typeof writeTrialDetail>[] = [];
 
   const startedAt = new Date().toISOString();
   const runStarted = Date.now();
@@ -255,15 +275,20 @@ export async function runEvals(
 
   console.log(`\nEval run ${runId}`);
   console.log(`Unidades: ${units.map((unit) => unitLabel(unit)).join(", ")}`);
-  console.log(`Trials por unidade: ${defaultTrials}`);
+  console.log(
+    `Trials por unidade: ${defaultTrials}${options.overrideCaseTrials ? " (forçado via CLI)" : ""}`,
+  );
+  console.log(`Juiz LLM: ${options.withLlmJudge ? "sim" : "não"}`);
   console.log(`Reset antes de cada trial: sim\n`);
 
   for (const unit of units) {
     const trialsForUnit =
       unit.kind === "single"
-        ? (unit.evalCase.trials ?? defaultTrials)
+        ? trialsForCase(unit.evalCase, defaultTrials, options.overrideCaseTrials)
         : Math.max(
-            ...unit.cases.map((evalCase) => evalCase.trials ?? defaultTrials),
+            ...unit.cases.map((evalCase) =>
+              trialsForCase(evalCase, defaultTrials, options.overrideCaseTrials),
+            ),
           );
 
     console.log(`▶ ${unitLabel(unit)} (${trialsForUnit} trials)`);
@@ -312,11 +337,20 @@ export async function runEvals(
             structuralPassed: result.structuralPassed,
             dataCoherencePassed: result.dataCoherencePassed,
             llmJudgePassed: result.llmJudgePassed,
+            llmJudgeScore: result.llmJudgeScore,
+            llmJudgeReasoning: result.llmJudgeReasoning,
             durationMs: result.durationMs,
             failures: result.failures,
             snapshot: result.snapshot,
           })}\n`,
           "utf8",
+        );
+
+        trialDetails.push(
+          writeTrialDetail(detailsDir, result, {
+            chainGroup: evalCase.chainGroup,
+            chainOrder: evalCase.chainOrder,
+          }),
         );
 
         writeFailureDetail(failuresDir, result);
@@ -384,6 +418,12 @@ export async function runEvals(
     "utf8",
   );
 
+  writeFullReport(outputDir, report, trialDetails);
+
+  const latestReportDir = options.reportsDir
+    ? publishLatestReport(outputDir, options.reportsDir)
+    : undefined;
+
   console.log("--- Resumo ---");
   console.log(`Pass rate geral: ${Math.round(report.overallPassRate * 100)}% (${totalPasses}/${allTrials.length})`);
   for (const summary of report.byCase) {
@@ -391,7 +431,16 @@ export async function runEvals(
       `  ${summary.caseId}: ${Math.round(summary.passRate * 100)}% (${summary.passes}/${summary.trials})`,
     );
   }
-  console.log(`\nRelatório: ${outputDir}/summary.json`);
+  console.log(`\nRelatórios (test-results está no .gitignore — use reports/latest no IDE):`);
+  if (latestReportDir) {
+    console.log(`  ${latestReportDir}/report.md`);
+    console.log(`  ${latestReportDir}/full-report.json`);
+    console.log(`  ${latestReportDir}/details/`);
+  }
+  console.log(`  ${outputDir}/summary.json`);
+  console.log(`  ${outputDir}/full-report.json`);
+  console.log(`  ${outputDir}/report.md`);
+  console.log(`  ${outputDir}/details/ (todos os trials)`);
 
   return { report, trials: allTrials, outputDir };
 }

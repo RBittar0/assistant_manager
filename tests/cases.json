@@ -102,7 +102,6 @@
       "chainGroup": "rafael-lifecycle",
       "chainOrder": 1,
       "resetBefore": true,
-      "trials": 1,
       "dataCoherence": "rafael-create-client-reservation",
       "expectations": {
         "analysisStatus": "ready",
@@ -120,7 +119,6 @@
       "chainGroup": "rafael-lifecycle",
       "chainOrder": 2,
       "resetBefore": false,
-      "trials": 1,
       "dataCoherence": "rafael-reschedule-confirm",
       "expectations": {
         "analysisStatus": "ready",

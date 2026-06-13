@@ -1,0 +1,416 @@
+{
+  "caseId": "rafael-reschedule-confirm",
+  "trial": 1,
+  "passed": true,
+  "prompt": "Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.",
+  "userResponse": "A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.",
+  "durationMs": 5781,
+  "failures": [],
+  "structuralPassed": true,
+  "dataCoherencePassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 100,
+  "llmJudgeReasoning": "A resposta confirma a remarcação correta e fornece todos os detalhes necessários.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.search",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:reservations.reschedule",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:reservations.confirm",
+      "passed": true
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:clients.",
+      "passed": true
+    },
+    {
+      "name": "dbClientExists",
+      "passed": true
+    },
+    {
+      "name": "dbFridayReservationExists",
+      "passed": true
+    },
+    {
+      "name": "dbThursdayReservationRemoved",
+      "passed": true
+    },
+    {
+      "name": "dbReservationConfirmed",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:clients.search",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.list",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.availability",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.reschedule",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.confirm",
+      "passed": true
+    }
+  ],
+  "dataCoherenceChecks": [
+    {
+      "name": "dbClientExists",
+      "passed": true
+    },
+    {
+      "name": "dbFridayReservationExists",
+      "passed": true
+    },
+    {
+      "name": "dbThursdayReservationRemoved",
+      "passed": true
+    },
+    {
+      "name": "dbReservationConfirmed",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:clients.search",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.list",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.availability",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.reschedule",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:reservations.confirm",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.search",
+      "reservations.list",
+      "reservations.availability",
+      "reservations.reschedule",
+      "reservations.confirm"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.search",
+        "success": true
+      },
+      {
+        "toolName": "reservations.list",
+        "success": true
+      },
+      {
+        "toolName": "reservations.availability",
+        "success": true
+      },
+      {
+        "toolName": "reservations.reschedule",
+        "success": true
+      },
+      {
+        "toolName": "reservations.confirm",
+        "success": true
+      }
+    ],
+    "userResponse": "A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.",
+    "groundTruth": {
+      "kind": "rafael-reschedule-confirm",
+      "thursday": "2026-06-18",
+      "friday": "2026-06-19",
+      "client": {
+        "id": "cli_mqcmuzpl",
+        "storeId": "cand-rafael-bittar",
+        "name": "Rafael Bittar",
+        "phone": "62999999999",
+        "createdAt": 1781371942473,
+        "updatedAt": 1781371942473
+      },
+      "reservations": [
+        {
+          "id": "res_mqcmv025",
+          "clientId": "cli_mqcmuzpl",
+          "areaId": "area_varanda",
+          "status": "confirmed",
+          "date": "2026-06-19",
+          "hours": 5,
+          "minutes": 0
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.list",
+      "reservations.availability",
+      "reservations.reschedule",
+      "reservations.confirm",
+      "clients.search",
+      "clients.reservations",
+      "reservations.create",
+      "reservations.get",
+      "reservations.update",
+      "reservations.cancel"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "Reagendar e confirmar reserva de Rafael Bittar para 2026-06-19",
+    "steps": [
+      {
+        "id": "find-client",
+        "toolName": "clients.search",
+        "description": "Buscar cliente \"Rafael Bittar\" pelo nome",
+        "success": true
+      },
+      {
+        "id": "find-reservation",
+        "toolName": "reservations.list",
+        "description": "Listar reserva de Rafael Bittar em 2026-06-18",
+        "success": true
+      },
+      {
+        "id": "check-availability",
+        "toolName": "reservations.availability",
+        "description": "Verificar disponibilidade em 2026-06-19",
+        "success": true
+      },
+      {
+        "id": "reschedule",
+        "toolName": "reservations.reschedule",
+        "description": "Reagendar reserva de Rafael Bittar para 2026-06-19",
+        "success": true
+      },
+      {
+        "id": "confirm-reservation",
+        "toolName": "reservations.confirm",
+        "description": "Confirmar reserva reagendada de Rafael Bittar",
+        "success": true
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "find-client",
+      "toolName": "clients.search",
+      "success": true,
+      "data": {
+        "total": 1,
+        "items": [
+          {
+            "id": "cli_mqcmuzpl",
+            "storeId": "cand-rafael-bittar",
+            "name": "Rafael Bittar",
+            "phone": "62999999999",
+            "createdAt": 1781371942473,
+            "updatedAt": 1781371942473
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "find-reservation",
+      "toolName": "reservations.list",
+      "success": true,
+      "data": {
+        "total": 1,
+        "items": [
+          {
+            "id": "res_mqcmv025",
+            "storeId": "cand-rafael-bittar",
+            "clientId": "cli_mqcmuzpl",
+            "areaId": "area_varanda",
+            "duration": {
+              "start": 1781769600000,
+              "end": 1781776800000
+            },
+            "partySize": {
+              "adults": 2,
+              "children": 0,
+              "total": 2
+            },
+            "status": "pending",
+            "createdAt": 1781371942925,
+            "updatedAt": 1781371942925
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "check-availability",
+      "toolName": "reservations.availability",
+      "success": true,
+      "data": {
+        "date": "2026-06-19",
+        "totalCapacity": 76,
+        "areas": [
+          {
+            "id": "area_salao",
+            "name": "Salão",
+            "capacity": 40
+          },
+          {
+            "id": "area_varanda",
+            "name": "Varanda",
+            "capacity": 20
+          },
+          {
+            "id": "area_mezanino",
+            "name": "Mezanino",
+            "capacity": 16
+          }
+        ],
+        "slots": [
+          {
+            "time": "18:00",
+            "capacity": 76,
+            "booked": 7,
+            "free": 69
+          },
+          {
+            "time": "18:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:30",
+            "capacity": 76,
+            "booked": 6,
+            "free": 70
+          },
+          {
+            "time": "22:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "reschedule",
+      "toolName": "reservations.reschedule",
+      "success": true,
+      "data": {
+        "id": "res_mqcmv025",
+        "storeId": "cand-rafael-bittar",
+        "clientId": "cli_mqcmuzpl",
+        "areaId": "area_varanda",
+        "duration": {
+          "start": 1781856000000,
+          "end": 1781863200000
+        },
+        "partySize": {
+          "adults": 2,
+          "children": 0,
+          "total": 2
+        },
+        "status": "pending",
+        "createdAt": 1781371942925,
+        "updatedAt": 1781371949780
+      }
+    },
+    {
+      "stepId": "confirm-reservation",
+      "toolName": "reservations.confirm",
+      "success": true,
+      "data": {
+        "id": "res_mqcmv025",
+        "storeId": "cand-rafael-bittar",
+        "clientId": "cli_mqcmuzpl",
+        "areaId": "area_varanda",
+        "duration": {
+          "start": 1781856000000,
+          "end": 1781863200000
+        },
+        "partySize": {
+          "adults": 2,
+          "children": 0,
+          "total": 2
+        },
+        "status": "confirmed",
+        "createdAt": 1781371942925,
+        "updatedAt": 1781371949998
+      }
+    }
+  ],
+  "chainGroup": "rafael-lifecycle",
+  "chainOrder": 2
+}

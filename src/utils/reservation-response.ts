@@ -11,7 +11,11 @@ import {
   WEEKDAYS_PT,
 } from "./date-context.js";
 import { formatReservationForUser, formatTimestampMs } from "./format-reservation.js";
-import { promptAsksRescheduleReservation } from "./reservation-reference.js";
+import {
+  promptAsksRescheduleReservation,
+  promptAsksStoreWideReservations,
+  promptMentionsTonight,
+} from "./reservation-reference.js";
 
 function asRecord(data: unknown): Record<string, unknown> | null {
   return data !== null && typeof data === "object" && !Array.isArray(data)
@@ -85,6 +89,145 @@ function formatReservationLine(reservation: unknown): string {
   return parts.join(", ");
 }
 
+function findAvailability(
+  execution: ExecutionResult[],
+): Record<string, unknown> | null {
+  for (const entry of execution) {
+    if (
+      entry.toolName === "reservations.availability" &&
+      entry.result.success
+    ) {
+      return asRecord(entry.result.data);
+    }
+  }
+  return null;
+}
+
+interface AvailabilitySlotSummary {
+  time: string;
+  free: number;
+  booked: number;
+  capacity: number;
+}
+
+function summarizeAvailabilitySlots(
+  slots: unknown[],
+  eveningOnly: boolean,
+): AvailabilitySlotSummary[] {
+  return slots
+    .map((slot) => asRecord(slot))
+    .filter((slot): slot is Record<string, unknown> => slot !== null)
+    .map((slot) => {
+      const time = typeof slot.time === "string" ? slot.time : "";
+      const hour = Number.parseInt(time.split(":")[0] ?? "0", 10);
+      return {
+        time,
+        hour,
+        free: typeof slot.free === "number" ? slot.free : 0,
+        booked: typeof slot.booked === "number" ? slot.booked : 0,
+        capacity: typeof slot.capacity === "number" ? slot.capacity : 0,
+      };
+    })
+    .filter((slot) => !eveningOnly || slot.hour >= 18)
+    .map(({ time, free, booked, capacity }) => ({
+      time,
+      free,
+      booked,
+      capacity,
+    }));
+}
+
+function formatAvailabilitySummary(
+  slots: AvailabilitySlotSummary[],
+  eveningOnly: boolean,
+): string {
+  if (slots.length === 0) return "";
+
+  const minFree = Math.min(...slots.map((slot) => slot.free));
+  const capacity = slots[0]?.capacity ?? 0;
+
+  if (eveningOnly) {
+    return ` Ainda há ${minFree} lugares livres no turno da noite (capacidade de ${capacity} por horário).`;
+  }
+
+  return ` Ainda há ${minFree} lugares livres (capacidade de ${capacity} por horário).`;
+}
+
+function countReservedSeats(reservations: unknown[]): number {
+  let seats = 0;
+
+  for (const reservation of reservations) {
+    const partySize = asRecord(asRecord(reservation)?.partySize);
+    if (typeof partySize?.adults === "number") {
+      seats += partySize.adults;
+      continue;
+    }
+    seats += 1;
+  }
+
+  return seats;
+}
+
+/** Visão geral da casa: quantas reservas e lugares disponíveis. */
+export function tryBuildStoreReservationsOverviewResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksStoreWideReservations(userPrompt)) {
+    return null;
+  }
+
+  const listStep = execution.find(
+    (entry) =>
+      entry.toolName === "reservations.list" && entry.result.success,
+  );
+  const availability = findAvailability(execution);
+  if (!listStep && !availability) return null;
+
+  const today = getDateContext();
+  const mentionsTonight = promptMentionsTonight(userPrompt);
+  const mentionsToday = promptMentionsToday(userPrompt);
+  const periodLabel = mentionsTonight
+    ? `hoje à noite (${today.weekday}, ${today.displayDate})`
+    : mentionsToday
+      ? `hoje (${today.weekday}, ${today.displayDate})`
+      : "o período consultado";
+
+  const reservations = listStep ? findReservations(execution) : [];
+  const listData = listStep ? asRecord(listStep.result.data) : null;
+  const reservationCount =
+    typeof listData?.total === "number"
+      ? listData.total
+      : reservations.length;
+  const seatsBooked = countReservedSeats(reservations);
+
+  const availabilitySlots = availability
+    ? summarizeAvailabilitySlots(
+        asArray(availability.slots),
+        mentionsTonight,
+      )
+    : [];
+  const availabilityText = formatAvailabilitySummary(
+    availabilitySlots,
+    mentionsTonight,
+  );
+
+  if (reservationCount === 0) {
+    return `Para ${periodLabel} não temos reservas.${availabilityText}`.trim();
+  }
+
+  const reservationLabel =
+    reservationCount === 1 ? "1 reserva" : `${reservationCount} reservas`;
+  const seatsLabel =
+    seatsBooked > 0
+      ? seatsBooked === 1
+        ? ", com 1 lugar ocupado"
+        : `, com ${seatsBooked} lugares ocupados`
+      : "";
+
+  return `Para ${periodLabel} temos ${reservationLabel}${seatsLabel}.${availabilityText}`.trim();
+}
+
 /**
  * Resposta determinística quando o pedido cita dia da semana ou "hoje"
  * e temos reservas na execução — evita o LLM confundir quinta com sexta.
@@ -94,6 +237,7 @@ export function tryBuildReservationDateResponse(
   execution: ExecutionResult[] | null,
 ): string | null {
   if (!execution?.length) return null;
+  if (promptAsksStoreWideReservations(userPrompt)) return null;
   if (promptAsksRescheduleReservation(userPrompt)) return null;
   if (!/\b(agendamento|agendamentos|reserva|reservas)\b/i.test(userPrompt)) {
     return null;
@@ -104,7 +248,13 @@ export function tryBuildReservationDateResponse(
   if (requestedWeekday === null && !mentionsToday) return null;
 
   const reservations = findReservations(execution);
-  const clientName = findClientName(execution) ?? "O cliente";
+  const clientName = findClientName(execution);
+  const searchedClient = execution.some(
+    (entry) => entry.toolName === "clients.search" && entry.result.success,
+  );
+  if (!clientName && !searchedClient) return null;
+
+  const displayName = clientName ?? "O cliente";
   const today = getDateContext();
 
   const matching = reservations.filter((item) => {
@@ -132,14 +282,14 @@ export function tryBuildReservationDateResponse(
 
     if (matching.length === 0) {
       if (reservations.length === 0) {
-        return `${clientName} não possui reservas. Hoje é ${today.weekday} (${today.displayDate}).`;
+        return `${displayName} não possui reservas. Hoje é ${today.weekday} (${today.displayDate}).`;
       }
 
       const others = reservations
         .map((item) => formatReservationLine(item))
         .join("; ");
 
-      return `${clientName} não possui reserva para ${weekdayName}. A próxima ${weekdayName} é ${nextDisplay}. Hoje é ${today.weekday} (${today.displayDate}).${
+      return `${displayName} não possui reserva para ${weekdayName}. A próxima ${weekdayName} é ${nextDisplay}. Hoje é ${today.weekday} (${today.displayDate}).${
         others
           ? ` Reserva(s) em outro(s) dia(s): ${others}.`
           : ""
@@ -147,30 +297,30 @@ export function tryBuildReservationDateResponse(
     }
 
     if (matching.length === 1) {
-      return `Sim, ${clientName} possui reserva para ${weekdayName}: ${formatReservationLine(matching[0])}.`;
+      return `Sim, ${displayName} possui reserva para ${weekdayName}: ${formatReservationLine(matching[0])}.`;
     }
 
     const lines = matching.map((item) => `- ${formatReservationLine(item)}`);
-    return `Sim, ${clientName} possui ${matching.length} reserva(s) em ${weekdayName}:\n${lines.join("\n")}`;
+    return `Sim, ${displayName} possui ${matching.length} reserva(s) em ${weekdayName}:\n${lines.join("\n")}`;
   }
 
   // só "hoje"
   if (matching.length === 0) {
     if (reservations.length === 0) {
-      return `${clientName} não possui reservas para hoje (${today.displayDate}, ${today.weekday}).`;
+      return `${displayName} não possui reservas para hoje (${today.displayDate}, ${today.weekday}).`;
     }
     const others = reservations
       .map((item) => formatReservationLine(item))
       .join("; ");
-    return `${clientName} não possui reserva para hoje (${today.displayDate}, ${today.weekday}). Reserva(s) em outro(s) dia(s): ${others}.`;
+    return `${displayName} não possui reserva para hoje (${today.displayDate}, ${today.weekday}). Reserva(s) em outro(s) dia(s): ${others}.`;
   }
 
   if (matching.length === 1) {
-    return `Sim, ${clientName} possui reserva para hoje: ${formatReservationLine(matching[0])}.`;
+    return `Sim, ${displayName} possui reserva para hoje: ${formatReservationLine(matching[0])}.`;
   }
 
   const lines = matching.map((item) => `- ${formatReservationLine(item)}`);
-  return `${clientName} possui ${matching.length} reserva(s) para hoje:\n${lines.join("\n")}`;
+  return `${displayName} possui ${matching.length} reserva(s) para hoje:\n${lines.join("\n")}`;
 }
 
 /** Resposta determinística após reservations.create — usa dados reais da API. */

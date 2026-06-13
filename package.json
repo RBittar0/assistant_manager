@@ -21,7 +21,8 @@
     "eval:quick": "tsx scripts/run-evals.ts --trials 1",
     "eval:rafael": "tsx scripts/run-evals.ts --trials 1 --cases rafael-create-client-reservation,rafael-reschedule-confirm",
     "eval:list": "tsx scripts/run-evals.ts --list-cases",
-    "eval:judge": "tsx scripts/run-evals.ts --with-llm-judge"
+    "eval:judge": "tsx scripts/run-evals.ts --with-llm-judge",
+    "eval:full": "tsx scripts/run-evals.ts --trials 7 --with-llm-judge"
   },
   "keywords": ["dionisio", "agent", "crm"],
   "license": "UNLICENSED",

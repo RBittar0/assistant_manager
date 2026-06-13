@@ -7,10 +7,12 @@ const CASES_PATH = path.join(ROOT, "tests", "cases.json");
 
 interface CliOptions {
   trials?: number;
+  overrideCaseTrials?: boolean;
   caseIds?: string[];
   withLlmJudge: boolean;
   listCases: boolean;
   outputDir: string;
+  reportsDir: string;
 }
 
 function parseArgs(argv: string[]): CliOptions {
@@ -18,6 +20,7 @@ function parseArgs(argv: string[]): CliOptions {
     withLlmJudge: false,
     listCases: false,
     outputDir: path.join(ROOT, "test-results"),
+    reportsDir: path.join(ROOT, "reports"),
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -25,6 +28,7 @@ function parseArgs(argv: string[]): CliOptions {
 
     if (arg === "--trials") {
       options.trials = Number.parseInt(argv[++i] ?? "7", 10);
+      options.overrideCaseTrials = true;
       continue;
     }
 
@@ -110,9 +114,11 @@ async function main(): Promise<void> {
   }
 
   const trials = options.trials ?? 7;
-  const caseCount = options.caseIds?.length ?? 6;
+  const caseLabel = options.caseIds?.length
+    ? `${options.caseIds.length} caso(s)`
+    : "todos os casos";
   console.log(
-    `[eval] ${caseCount} caso(s) × ${trials} trial(s) — reset antes de cada trial.`,
+    `[eval] ${caseLabel} × ${trials} trial(s)${options.overrideCaseTrials ? " (forçado)" : ""} — reset antes de cada trial.`,
   );
   console.log("[eval] cada trial chama o LLM várias vezes; pode levar minutos.\n");
 
@@ -125,7 +131,9 @@ async function main(): Promise<void> {
     {
       casesPath: CASES_PATH,
       outputDir: options.outputDir,
+      reportsDir: options.reportsDir,
       trials: options.trials,
+      overrideCaseTrials: options.overrideCaseTrials,
       caseIds: options.caseIds,
       withLlmJudge: options.withLlmJudge,
       resetBeforeEachTrial: true,

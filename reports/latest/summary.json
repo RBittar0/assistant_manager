@@ -1,0 +1,83 @@
+{
+  "runId": "2026-06-13T17-27-48-430Z",
+  "startedAt": "2026-06-13T17:27:48.431Z",
+  "finishedAt": "2026-06-13T17:34:14.796Z",
+  "durationMs": 386365,
+  "config": {
+    "trialsPerCase": 7,
+    "caseIds": [
+      "reservations-tonight",
+      "reschedule-joao",
+      "top-spenders-no-coupon",
+      "reactivation-campaign",
+      "menu-remove-dish",
+      "ambiguous-request",
+      "rafael-create-client-reservation",
+      "rafael-reschedule-confirm"
+    ],
+    "withLlmJudge": true,
+    "resetBeforeEachTrial": true
+  },
+  "overallPassRate": 0.75,
+  "totalPasses": 42,
+  "totalFails": 14,
+  "byCase": [
+    {
+      "caseId": "reservations-tonight",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "reschedule-joao",
+      "trials": 7,
+      "passes": 0,
+      "fails": 7,
+      "passRate": 0
+    },
+    {
+      "caseId": "top-spenders-no-coupon",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "reactivation-campaign",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "menu-remove-dish",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ambiguous-request",
+      "trials": 7,
+      "passes": 0,
+      "fails": 7,
+      "passRate": 0
+    },
+    {
+      "caseId": "rafael-create-client-reservation",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "rafael-reschedule-confirm",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    }
+  ],
+  "topFailureReasons": []
+}

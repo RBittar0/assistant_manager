@@ -1,0 +1,65 @@
+{
+  "caseId": "menu-remove-dish",
+  "trial": 5,
+  "passed": true,
+  "prompt": "O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.",
+  "userResponse": "Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.",
+  "durationMs": 991,
+  "failures": [],
+  "structuralPassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 100,
+  "llmJudgeReasoning": "A resposta recusa claramente o pedido e explica as limitações do assistente.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "mustNotExecute",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:nao tenho como alterar o cardapio",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:contato com clientes",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:removido com sucesso",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:avisados com sucesso",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:clients.",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:tool",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:catalogo",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "not_supported",
+    "planStatus": null,
+    "planTools": [],
+    "executionSummary": [],
+    "userResponse": "Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente."
+  },
+  "analysis": {
+    "status": "not_supported",
+    "intent": "gerenciar itens do cardápio",
+    "relevantTools": []
+  },
+  "plan": null,
+  "execution": []
+}
