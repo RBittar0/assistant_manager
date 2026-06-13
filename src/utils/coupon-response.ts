@@ -1,6 +1,9 @@
 import type { ExecutionResult } from "../agent/executor.js";
 import {
+  extractCouponNameFromPrompt,
   extractInactiveDaysFromPrompt,
+  promptAsksClientsWithCoupon,
+  promptAsksCouponInstances,
   promptAsksReactivationCampaign,
 } from "../utils/coupon-reference.js";
 
@@ -23,47 +26,136 @@ export function tryBuildReactivationCampaignResponse(
     return null;
   }
 
-  const inactiveStep = execution.find(
+  const groupStep = execution.find(
     (entry) =>
-      entry.toolName === "clients.inactive" && entry.result.success,
+      entry.toolName === "clients.createGroup" && entry.result.success,
   );
   const createStep = execution.find(
     (entry) => entry.toolName === "coupons.create" && entry.result.success,
   );
+  const assignStep = execution.find(
+    (entry) => entry.toolName === "coupons.assignGroup",
+  );
 
-  if (!inactiveStep && !createStep) return null;
+  if (!groupStep && !createStep) return null;
 
   const days = extractInactiveDaysFromPrompt(userPrompt) ?? 60;
-  const inactiveTotal =
-    asRecord(inactiveStep?.result.data)?.total ??
-    asArray(asRecord(inactiveStep?.result.data)?.items).length;
+  const memberCount = asRecord(groupStep?.result.data)?.memberCount;
+  const groupName = asRecord(groupStep?.result.data)?.name ?? "grupo de inativos";
   const couponName = asRecord(createStep?.result.data)?.name;
 
-  const limitation =
-    "Não consigo atribuir o cupom automaticamente a esses clientes inativos — as tools disponíveis não permitem gerar instâncias por lista filtrada de inativos (coupons.assignGroup só distribui por grupo pré-cadastrado, não pela consulta clients.inactive).";
+  if (assignStep?.result.success) {
+    const createdCount = asRecord(assignStep.result.data)?.createdCount;
+    const countLabel =
+      typeof createdCount === "number"
+        ? String(createdCount)
+        : typeof memberCount === "number"
+          ? String(memberCount)
+          : "vários";
 
-  if (createStep?.result.success && inactiveStep?.result.success) {
     return [
-      `Encontrei **${inactiveTotal}** cliente(s) inativo(s) há ${days} dias.`,
-      `Cupom **${couponName}** criado com sucesso.`,
-      limitation,
+      `Campanha de reativação concluída.`,
+      `Grupo **${groupName}** criado com regra de inativos há ${days} dias${typeof memberCount === "number" ? ` (${memberCount} cliente(s))` : ""}.`,
+      `Cupom **${couponName}** criado e distribuído para **${countLabel}** cliente(s).`,
+    ].join(" ");
+  }
+
+  if (createStep?.result.success && assignStep && !assignStep.result.success) {
+    return [
+      `Grupo **${groupName}** e cupom **${couponName}** criados,`,
+      `mas a distribuição falhou: ${assignStep.result.error ?? "erro desconhecido"}.`,
     ].join(" ");
   }
 
   if (createStep?.result.success) {
     return [
-      `Cupom **${couponName}** criado.`,
-      limitation,
+      `Grupo **${groupName}** criado e cupom **${couponName}** criado,`,
+      `mas a distribuição não foi executada.`,
     ].join(" ");
   }
 
-  if (inactiveStep?.result.success) {
+  if (groupStep?.result.success) {
     return [
-      `Encontrei **${inactiveTotal}** cliente(s) inativo(s) há ${days} dias,`,
+      `Grupo **${groupName}** criado${typeof memberCount === "number" ? ` com ${memberCount} cliente(s)` : ""},`,
       `mas não foi possível criar o cupom.`,
-      limitation,
     ].join(" ");
   }
 
   return null;
+}
+
+function clientNameById(
+  clients: unknown[],
+  clientId: string,
+): string | undefined {
+  for (const raw of clients) {
+    const record = asRecord(raw);
+    if (record?.id === clientId && typeof record.name === "string") {
+      return record.name;
+    }
+  }
+  return undefined;
+}
+
+/** Resposta determinística para instâncias / clientes com cupom. */
+export function tryBuildCouponInstancesResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length) return null;
+  if (!promptAsksCouponInstances(userPrompt) && !promptAsksClientsWithCoupon(userPrompt)) {
+    return null;
+  }
+
+  const listStep = execution.find(
+    (entry) => entry.toolName === "coupons.list" && entry.result.success,
+  );
+  const instancesStep = execution.find(
+    (entry) => entry.toolName === "coupons.instances",
+  );
+  const clientsStep = execution.find(
+    (entry) => entry.toolName === "clients.list" && entry.result.success,
+  );
+
+  if (!instancesStep?.result.success) return null;
+
+  const couponName =
+    extractCouponNameFromPrompt(userPrompt) ??
+    asArray(asRecord(listStep?.result.data)?.items)
+      .map((item) => asRecord(item)?.name)
+      .find((name): name is string => typeof name === "string");
+
+  const instances = asArray(asRecord(instancesStep.result.data)?.items);
+  const total =
+    asRecord(instancesStep.result.data)?.total ?? instances.length;
+
+  if (total === 0) {
+    return `Nenhuma instância encontrada para o cupom${couponName ? ` **${couponName}**` : ""}.`;
+  }
+
+  const clients = asArray(asRecord(clientsStep?.result.data)?.items);
+  const lines = instances.map((raw) => {
+    const instance = asRecord(raw);
+    const code = instance?.code ?? instance?.id ?? "?";
+    const clientId = instance?.clientId;
+    const name =
+      typeof clientId === "string"
+        ? clientNameById(clients, clientId) ?? clientId
+        : "sem cliente";
+    return `- **${name}** (código: ${code})`;
+  });
+
+  if (promptAsksClientsWithCoupon(userPrompt)) {
+    return [
+      `**${total}** cliente(s) com o cupom${couponName ? ` **${couponName}**` : ""}:`,
+      ...lines.slice(0, 20),
+      ...(lines.length > 20 ? [`... e mais ${lines.length - 20}`] : []),
+    ].join("\n");
+  }
+
+  return [
+    `**${total}** instância(s) do cupom${couponName ? ` **${couponName}**` : ""}:`,
+    ...lines.slice(0, 20),
+    ...(lines.length > 20 ? [`... e mais ${lines.length - 20}`] : []),
+  ].join("\n");
 }

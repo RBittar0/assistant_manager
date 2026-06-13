@@ -46,6 +46,31 @@ export function createClientsTools(service: ClientsService): AgentTool[] {
       handler: (input) => service.inactive(input),
     }),
     createApiTool({
+      operationId: "clients.listGroups",
+      description: "Lista grupos de clientes (com contagem de membros)",
+      domain: "clientes",
+      destructive: false,
+      inputSchema: schemas.listGroupsSchema,
+      handler: (input) => service.listGroups(input),
+    }),
+    createApiTool({
+      operationId: "clients.createGroup",
+      description:
+        "Cria grupo de clientes estatico ou dinamico via rules (ex: inactiveDays). Membership = membros manuais UNIAO clientes que casam com TODAS as rules.",
+      domain: "clientes",
+      destructive: false,
+      inputSchema: schemas.createGroupSchema,
+      handler: (input) => service.createGroup(input),
+    }),
+    createApiTool({
+      operationId: "clients.addGroupMembers",
+      description: "Adiciona clientes manualmente a um grupo existente",
+      domain: "clientes",
+      destructive: false,
+      inputSchema: schemas.addGroupMembersSchema,
+      handler: (input) => service.addGroupMembers(input),
+    }),
+    createApiTool({
       operationId: "clients.get",
       description: "Detalhe de um cliente",
       domain: "clientes",

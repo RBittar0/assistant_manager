@@ -14,7 +14,7 @@ const DOMAIN_KEYWORDS: Record<string, string[]> = {
     "agenda",
   ],
   pedidos: ["pedido", "pedidos", "comanda"],
-  cupons: ["cupom", "cupons", "desconto"],
+  cupons: ["cupom", "cupons", "cupon", "desconto"],
   promocoes: [
     "promoção",
     "promocao",
@@ -73,7 +73,7 @@ export function refineRelevantTools(
     if (byName.has(name)) refined.add(name);
   };
 
-  if (/\b(cupom|cupons)\b/.test(normalized)) {
+  if (/\b(cupom|cupons|cupon)\b/.test(normalized)) {
     if (/\b(desativ|inativ)\w*/.test(normalized)) {
       ensure("coupons.deactivate");
       if (!/\bcpn_[a-z0-9]+\b/.test(normalized)) {
@@ -91,14 +91,29 @@ export function refineRelevantTools(
     if (/\b(crie|criar|nova|novo)\b/.test(normalized)) {
       ensure("coupons.create");
     }
+    if (/\binst[aâ]nci\w*\b/.test(normalized)) {
+      ensure("coupons.list");
+      ensure("coupons.instances");
+    }
+  }
+
+  if (
+    /\bcliente?s?\b/.test(normalized) &&
+    /\b(?:possuem?|tem|com|receberam?|distribu)\w*/.test(normalized) &&
+    /\bcupo[nm]s?\b/.test(normalized)
+  ) {
+    ensure("coupons.list");
+    ensure("coupons.instances");
+    ensure("clients.list");
   }
 
   if (
     /\b(campanha|reativ)\w*/.test(normalized) &&
     /\binativ\w*/.test(normalized)
   ) {
-    ensure("clients.inactive");
+    ensure("clients.createGroup");
     ensure("coupons.create");
+    ensure("coupons.assignGroup");
   }
 
   if (/\b(cliente|clientes)\b/.test(normalized)) {
@@ -166,6 +181,18 @@ export function shouldDeferClarificationToPlanner(userPrompt: string): boolean {
   if (
     /\b(campanha|reativ)\w*/.test(normalized) &&
     /\binativ\w*/.test(normalized)
+  ) {
+    return true;
+  }
+
+  if (/\binst[aâ]nci\w*\b/.test(normalized) && /\bcupo[nm]s?\b/.test(normalized)) {
+    return true;
+  }
+
+  if (
+    /\bcliente?s?\b/.test(normalized) &&
+    /\bcupo[nm]s?\b/.test(normalized) &&
+    /\b(?:possuem?|tem|com|quais|listar?|mostr\w*)\b/.test(normalized)
   ) {
     return true;
   }

@@ -52,10 +52,13 @@ export function extractCouponNameFromPrompt(userPrompt: string): string | null {
   if (COUPON_ID_PATTERN.test(userPrompt)) return null;
 
   const patterns = [
-    /\bcupom\s+(?:chamado\s+)?["']([^"']+)["']/i,
-    /\bcri\w*\s+(?:um\s+)?cupom\s+(?:chamado\s+)?([A-Za-z0-9][A-Za-z0-9%]*)/i,
-    /\bdesativ\w*\s+(?:o\s+)?cupom\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
-    /\bcupom\s+(?:chamado\s+)?([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\bcupo[nm]s?\s+(?:chamado\s+)?["']([^"']+)["']/i,
+    /\bcupo[nm]s?\s+de\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\b(?:possuem?|tem|com)\s+(?:o\s+)?cupo[nm]s?\s+de\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\binst[aâ]nci\w*[^?]{0,40}\bcupo[nm]s?\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\bcri\w*\s+(?:um\s+)?cupo[nm]s?\s+(?:chamado\s+)?([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\bdesativ\w*\s+(?:o\s+)?cupo[nm]s?\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
+    /\bcupo[nm]s?\s+(?:chamado\s+)?([A-Za-z0-9][A-Za-z0-9%]*)/i,
   ];
 
   for (const pattern of patterns) {
@@ -66,6 +69,73 @@ export function extractCouponNameFromPrompt(userPrompt: string): string | null {
   }
 
   return null;
+}
+
+function levenshtein(a: string, b: string): number {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const matrix = Array.from({ length: rows }, () =>
+    Array<number>(cols).fill(0),
+  );
+
+  for (let i = 0; i < rows; i++) matrix[i]![0] = i;
+  for (let j = 0; j < cols; j++) matrix[0]![j] = j;
+
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[i]![j] = Math.min(
+        matrix[i - 1]![j]! + 1,
+        matrix[i]![j - 1]! + 1,
+        matrix[i - 1]![j - 1]! + cost,
+      );
+    }
+  }
+
+  return matrix[a.length]![b.length]!;
+}
+
+/** Localiza cupom na lista por nome exato, substring ou proximidade (typo). */
+export function findCouponInList(
+  items: unknown[],
+  hint: string,
+): Record<string, unknown> | null {
+  const normalizedHint = formatCouponName(hint).toUpperCase();
+  if (!normalizedHint) return null;
+
+  let best: { item: Record<string, unknown>; score: number } | null = null;
+
+  for (const raw of items) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+    const item = raw as Record<string, unknown>;
+    if (typeof item.name !== "string") continue;
+
+    const name = item.name.toUpperCase();
+    if (name === normalizedHint) return item;
+    if (name.includes(normalizedHint) || normalizedHint.includes(name)) {
+      return item;
+    }
+
+    const distance = levenshtein(name, normalizedHint);
+    const threshold = Math.max(name.length, normalizedHint.length) <= 8 ? 1 : 2;
+    if (distance <= threshold && (!best || distance < best.score)) {
+      best = { item, score: distance };
+    }
+  }
+
+  return best?.item ?? null;
+}
+
+export function promptAsksCouponInstances(userPrompt: string): boolean {
+  return /\binst[aâ]nci\w*\b/i.test(userPrompt) && /\bcupo[nm]s?\b/i.test(userPrompt);
+}
+
+export function promptAsksClientsWithCoupon(userPrompt: string): boolean {
+  return (
+    /\bcliente?s?\b/i.test(userPrompt) &&
+    /\bcupo[nm]s?\b/i.test(userPrompt) &&
+    /\b(?:possuem?|tem|com|receberam?|distribu)\w*/i.test(userPrompt)
+  );
 }
 
 export function buildCouponIdBinding(

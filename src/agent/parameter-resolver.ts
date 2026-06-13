@@ -1,5 +1,7 @@
 import type { ExecutionResult } from "./executor.js";
 
+import { findCouponInList } from "../utils/coupon-reference.js";
+
 export interface StepResultContext {
   stepId: string;
   result: ExecutionResult["result"];
@@ -119,9 +121,16 @@ function getByPath(data: unknown, path: string): unknown {
       if (!Array.isArray(arr)) return undefined;
 
       const expected = normalizeFilterValue(rawValue);
-      return arr.find((item) =>
+      const exact = arr.find((item) =>
         matchFilterItem(item, fieldPath, expected, "exact"),
       );
+      if (exact) return exact;
+
+      if (fieldPath === "name") {
+        return findCouponInList(arr, expected) ?? undefined;
+      }
+
+      return undefined;
     }
 
     const arrayMatch = segment.match(/^(\w+)\[(\d+)\]$/);
@@ -155,6 +164,35 @@ function resolveBinding(
   return getByPath(root, path);
 }
 
+function deepResolveBindings(
+  value: unknown,
+  context: Map<string, StepResultContext>,
+  unresolved: string[],
+): unknown {
+  if (isParameterBinding(value)) {
+    const resolved = resolveBinding(value, context);
+    if (resolved === undefined) {
+      unresolved.push(String(value));
+    }
+    return resolved;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => deepResolveBindings(item, context, unresolved));
+  }
+
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, nested]) => [
+        key,
+        deepResolveBindings(nested, context, unresolved),
+      ]),
+    );
+  }
+
+  return value;
+}
+
 export function resolveStepParameters(
   parameters: Record<string, unknown>,
   parameterBindings: Record<string, string> | undefined,
@@ -163,8 +201,8 @@ export function resolveStepParameters(
   const { parameters: literals, parameterBindings: bindings } =
     normalizeStepBindings({ parameters, parameterBindings });
 
-  const resolved = { ...literals };
   const unresolvedBindings: string[] = [];
+  const resolved = { ...literals };
 
   for (const [key, binding] of Object.entries(bindings ?? {})) {
     const value = resolveBinding(binding, context);
@@ -173,6 +211,11 @@ export function resolveStepParameters(
       continue;
     }
     resolved[key] = value;
+  }
+
+  for (const [key, value] of Object.entries(resolved)) {
+    if (bindings && key in bindings) continue;
+    resolved[key] = deepResolveBindings(value, context, unresolvedBindings);
   }
 
   if (unresolvedBindings.length > 0) {

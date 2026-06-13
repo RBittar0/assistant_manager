@@ -10,7 +10,7 @@ import {
 } from "../utils/format-reservation.js";
 import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
-import { tryBuildReactivationCampaignResponse } from "../utils/coupon-response.js";
+import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse } from "../utils/coupon-response.js";
 import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
@@ -377,6 +377,15 @@ export async function buildUserResponse(
   if (reactivationResponse) {
     logger.info("Resposta ao usuário gerada (regras — campanha de reativação)");
     return reactivationResponse;
+  }
+
+  const couponInstancesResponse = tryBuildCouponInstancesResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (couponInstancesResponse) {
+    logger.info("Resposta ao usuário gerada (regras — instâncias de cupom)");
+    return couponInstancesResponse;
   }
 
   const reservationCreateResponse = tryBuildReservationCreateResponse(

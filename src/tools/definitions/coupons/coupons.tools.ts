@@ -57,6 +57,22 @@ export function createCouponsTools(service: CouponsService): AgentTool[] {
       handler: (input) => service.assignGroup(input),
     }),
     createApiTool({
+      operationId: "coupons.assignClient",
+      description: "Gera uma instancia do cupom para um cliente (body: clientId).",
+      domain: "cupons",
+      destructive: false,
+      inputSchema: schemas.assignClientSchema,
+      handler: (input) => service.assignClient(input),
+    }),
+    createApiTool({
+      operationId: "coupons.assignInstance",
+      description: "Associa uma instancia disponivel do cupom a um cliente (body: clientId).",
+      domain: "cupons",
+      destructive: false,
+      inputSchema: schemas.assignInstanceSchema,
+      handler: (input) => service.assignInstance(input),
+    }),
+    createApiTool({
       operationId: "coupons.deactivate",
       description: "Desativa um cupom (irreversivel).",
       domain: "cupons",

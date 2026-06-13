@@ -55,8 +55,12 @@ export function expandRelatedTools(toolNames: string[]): string[] {
     expanded.add("clients.list");
   }
 
-  if (expanded.has("clients.inactive") && expanded.has("coupons.create")) {
-    expanded.delete("coupons.assignGroup");
+  if (expanded.has("clients.createGroup")) {
+    expanded.add("coupons.assignGroup");
+  }
+
+  if (expanded.has("coupons.assignClient")) {
+    expanded.add("clients.search");
   }
 
   return [...expanded];

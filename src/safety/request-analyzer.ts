@@ -142,7 +142,7 @@ Regras:
 - not_supported se nenhuma tool do catálogo cobre o domínio.
 - ready nos demais casos — campos como telefone, groupId, ids técnicos são resolvidos no planejamento via consultas à API.
 - Exemplo: "crie um cliente chamado João" → ready (telefone no planejamento se faltar).
-- Exemplo: "campanha de reativação para inativos há 60 dias com cupom 15%" → ready com clients.inactive + coupons.create (sem assignGroup).
+- Exemplo: "campanha de reativação para inativos há 60 dias com cupom 15%" → ready com clients.createGroup + coupons.create + coupons.assignGroup.
 - Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate.
 - Nomes citados no pedido NÃO são informação faltante nesta etapa.
 - Nunca retorne requires_confirmation nesta etapa.
@@ -201,6 +201,16 @@ function reconcileAnalysisWithRules(
       intent: llmResult.intent || rulesResult.intent,
       missingInformation: [],
       clarificationQuestion: undefined,
+    };
+  }
+
+  if (llmResult.status === "not_supported" && hasActionableTools) {
+    return {
+      ...llmResult,
+      status: "ready",
+      relevantTools: mergedTools,
+      intent: llmResult.intent || rulesResult.intent,
+      refusalReason: undefined,
     };
   }
 

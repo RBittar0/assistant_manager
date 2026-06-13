@@ -31,6 +31,17 @@ export const assignGroupSchema = z.object({
   groupId: z.string(),
 });
 
+export const assignClientSchema = z.object({
+  id: z.string(),
+  clientId: z.string(),
+});
+
+export const assignInstanceSchema = z.object({
+  id: z.string(),
+  instanceId: z.string(),
+  clientId: z.string(),
+});
+
 export const deactivateSchema = z.object({
   id: z.string(),
 });
@@ -51,6 +62,8 @@ export type createInput = z.infer<typeof createSchema>;
 export type analyticsInput = z.infer<typeof analyticsSchema>;
 export type instancesInput = z.infer<typeof instancesSchema>;
 export type assignGroupInput = z.infer<typeof assignGroupSchema>;
+export type assignClientInput = z.infer<typeof assignClientSchema>;
+export type assignInstanceInput = z.infer<typeof assignInstanceSchema>;
 export type deactivateInput = z.infer<typeof deactivateSchema>;
 export type getInput = z.infer<typeof getSchema>;
 export type updateInput = z.infer<typeof updateSchema>;

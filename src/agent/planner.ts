@@ -5,7 +5,7 @@ import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
 import { applyClientReservationLookupFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyCreateReservationPlanFromPrompt, applyRescheduleReservationPlanFromPrompt } from "./reservation-plan.js";
-import { applyCouponNameFromPrompt, applyReactivationCampaignPlanFromPrompt } from "./coupon-plan.js";
+import { applyCouponNameFromPrompt, applyCouponInstancesPlanFromPrompt, applyReactivationCampaignPlanFromPrompt } from "./coupon-plan.js";
 import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
@@ -66,11 +66,15 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
-  const resolved = applyReactivationCampaignPlanFromPrompt(
-    applyRescheduleReservationPlanFromPrompt(
-      applyCreateReservationPlanFromPrompt(
-        applyConfirmReservationPlanFromPrompt(
-          applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+  const resolved = applyCouponInstancesPlanFromPrompt(
+    applyReactivationCampaignPlanFromPrompt(
+      applyRescheduleReservationPlanFromPrompt(
+        applyCreateReservationPlanFromPrompt(
+          applyConfirmReservationPlanFromPrompt(
+            applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+            userPrompt,
+            tools,
+          ),
           userPrompt,
           tools,
         ),

@@ -420,6 +420,124 @@
         }
       }
     },
+    "/api/case-mock/clients/groups": {
+      "get": {
+        "tags": ["Clientes"],
+        "summary": "Lista grupos de clientes",
+        "operationId": "clients.listGroups",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Grupos (com contagem de membros)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "integer" },
+                    "items": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/ClientGroup" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" }
+        }
+      },
+      "post": {
+        "tags": ["Clientes"],
+        "summary": "Cria um grupo de clientes (estatico ou dinamico via rules)",
+        "description": "Membership do grupo = clientes adicionados manualmente UNIAO clientes que casam com TODAS as rules (AND). Rules sao reavaliadas a cada leitura.",
+        "operationId": "clients.createGroup",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "rules": { "$ref": "#/components/schemas/ClientGroupRules" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClientGroup" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "409": { "$ref": "#/components/responses/ConflictError" }
+        }
+      }
+    },
+    "/api/case-mock/clients/groups/{groupId}/members": {
+      "post": {
+        "tags": ["Clientes"],
+        "summary": "Adiciona clientes a um grupo",
+        "operationId": "clients.addGroupMembers",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["clientIds"],
+                "properties": {
+                  "clientIds": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Clientes adicionados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groupId": { "type": "string" },
+                    "addedCount": { "type": "integer" },
+                    "memberCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" }
+        }
+      }
+    },
     "/api/case-mock/clients/{clientId}": {
       "get": {
         "tags": [
@@ -1414,6 +1532,34 @@
         }
       }
     },
+    "/api/case-mock/coupons/{id}/assign-client": {
+      "post": {
+        "tags": ["Cupons"],
+        "summary": "Gera uma instancia do cupom para um cliente (body: clientId).",
+        "operationId": "coupons.assignClient",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "OK" },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" }
+        }
+      }
+    },
+    "/api/case-mock/coupons/{id}/instances/{instanceId}": {
+      "patch": {
+        "tags": ["Cupons"],
+        "summary": "Associa uma instancia disponivel do cupom a um cliente (body: clientId).",
+        "operationId": "coupons.assignInstance",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "OK" },
+          "400": { "$ref": "#/components/responses/BadRequestError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" }
+        }
+      }
+    },
     "/api/case-mock/coupons/{id}/deactivate": {
       "post": {
         "tags": [
@@ -2397,6 +2543,31 @@
             "type": "integer",
             "format": "int64"
           }
+        }
+      },
+      "ClientGroupRules": {
+        "type": "object",
+        "description": "Regras de membership dinamica (combinadas com AND).",
+        "properties": {
+          "inactiveDays": { "type": "number", "description": "Sem visita ha pelo menos N dias" },
+          "hasReservation": { "type": "boolean", "description": "Ja fez (true) / nunca fez (false) alguma reserva" },
+          "hasUpcomingReservation": { "type": "boolean", "description": "Tem (true) / nao tem (false) reserva futura ativa" },
+          "minSpentTotal": { "type": "number", "description": "Gasto total minimo (centavos)" },
+          "minSpentThisMonth": { "type": "number", "description": "Gasto minimo no mes corrente (centavos)" },
+          "minCouponsUsed": { "type": "number", "description": "Minimo de cupons usados" },
+          "birthdayMonth": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Aniversariantes do mes (1-12)" }
+        }
+      },
+      "ClientGroup": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "storeId": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "rules": { "$ref": "#/components/schemas/ClientGroupRules" },
+          "memberCount": { "type": "integer" },
+          "createdAt": { "type": "integer", "format": "int64" }
         }
       },
       "ClientInsights": {

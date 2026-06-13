@@ -7,10 +7,11 @@ import { formatToolForPlanner } from "../tools/enrich-metadata.js";
 /** Campos obtíveis via API — o planner não deve pedir ao operador. */
 export const ENTITY_RESOLUTION_GUIDE = `Resolução de dados SEM pedir ao operador (use steps + parameterBindings):
 - Cliente por nome → clients.search → items[].id (cli_...)
-- Clientes inativos há N dias → clients.inactive(days) → items[].client{id,name,phone}
+- Clientes inativos há N dias → clients.createGroup(rules: {inactiveDays: N}) → id (grp_...) + memberCount; ou clients.inactive(days) só para consulta
+- Grupo dinâmico → clients.createGroup com rules (inactiveDays, minSpentTotal, birthdayMonth, etc.)
 - Cupom por nome ou % → coupons.list → items[].id (cpn_...) via filtro name ou benefit.text
 - Reserva de cliente → clients.search → reservations.list(clientId) ou clients.reservations(id)
-- coupons.assignGroup: só quando o operador pedir explicitamente distribuir a um grupo (groupId); NÃO use para campanha de reativação por lista de inativos
+- Cupom recém-criado → coupons.create → id → coupons.assignGroup(id, groupId) ou coupons.assignClient(id, clientId)
 - IDs explícitos no pedido (cli_, cpn_, grp_, res_) → use literalmente em parameters, sem step de busca`;
 
 const PLANNER_RULES = `Regras de planejamento:
@@ -28,7 +29,7 @@ const PLANNER_RULES = `Regras de planejamento:
    Exemplos:
    - "{{steps.find-client.data.items[0].id}}"
    - "{{steps.create-coupon.data.id}}"
-   - "{{steps.list-inactive.data.items[0].client.clientGroupIds[0]}}"
+   - "{{steps.create-inactive-group.data.id}}"
    - "{{steps.list-coupons.data.items[?benefit.text~=15%].id}}"
 7. parameters = literais; bindings em parameterBindings.
 8. Steps destrutivos: requiresConfirmation=true.
@@ -39,8 +40,10 @@ const PLANNER_RULES = `Regras de planejamento:
 13. Reservas por nome: clients.search → reservations.list/clients.reservations — sem pedir telefone.
 14. Datas relativas ("amanhã", "quinta"): calcule ISO a partir da data de referência.
 15. Reagendar: clients.search → reservations.list → reschedule; "mesmo horario" mantém hora da reserva original.
-16. Campanha de reativação (inativos + cupom): APENAS clients.inactive(days) → coupons.create(benefitText). NÃO inclua coupons.assignGroup — não há tool para atribuir instâncias à lista filtrada de inativos.
-17. Sem memória entre mensagens — só needs_clarification se o pedido referir "aquilo de antes" sem dados concretos.`;
+16. Campanha de reativação (inativos + cupom): clients.createGroup(name, rules: {inactiveDays}) → coupons.create(benefitText) → coupons.assignGroup(id do cupom, id do grupo).
+17. Instâncias ou clientes com cupom citado por nome: coupons.list → coupons.instances(id via binding no name); se pedir clientes, inclua clients.list para resolver nomes a partir de clientId.
+18. Adicionar cliente a grupo: clients.search (ou clients.create) → clients.listGroups → clients.addGroupMembers(groupId do grupo, clientIds com id do cliente via binding).
+19. Sem memória entre mensagens — só needs_clarification se o pedido referir "aquilo de antes" sem dados concretos.`;
 
 export interface PlannerPromptInput {
   userPrompt: string;
@@ -66,7 +69,7 @@ Intenção anterior: ${input.clarificationRetry.intent}
 Informações que o modelo achou faltar: ${input.clarificationRetry.missingInformation.join("; ") || "(nenhuma)"}
 Pergunta anterior: ${input.clarificationRetry.clarificationQuestion ?? "(nenhuma)"}
 
-Reavalie com o catálogo COMPLETO abaixo. Se os dados podem ser obtidos por clients.inactive, clients.list, clients.search, coupons.list ou bindings entre steps, monte o plano — NÃO repita needs_clarification.
+Reavalie com o catálogo COMPLETO abaixo. Se os dados podem ser obtidos por clients.createGroup, clients.inactive, clients.list, clients.search, coupons.list ou bindings entre steps, monte o plano — NÃO repita needs_clarification.
 `
     : "";
 

@@ -64,8 +64,26 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
         name: "items",
         type: "array<object>",
         required: false,
-        description: "Objetos com client{id,name,phone,clientGroupIds[]} e lastVisitAt",
+        description: "Objetos com client{id,name,phone} e lastVisitAt",
       },
+    ],
+  },
+  "clients.listGroups": LIST_OUTPUT,
+  "clients.createGroup": {
+    summary: "Grupo de clientes criado",
+    fields: [
+      { name: "id", type: "string", required: true, description: "grp_..." },
+      { name: "name", type: "string", required: false },
+      { name: "rules", type: "object", required: false },
+      { name: "memberCount", type: "number", required: false },
+    ],
+  },
+  "clients.addGroupMembers": {
+    summary: "Clientes adicionados ao grupo",
+    fields: [
+      { name: "groupId", type: "string", required: false },
+      { name: "addedCount", type: "number", required: false },
+      { name: "memberCount", type: "number", required: false },
     ],
   },
   "clients.topSpenders": {
@@ -142,6 +160,8 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
       },
     ],
   },
+  "coupons.assignClient": ENTITY_OUTPUT,
+  "coupons.assignInstance": ENTITY_OUTPUT,
   "coupons.instances": {
     summary: "Instâncias/códigos do cupom distribuídos",
     fields: [
@@ -161,9 +181,15 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "clients.search":
     "Busca clientes por nome ou telefone. Use para resolver ambiguidade de nomes antes de operações em reservas.",
   "clients.inactive":
-    "Clientes sem visita há N dias (parâmetro days). Retorna client com clientGroupIds — use para campanhas de reativação.",
+    "Clientes sem visita há N dias (parâmetro days). Use para consultar inativos; para campanhas, prefira clients.createGroup com rules.inactiveDays.",
+  "clients.listGroups":
+    "Lista grupos de clientes com id, name, rules e memberCount.",
+  "clients.createGroup":
+    "Cria grupo estático ou dinâmico. rules.inactiveDays captura inativos; combine com coupons.assignGroup para distribuir cupom ao grupo.",
+  "clients.addGroupMembers":
+    "Adiciona clientIds manualmente a um grupo existente (groupId).",
   "clients.list":
-    "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo (ex: grp_inativos).",
+    "Lista clientes com filtros opcionais. Use groupId para filtrar por grupo.",
   "clients.topSpenders":
     "Ranking de clientes por gasto (period, minSpent). Cada item traz spent e couponsUsed — para 'nunca usaram cupom', basta filtrar couponsUsed === 0; não use coupons.instances.",
   "clients.reservations":
@@ -181,7 +207,11 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
   "coupons.create":
     "Cria cupom com name, type (singleCode|uniqueCode) e benefitText. O name é formatado automaticamente (ex: 'Reativação 15%' → REATIVACAO15; padrão: BEMVINDO10, VOLTASEMPRE).",
   "coupons.assignGroup":
-    "Distribui cupom para todos os clientes de um grupo (groupId). Retorna instâncias criadas.",
+    "Distribui cupom para todos os clientes de um grupo (groupId). Retorna createdCount.",
+  "coupons.assignClient":
+    "Gera uma instância do cupom para um cliente específico (clientId).",
+  "coupons.assignInstance":
+    "Associa instância disponível do cupom a um cliente (instanceId + clientId).",
   "coupons.deactivate":
     "Desativa cupom irreversivelmente. Operação destrutiva — exige confirmação.",
 };

@@ -54,6 +54,29 @@ export const reservationsSchema = z.object({
   id: z.string(),
 });
 
+export const clientGroupRulesSchema = z.object({
+  inactiveDays: z.number().optional(),
+  hasReservation: z.boolean().optional(),
+  hasUpcomingReservation: z.boolean().optional(),
+  minSpentTotal: z.number().optional(),
+  minSpentThisMonth: z.number().optional(),
+  minCouponsUsed: z.number().optional(),
+  birthdayMonth: z.number().min(1).max(12).optional(),
+});
+
+export const listGroupsSchema = z.object({});
+
+export const createGroupSchema = z.object({
+  name: z.string(),
+  description: z.string().optional(),
+  rules: clientGroupRulesSchema.optional(),
+});
+
+export const addGroupMembersSchema = z.object({
+  groupId: z.string(),
+  clientIds: z.array(z.string()).min(1),
+});
+
 export type listInput = z.infer<typeof listSchema>;
 export type createInput = z.infer<typeof createSchema>;
 export type searchInput = z.infer<typeof searchSchema>;
@@ -63,3 +86,6 @@ export type getInput = z.infer<typeof getSchema>;
 export type updateInput = z.infer<typeof updateSchema>;
 export type insightsInput = z.infer<typeof insightsSchema>;
 export type reservationsInput = z.infer<typeof reservationsSchema>;
+export type listGroupsInput = z.infer<typeof listGroupsSchema>;
+export type createGroupInput = z.infer<typeof createGroupSchema>;
+export type addGroupMembersInput = z.infer<typeof addGroupMembersSchema>;

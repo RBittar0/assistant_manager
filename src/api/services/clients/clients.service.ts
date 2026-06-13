@@ -10,6 +10,9 @@ import type { getInput } from "./clients.schemas.js";
 import type { updateInput } from "./clients.schemas.js";
 import type { insightsInput } from "./clients.schemas.js";
 import type { reservationsInput } from "./clients.schemas.js";
+import type { listGroupsInput } from "./clients.schemas.js";
+import type { createGroupInput } from "./clients.schemas.js";
+import type { addGroupMembersInput } from "./clients.schemas.js";
 
 export class ClientsService {
   constructor(private readonly client: DionisioClient) {}
@@ -98,5 +101,38 @@ export class ClientsService {
       [],
     );
     return this.client.get(buildUrl("/clients/{id}/reservations", { path, query }));
+  }
+
+  async listGroups(input: listGroupsInput): Promise<unknown> {
+    const { path, query } = splitInput(
+      input as Record<string, unknown>,
+      [],
+      [],
+    );
+    return this.client.get(buildUrl("/clients/groups", { path, query }));
+  }
+
+  async createGroup(input: createGroupInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      [],
+      [],
+    );
+    return this.client.post(
+      buildUrl("/clients/groups", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+
+  async addGroupMembers(input: addGroupMembersInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      ["groupId"],
+      [],
+    );
+    return this.client.post(
+      buildUrl("/clients/groups/{groupId}/members", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
   }
 }

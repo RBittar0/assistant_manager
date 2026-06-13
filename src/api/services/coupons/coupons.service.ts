@@ -6,6 +6,8 @@ import type { createInput } from "./coupons.schemas.js";
 import type { analyticsInput } from "./coupons.schemas.js";
 import type { instancesInput } from "./coupons.schemas.js";
 import type { assignGroupInput } from "./coupons.schemas.js";
+import type { assignClientInput } from "./coupons.schemas.js";
+import type { assignInstanceInput } from "./coupons.schemas.js";
 import type { deactivateInput } from "./coupons.schemas.js";
 import type { getInput } from "./coupons.schemas.js";
 import type { updateInput } from "./coupons.schemas.js";
@@ -71,6 +73,30 @@ export class CouponsService {
     );
     return this.client.post(
       buildUrl("/coupons/{id}/assign-group", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+
+  async assignClient(input: assignClientInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      ["id"],
+      [],
+    );
+    return this.client.post(
+      buildUrl("/coupons/{id}/assign-client", { path, query }),
+      Object.keys(body).length ? body : undefined,
+    );
+  }
+
+  async assignInstance(input: assignInstanceInput): Promise<unknown> {
+    const { path, query, body } = splitInput(
+      input as Record<string, unknown>,
+      ["id", "instanceId"],
+      [],
+    );
+    return this.client.patch(
+      buildUrl("/coupons/{id}/instances/{instanceId}", { path, query }),
       Object.keys(body).length ? body : undefined,
     );
   }
