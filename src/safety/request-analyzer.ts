@@ -14,6 +14,7 @@ import {
   refineRelevantTools,
   shouldDeferClarificationToPlanner,
 } from "./feasibility-checker.js";
+import { getUnsupportedOperatorRequestReason } from "../utils/operator-refusal.js";
 
 const llmAnalysisSchema = z.object({
   status: z.enum([
@@ -38,6 +39,19 @@ const llmAnalysisSchema = z.object({
 function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
   const { userPrompt, availableTools } = input;
   const trimmed = userPrompt.trim();
+
+  const unsupportedReason = getUnsupportedOperatorRequestReason(trimmed);
+  if (unsupportedReason) {
+    return {
+      status: "not_supported",
+      intent: inferIntent(trimmed),
+      ambiguityReasons: [],
+      missingInformation: [],
+      relevantTools: [],
+      destructiveOperations: [],
+      refusalReason: unsupportedReason,
+    };
+  }
 
   if (trimmed.length < 3) {
     return {
@@ -174,6 +188,19 @@ function reconcileAnalysisWithRules(
   input: RequestAnalysisInput,
   llmResult: RequestAnalysisResult,
 ): RequestAnalysisResult {
+  const unsupportedReason = getUnsupportedOperatorRequestReason(input.userPrompt);
+  if (unsupportedReason) {
+    return {
+      status: "not_supported",
+      intent: inferIntent(input.userPrompt),
+      ambiguityReasons: [],
+      missingInformation: [],
+      relevantTools: [],
+      destructiveOperations: [],
+      refusalReason: unsupportedReason,
+    };
+  }
+
   const rulesResult = analyzeWithRules(input);
 
   const mergedTools = refineRelevantTools(

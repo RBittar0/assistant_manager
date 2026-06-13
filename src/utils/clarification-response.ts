@@ -2,6 +2,7 @@ import type { PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import { NO_MEMORY_OPERATOR_REMINDER } from "./agent-context.js";
 import { extractClientNameFromPrompt } from "./client-reference.js";
+import { toOperatorRefusalMessage } from "./operator-refusal.js";
 
 const FIELD_LABELS: Record<string, string> = {
   phone: "número de telefone",
@@ -263,19 +264,16 @@ export function tryBuildClarificationResponse(
 export function tryBuildRefusalResponse(
   analysis: RequestAnalysisResult,
   planResult: PlanResult | null,
+  userPrompt?: string,
 ): string | null {
+  const prompt = userPrompt ?? analysis.intent;
+
   if (planResult?.status === "not_supported") {
-    return (
-      planResult.refusalReason ??
-      "Não foi possível atender este pedido com as ferramentas disponíveis."
-    );
+    return toOperatorRefusalMessage(prompt, planResult.refusalReason);
   }
 
   if (analysis.status === "not_supported") {
-    return (
-      analysis.refusalReason ??
-      "Não consigo atender este pedido com as ferramentas disponíveis."
-    );
+    return toOperatorRefusalMessage(prompt, analysis.refusalReason);
   }
 
   return null;

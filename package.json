@@ -16,7 +16,11 @@
     "store:hours": "tsx scripts/get-store.ts hours",
     "store:members": "tsx scripts/get-store.ts members",
     "store:features": "tsx scripts/get-store.ts features",
-    "reset": "tsx scripts/reset-db.ts"
+    "reset": "tsx scripts/reset-db.ts",
+    "eval": "tsx scripts/run-evals.ts",
+    "eval:quick": "tsx scripts/run-evals.ts --trials 1",
+    "eval:list": "tsx scripts/run-evals.ts --list-cases",
+    "eval:judge": "tsx scripts/run-evals.ts --with-llm-judge"
   },
   "keywords": ["dionisio", "agent", "crm"],
   "license": "UNLICENSED",

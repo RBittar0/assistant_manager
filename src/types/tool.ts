@@ -29,4 +29,6 @@ export interface ToolExecutionResult<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
+  /** Step omitido (ex.: reagendamento sem reserva na origem). */
+  skipped?: boolean;
 }

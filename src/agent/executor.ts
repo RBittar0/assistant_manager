@@ -5,11 +5,61 @@ import type { Plan } from "../types/plan.js";
 import type { ToolExecutionResult } from "../types/tool.js";
 import type { ToolRegistry } from "../tools/registry.js";
 import { logger } from "../utils/logger.js";
+import { promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
 
 export interface ExecutionResult {
   stepId: string;
   toolName: string;
   result: ToolExecutionResult;
+}
+
+const RESCHEDULE_DOWNSTREAM_TOOLS = new Set([
+  "reservations.availability",
+  "reservations.reschedule",
+  "reservations.confirm",
+]);
+
+function asRecord(data: unknown): Record<string, unknown> | null {
+  return data !== null && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : null;
+}
+
+function asArray(data: unknown): unknown[] {
+  return Array.isArray(data) ? data : [];
+}
+
+function reservationLookupReturnedEmpty(
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  for (const entry of context.values()) {
+    if (
+      entry.result.success &&
+      (entry.stepId === "find-reservation" ||
+        entry.toolName === "reservations.list" ||
+        entry.toolName === "clients.reservations")
+    ) {
+      const items = asArray(asRecord(entry.result.data)?.items);
+      if (items.length === 0) return true;
+    }
+  }
+  return false;
+}
+
+function shouldSkipRescheduleDownstream(
+  step: Plan["steps"][number],
+  userPrompt: string | undefined,
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  if (!userPrompt || !promptAsksRescheduleReservation(userPrompt)) return false;
+  if (!RESCHEDULE_DOWNSTREAM_TOOLS.has(step.toolName)) return false;
+  return reservationLookupReturnedEmpty(context);
 }
 
 export async function executePlan(
@@ -21,7 +71,7 @@ export async function executePlan(
   const results: ExecutionResult[] = [];
   const context = new Map<
     string,
-    { stepId: string; result: ToolExecutionResult }
+    { stepId: string; toolName: string; result: ToolExecutionResult }
   >();
 
   const completed = new Set<string>();
@@ -42,9 +92,18 @@ export async function executePlan(
 
     for (const step of readySteps) {
       const result = await executeStep(step, registry, context, confirmed, userPrompt);
-      results.push(result);
-      context.set(step.id, { stepId: step.id, result: result.result });
+      context.set(step.id, {
+        stepId: step.id,
+        toolName: step.toolName,
+        result: result.result,
+      });
       completed.add(step.id);
+
+      if (result.result.skipped === true) {
+        continue;
+      }
+
+      results.push(result);
     }
   }
 
@@ -54,7 +113,10 @@ export async function executePlan(
 async function executeStep(
   step: Plan["steps"][number],
   registry: ToolRegistry,
-  context: Map<string, { stepId: string; result: ToolExecutionResult }>,
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
   confirmed: boolean,
   userPrompt?: string,
 ): Promise<ExecutionResult> {
@@ -72,6 +134,22 @@ async function executeStep(
       result: {
         success: false,
         error: "Operação destrutiva não aprovada pelo consenso.",
+      },
+    };
+  }
+
+  if (shouldSkipRescheduleDownstream(step, userPrompt, context)) {
+    logger.info("Step ignorado — nenhuma reserva na data de origem", {
+      stepId: step.id,
+      toolName: step.toolName,
+    });
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        success: false,
+        error: "Ignorado: nenhuma reserva encontrada para reagendar.",
+        skipped: true,
       },
     };
   }

@@ -1,7 +1,7 @@
 import { writeAgentLog } from "./agent-log.js";
 
 type LogLevel = "debug" | "info" | "warn" | "error";
-export type LogSink = "console" | "file";
+export type LogSink = "console" | "file" | "silent";
 
 let sink: LogSink = "console";
 

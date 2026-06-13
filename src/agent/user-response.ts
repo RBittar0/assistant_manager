@@ -252,7 +252,7 @@ function buildUserResponseWithRules(input: UserResponseInput): string {
   );
   if (clarification) return clarification;
 
-  const refusal = tryBuildRefusalResponse(analysis, planResult);
+  const refusal = tryBuildRefusalResponse(analysis, planResult, input.userPrompt);
   if (refusal) return refusal;
 
   if (consensus && !consensus.passed) {
@@ -340,6 +340,7 @@ Regras:
 - Ao comparar reservas com dias relativos ("quinta-feira"), use a data de referência acima — não invente outra data.
 - Se houve falha, diga o que funcionou e o que não funcionou.
 - Se precisar de esclarecimento ou pedido foi recusado, pergunte ou explique diretamente.
+- Nunca mencione nomes de tools, APIs, catálogos ou detalhes técnicos internos ao operador.
 - Se o operador referir algo de mensagens anteriores ("aquela reserva", "o telefone que passei"), lembre que você não tem memória — peça os dados completos nesta mensagem.
 - Tom profissional e direto, sem JSON.`;
 
@@ -364,6 +365,7 @@ export async function buildUserResponse(
   const refusalResponse = tryBuildRefusalResponse(
     input.analysis,
     input.planResult,
+    input.userPrompt,
   );
   if (refusalResponse) {
     logger.info("Resposta ao usuário gerada (regras — recusa)");

@@ -146,7 +146,7 @@ async function planWithLlm(
         intent: parsed.intent,
         ambiguityReasons: [],
         missingInformation: [],
-        refusalReason: error,
+        refusalReason: undefined,
       };
     }
   }

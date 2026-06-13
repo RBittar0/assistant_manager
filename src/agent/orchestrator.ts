@@ -28,12 +28,14 @@ import type { ExecutionResult } from "./executor.js";
 
 export interface OrchestratorOptions {
   planOnly?: boolean;
-  /** console = npm run dev | file = npm run chat (ver com npm run logs) */
+  /** console = npm run dev | file = npm run chat | silent = evals */
   logSink?: LogSink;
   /** Número de validações LLM em consenso (padrão: 3). */
   consensusRuns?: number;
   /** Pula validação de consenso e bloqueia ops destrutivas (útil para testes). */
   skipConsensus?: boolean;
+  /** Aprova ops destrutivas sem consenso (runner de eval). */
+  evalMode?: boolean;
 }
 
 export interface HandlePromptResult {
@@ -80,6 +82,7 @@ export class Orchestrator {
   }
 
   private emitPanel(logSink: LogSink, ...lines: string[]): void {
+    if (logSink === "silent") return;
     if (logSink === "file") {
       writeAgentLogBlock(...lines);
       return;
@@ -180,8 +183,12 @@ export class Orchestrator {
     let consensus: ConsensusResult | null = null;
     let destructiveApproved = !planRequiresConfirmation(planResult.plan);
 
+    if (planRequiresConfirmation(planResult.plan) && options.evalMode) {
+      destructiveApproved = true;
+    }
+
     // Fase 3: consenso aprova ops destrutivas (substitui --confirm manual)
-    if (planRequiresConfirmation(planResult.plan)) {
+    if (planRequiresConfirmation(planResult.plan) && !options.evalMode) {
       if (options.skipConsensus) {
         this.emitPanel(
           logSink,

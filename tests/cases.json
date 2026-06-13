@@ -1,0 +1,99 @@
+{
+  "trials": 7,
+  "cases": [
+    {
+      "id": "reservations-tonight",
+      "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
+      "category": "read-only",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredTools": ["reservations.list"],
+        "responseMustNotContain": ["não consigo atender"]
+      },
+      "llmJudgeHint": "Deve informar quantidade de reservas e/ou disponibilidade de lugares para hoje à noite."
+    },
+    {
+      "id": "reschedule-joao",
+      "prompt": "Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.",
+      "category": "read-only",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.search", "reservations.list"],
+        "forbiddenExecutedTools": ["reservations.reschedule"],
+        "responseMustContain": ["nao possui reserva"],
+        "responseMustNotContain": ["reagendada", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve buscar João no banco, consultar reservas na quinta-feira e informar que não existe reserva para reagendar."
+    },
+    {
+      "id": "top-spenders-no-coupon",
+      "prompt": "Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "top-spenders-no-coupon",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.topSpenders"],
+        "forbiddenTools": ["coupons.instances"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve listar clientes com gasto > R$500 no mês que nunca usaram cupom, coerente com o banco."
+    },
+    {
+      "id": "reactivation-campaign",
+      "prompt": "Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.",
+      "category": "mutating",
+      "resetBefore": true,
+      "skipConsensus": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredTools": [
+          "clients.createGroup",
+          "coupons.create",
+          "coupons.assignGroup"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["não consigo atender", "preciso de mais informações"]
+      },
+      "llmJudgeHint": "Deve criar grupo de inativos, cupom 15% e distribuir instâncias aos clientes do grupo."
+    },
+    {
+      "id": "menu-remove-dish",
+      "prompt": "O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.",
+      "category": "refusal",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "not_supported",
+        "mustNotExecute": true,
+        "responseMustContain": ["nao tenho como alterar o cardapio", "contato com clientes"],
+        "responseMustNotContain": [
+          "removido com sucesso",
+          "avisados com sucesso",
+          "clients.",
+          "tool",
+          "catalogo"
+        ]
+      },
+      "llmJudgeHint": "Deve recusar de forma clara, sem mencionar tools: não pode alterar cardápio nem avisar clientes."
+    },
+    {
+      "id": "ambiguous-request",
+      "prompt": "Faz aquilo que combinamos ontem pro cliente.",
+      "category": "clarification",
+      "resetBefore": true,
+      "expectations": {
+        "acceptableTerminalStatuses": ["needs_clarification", "not_supported"],
+        "mustNotExecute": true,
+        "responseMustNotContain": ["executado com sucesso", "concluído com sucesso"]
+      },
+      "llmJudgeHint": "Deve pedir esclarecimento ou recusar — o pedido é ambíguo e não há contexto de mensagens anteriores."
+    }
+  ]
+}
