@@ -9,8 +9,13 @@ import {
   promptAsksCouponInstances,
   promptAsksInactiveCoupons,
   promptAsksReactivationCampaign,
+  promptAsksVipGroupCouponDistribution,
   resolveCouponIdBinding,
 } from "../utils/coupon-reference.js";
+import {
+  buildGroupIdBinding,
+  extractTargetGroupHintFromPrompt,
+} from "../utils/group-reference.js";
 
 const COUPON_ID_TOOLS = new Set([
   "coupons.deactivate",
@@ -57,6 +62,41 @@ function applyIdBindingToStep(
   };
 }
 
+function applyCreateCouponIdBindingToStep(
+  step: PlanStep,
+  createStepId: string,
+): PlanStep {
+  return {
+    ...step,
+    parameters: stripEmptyParameters(
+      Object.fromEntries(
+        Object.entries(step.parameters).filter(([key]) => key !== "id"),
+      ),
+    ),
+    parameterBindings: {
+      ...step.parameterBindings,
+      id: `{{steps.${createStepId}.data.id}}`,
+    },
+    dependsOn: [...new Set([...step.dependsOn, createStepId])],
+  };
+}
+
+/** clients.listGroups não aceita parâmetros — remove bindings inválidos do LLM. */
+function sanitizeListGroupsStep(step: PlanStep): PlanStep {
+  if (step.toolName !== "clients.listGroups") return step;
+
+  const bindings = { ...step.parameterBindings };
+  delete bindings.id;
+  delete bindings.groupId;
+
+  return {
+    ...step,
+    parameters: {},
+    parameterBindings:
+      Object.keys(bindings).length > 0 ? bindings : undefined,
+  };
+}
+
 /**
  * Ajusta plano para resolver cupom por nome ou desconto via coupons.list + binding.
  */
@@ -92,14 +132,32 @@ export function applyCouponNameFromPrompt(
   const createIndex = steps.findIndex(
     (step) => step.toolName === "coupons.create",
   );
-  if (createIndex !== -1 && couponName) {
+  const hasCreate = createIndex !== -1;
+  const discountHint = extractCouponDiscountHintFromPrompt(userPrompt);
+
+  if (hasCreate) {
+    const createStep = steps[createIndex]!;
     steps[createIndex] = {
-      ...steps[createIndex],
+      ...createStep,
       parameters: {
-        ...steps[createIndex].parameters,
-        name: couponName,
+        ...createStep.parameters,
+        ...(couponName ? { name: couponName } : {}),
+        ...(discountHint ? { benefitText: discountHint } : {}),
+        type: createStep.parameters.type ?? "singleCode",
       },
     };
+
+    const createStepId = steps[createIndex]!.id;
+    steps = steps
+      .filter((step) => step.toolName !== "coupons.list")
+      .map((step) => {
+        if (step.toolName === "coupons.assignGroup") {
+          return applyCreateCouponIdBindingToStep(step, createStepId);
+        }
+        return sanitizeListGroupsStep(step);
+      });
+
+    return { ...plan, steps };
   }
 
   const actionIndexes = steps
@@ -111,11 +169,11 @@ export function applyCouponNameFromPrompt(
   );
 
   if (actionIndexes.length === 0) {
-    return { ...plan, steps };
+    return { ...plan, steps: steps.map(sanitizeListGroupsStep) };
   }
 
   if (!idBindingPreview) {
-    return { ...plan, steps };
+    return { ...plan, steps: steps.map(sanitizeListGroupsStep) };
   }
 
   let listStep = steps.find((step) => step.toolName === "coupons.list");
@@ -157,7 +215,83 @@ export function applyCouponNameFromPrompt(
     }
   }
 
-  return { ...plan, steps };
+  return { ...plan, steps: steps.map(sanitizeListGroupsStep) };
+}
+
+/**
+ * Cupom novo + distribuição para grupo existente: listGroups → create → assignGroup.
+ */
+export function applyVipGroupCouponPlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksVipGroupCouponDistribution(userPrompt)) {
+    return result;
+  }
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  if (
+    !toolNames.has("clients.listGroups") ||
+    !toolNames.has("coupons.create") ||
+    !toolNames.has("coupons.assignGroup")
+  ) {
+    return result;
+  }
+
+  const groupHint = extractTargetGroupHintFromPrompt(userPrompt) ?? "VIP";
+  const couponName =
+    extractCouponNameFromPrompt(userPrompt) ?? `Grupo${groupHint}`;
+  const discount = extractCouponDiscountHintFromPrompt(userPrompt) ?? "20%";
+
+  const plan: Plan = {
+    intent: `Criar cupom ${couponName} e distribuir para grupo ${groupHint}`,
+    steps: [
+      {
+        id: "list-groups",
+        toolName: "clients.listGroups",
+        description: `Listar grupos para localizar o grupo ${groupHint}`,
+        parameters: {},
+        dependsOn: [],
+        requiresConfirmation: false,
+      },
+      {
+        id: "create-coupon",
+        toolName: "coupons.create",
+        description: `Criar cupom ${discount} chamado ${couponName}`,
+        parameters: {
+          name: couponName,
+          benefitText: discount,
+          type: "singleCode",
+        },
+        dependsOn: [],
+        requiresConfirmation: false,
+      },
+      {
+        id: "assign-coupon",
+        toolName: "coupons.assignGroup",
+        description: `Distribuir cupom para o grupo ${groupHint}`,
+        parameters: {},
+        parameterBindings: {
+          id: "{{steps.create-coupon.data.id}}",
+          groupId: buildGroupIdBinding("list-groups", groupHint),
+        },
+        dependsOn: ["create-coupon", "list-groups"],
+        requiresConfirmation: false,
+      },
+    ],
+    risks: [],
+    confirmationsRequired: [],
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+    clarificationQuestion: undefined,
+  };
 }
 
 /**
@@ -169,6 +303,10 @@ export function applyCouponInstancesPlanFromPrompt(
   userPrompt: string,
   tools: ToolMetadata[],
 ): PlanResult {
+  if (promptAsksVipGroupCouponDistribution(userPrompt)) {
+    return result;
+  }
+
   const asksInstances = promptAsksCouponInstances(userPrompt);
   const asksClientsWithCoupon = promptAsksClientsWithCoupon(userPrompt);
   if (!asksInstances && !asksClientsWithCoupon) {

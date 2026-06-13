@@ -1,0 +1,127 @@
+{
+  "caseId": "store-hours-today",
+  "trial": 3,
+  "passed": true,
+  "prompt": "Qual o horário de funcionamento do restaurante hoje?",
+  "userResponse": "O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.",
+  "durationMs": 3818,
+  "failures": [],
+  "structuralPassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "A resposta fornece o horário correto de funcionamento do restaurante para hoje.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:store.getHours",
+      "passed": true
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:18",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:23",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "store.getHours"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "store.getHours",
+        "success": true
+      }
+    ],
+    "userResponse": "O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "store.get",
+      "store.getHours",
+      "store.update",
+      "store.updateHours",
+      "store.members",
+      "store.features"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "get_store_hours",
+    "steps": [
+      {
+        "id": "step1",
+        "toolName": "store.getHours",
+        "description": "Consultar os horários de funcionamento do restaurante.",
+        "success": true
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "step1",
+      "toolName": "store.getHours",
+      "success": true,
+      "data": {
+        "sun": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ],
+        "mon": [],
+        "tue": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ],
+        "wed": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ],
+        "thu": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ],
+        "fri": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ],
+        "sat": [
+          {
+            "start": 1080,
+            "end": 1410
+          }
+        ]
+      }
+    }
+  ]
+}

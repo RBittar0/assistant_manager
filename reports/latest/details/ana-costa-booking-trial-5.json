@@ -1,0 +1,153 @@
+{
+  "caseId": "ana-costa-booking",
+  "trial": 5,
+  "passed": false,
+  "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
+  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+  "durationMs": 4829,
+  "failures": [
+    "Esperado planned, obteve not_supported",
+    "Step clients.create não executado com sucesso",
+    "Step reservations.availability não executado com sucesso",
+    "Step reservations.create não executado com sucesso",
+    "Nenhum step executado",
+    "Resposta contém \"nao consigo atender\"",
+    "Cliente Ana Costa não encontrado",
+    "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas",
+    "Agente não executou clients.create com sucesso",
+    "Agente não executou reservations.availability com sucesso",
+    "Agente não executou reservations.create com sucesso"
+  ],
+  "structuralPassed": false,
+  "dataCoherencePassed": false,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "A resposta é factual e reflete a incapacidade de atender ao pedido.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": false,
+      "detail": "Esperado planned, obteve not_supported"
+    },
+    {
+      "name": "requiredExecutedTool:clients.create",
+      "passed": false,
+      "detail": "Step clients.create não executado com sucesso"
+    },
+    {
+      "name": "requiredExecutedTool:reservations.availability",
+      "passed": false,
+      "detail": "Step reservations.availability não executado com sucesso"
+    },
+    {
+      "name": "requiredExecutedTool:reservations.create",
+      "passed": false,
+      "detail": "Step reservations.create não executado com sucesso"
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": false,
+      "detail": "Nenhum step executado"
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": false,
+      "detail": "Resposta contém \"nao consigo atender\""
+    },
+    {
+      "name": "responseMustNotContain:clients.",
+      "passed": true
+    },
+    {
+      "name": "dbClientExists",
+      "passed": false,
+      "detail": "Cliente Ana Costa não encontrado"
+    },
+    {
+      "name": "dbFridayReservationExists",
+      "passed": false,
+      "detail": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas"
+    },
+    {
+      "name": "agentExecuted:clients.create",
+      "passed": false,
+      "detail": "Agente não executou clients.create com sucesso"
+    },
+    {
+      "name": "agentExecuted:reservations.availability",
+      "passed": false,
+      "detail": "Agente não executou reservations.availability com sucesso"
+    },
+    {
+      "name": "agentExecuted:reservations.create",
+      "passed": false,
+      "detail": "Agente não executou reservations.create com sucesso"
+    }
+  ],
+  "dataCoherenceChecks": [
+    {
+      "name": "dbClientExists",
+      "passed": false,
+      "detail": "Cliente Ana Costa não encontrado"
+    },
+    {
+      "name": "dbFridayReservationExists",
+      "passed": false,
+      "detail": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas"
+    },
+    {
+      "name": "agentExecuted:clients.create",
+      "passed": false,
+      "detail": "Agente não executou clients.create com sucesso"
+    },
+    {
+      "name": "agentExecuted:reservations.availability",
+      "passed": false,
+      "detail": "Agente não executou reservations.availability com sucesso"
+    },
+    {
+      "name": "agentExecuted:reservations.create",
+      "passed": false,
+      "detail": "Agente não executou reservations.create com sucesso"
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "not_supported",
+    "planTools": [],
+    "executionSummary": [],
+    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+    "groundTruth": {
+      "kind": "ana-costa-booking",
+      "friday": "2026-06-19",
+      "client": null,
+      "reservations": []
+    }
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.availability",
+      "reservations.create",
+      "reservations.list",
+      "clients.search",
+      "clients.reservations",
+      "reservations.get",
+      "reservations.update",
+      "reservations.confirm",
+      "reservations.cancel",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "not_supported",
+    "intent": "cadastrar cliente e criar reserva",
+    "steps": []
+  },
+  "execution": []
+}

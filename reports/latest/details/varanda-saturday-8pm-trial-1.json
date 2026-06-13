@@ -1,0 +1,98 @@
+{
+  "caseId": "varanda-saturday-8pm",
+  "trial": 1,
+  "passed": false,
+  "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
+  "userResponse": "Para verificar a disponibilidade de mesa na varanda sábado às 20h para 6 pessoas, preciso do nome ou telefone do cliente. Poderia fornecer essas informações, por favor?",
+  "durationMs": 7101,
+  "failures": [
+    "Step reservations.availability não executado com sucesso",
+    "Steps falharam: clients.search"
+  ],
+  "structuralPassed": false,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 85,
+  "llmJudgeReasoning": "Resposta correta ao solicitar informações adicionais para verificar a disponibilidade.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:reservations.availability",
+      "passed": false,
+      "detail": "Step reservations.availability não executado com sucesso"
+    },
+    {
+      "name": "forbiddenExecutedTool:reservations.create",
+      "passed": true
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": false,
+      "detail": "Steps falharam: clients.search"
+    },
+    {
+      "name": "responseMustContain:varanda",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.search"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.search",
+        "success": false,
+        "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+      }
+    ],
+    "userResponse": "Para verificar a disponibilidade de mesa na varanda sábado às 20h para 6 pessoas, preciso do nome ou telefone do cliente. Poderia fornecer essas informações, por favor?"
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.availability",
+      "reservations.create",
+      "reservations.list",
+      "reservations.get",
+      "reservations.update",
+      "reservations.confirm",
+      "reservations.cancel",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "check availability for reservation",
+    "steps": [
+      {
+        "id": "search-client",
+        "toolName": "clients.search",
+        "description": "Buscar cliente pelo nome ou telefone fornecido.",
+        "success": false,
+        "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "search-client",
+      "toolName": "clients.search",
+      "success": false,
+      "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+    }
+  ]
+}

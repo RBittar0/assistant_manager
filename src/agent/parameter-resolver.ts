@@ -1,6 +1,7 @@
 import type { ExecutionResult } from "./executor.js";
 
 import { findCouponInList } from "../utils/coupon-reference.js";
+import { findGroupInList } from "../utils/group-reference.js";
 
 export interface StepResultContext {
   stepId: string;
@@ -127,7 +128,16 @@ function getByPath(data: unknown, path: string): unknown {
       if (exact) return exact;
 
       if (fieldPath === "name") {
-        return findCouponInList(arr, expected) ?? undefined;
+        const couponMatch = findCouponInList(arr, expected);
+        if (couponMatch) return couponMatch;
+
+        const groupMatch = findGroupInList(arr, expected);
+        if (groupMatch) return groupMatch;
+      }
+
+      if (fieldPath === "description") {
+        const groupMatch = findGroupInList(arr, expected);
+        if (groupMatch) return groupMatch;
       }
 
       return undefined;

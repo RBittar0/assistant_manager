@@ -10,7 +10,7 @@ import {
 } from "../utils/format-reservation.js";
 import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
-import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse } from "../utils/coupon-response.js";
+import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
@@ -380,6 +380,15 @@ export async function buildUserResponse(
   if (reactivationResponse) {
     logger.info("Resposta ao usuário gerada (regras — campanha de reativação)");
     return reactivationResponse;
+  }
+
+  const vipCouponResponse = tryBuildVipGroupCouponResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (vipCouponResponse) {
+    logger.info("Resposta ao usuário gerada (regras — cupom grupo VIP)");
+    return vipCouponResponse;
   }
 
   const couponInstancesResponse = tryBuildCouponInstancesResponse(

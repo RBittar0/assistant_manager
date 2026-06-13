@@ -5,6 +5,7 @@ import {
   promptAsksClientsWithCoupon,
   promptAsksCouponInstances,
   promptAsksReactivationCampaign,
+  promptAsksVipGroupCouponDistribution,
 } from "../utils/coupon-reference.js";
 
 function asRecord(data: unknown): Record<string, unknown> | null {
@@ -78,6 +79,65 @@ export function tryBuildReactivationCampaignResponse(
     return [
       `Grupo **${groupName}** criado${typeof memberCount === "number" ? ` com ${memberCount} cliente(s)` : ""},`,
       `mas não foi possível criar o cupom.`,
+    ].join(" ");
+  }
+
+  return null;
+}
+
+/** Resposta determinística para cupom criado e distribuído a grupo existente. */
+export function tryBuildVipGroupCouponResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksVipGroupCouponDistribution(userPrompt)) {
+    return null;
+  }
+
+  const groupsStep = execution.find(
+    (entry) =>
+      entry.toolName === "clients.listGroups" && entry.result.success,
+  );
+  const createStep = execution.find(
+    (entry) => entry.toolName === "coupons.create" && entry.result.success,
+  );
+  const assignStep = execution.find(
+    (entry) => entry.toolName === "coupons.assignGroup",
+  );
+
+  if (!createStep) return null;
+
+  const couponName =
+    asRecord(createStep.result.data)?.name ??
+    extractCouponNameFromPrompt(userPrompt) ??
+    "cupom";
+  const benefit = asRecord(createStep.result.data)?.benefit;
+  const discount =
+    asRecord(benefit)?.text ?? "desconto";
+
+  if (assignStep?.result.success) {
+    const createdCount = asRecord(assignStep.result.data)?.createdCount;
+    const vipGroup = asArray(asRecord(groupsStep?.result.data)?.items).find(
+      (item) => asRecord(item)?.name === "VIP",
+    );
+    const memberCount = asRecord(vipGroup)?.memberCount;
+    const countLabel =
+      typeof createdCount === "number"
+        ? String(createdCount)
+        : typeof memberCount === "number"
+          ? String(memberCount)
+          : "vários";
+
+    return [
+      `Cupom **${couponName}** (${discount}) criado com sucesso`,
+      `e distribuído para **${countLabel}** cliente(s) do grupo VIP.`,
+    ].join(" ");
+  }
+
+  if (createStep.result.success && assignStep && !assignStep.result.success) {
+    return [
+      `Cupom **${couponName}** (${discount}) criado,`,
+      `mas a distribuição para o grupo VIP falhou: ${assignStep.result.error ?? "erro desconhecido"}.`,
     ].join(" ");
   }
 

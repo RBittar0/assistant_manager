@@ -1,0 +1,84 @@
+{
+  "caseId": "reservations-tonight",
+  "trial": 5,
+  "passed": true,
+  "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
+  "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas.",
+  "durationMs": 2795,
+  "failures": [],
+  "structuralPassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta sobre a ausência de reservas.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredTool:reservations.list",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:não consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "reservations.list"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "reservations.list",
+        "success": true
+      }
+    ],
+    "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.list",
+      "clients.search",
+      "clients.reservations",
+      "reservations.create",
+      "reservations.availability",
+      "reservations.get",
+      "reservations.update",
+      "reservations.confirm",
+      "reservations.cancel",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "reservas",
+    "steps": [
+      {
+        "id": "check_reservations",
+        "toolName": "reservations.list",
+        "description": "Listar reservas para hoje à noite.",
+        "success": true
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "check_reservations",
+      "toolName": "reservations.list",
+      "success": true,
+      "data": {
+        "total": 0,
+        "items": []
+      }
+    }
+  ]
+}

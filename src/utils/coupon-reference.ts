@@ -1,4 +1,5 @@
 import { formatCouponName } from "./coupon-name.js";
+import { findBestFuzzyMatch } from "./list-matcher.js";
 
 const COUPON_ID_PATTERN = /\bcpn_[a-z0-9]+\b/i;
 
@@ -51,6 +52,13 @@ export function extractCouponDiscountHintFromPrompt(
 export function extractCouponNameFromPrompt(userPrompt: string): string | null {
   if (COUPON_ID_PATTERN.test(userPrompt)) return null;
 
+  if (/\bcupo[nm]/i.test(userPrompt)) {
+    const quoted = userPrompt.match(/\bchamado\s+["']([^"']+)["']/i);
+    if (quoted?.[1] && isUsableCouponName(quoted[1])) {
+      return formatCouponName(quoted[1]);
+    }
+  }
+
   const patterns = [
     /\bcupo[nm]s?\s+(?:chamado\s+)?["']([^"']+)["']/i,
     /\bcupo[nm]s?\s+de\s+([A-Za-z0-9][A-Za-z0-9%]*)/i,
@@ -71,59 +79,19 @@ export function extractCouponNameFromPrompt(userPrompt: string): string | null {
   return null;
 }
 
-function levenshtein(a: string, b: string): number {
-  const rows = a.length + 1;
-  const cols = b.length + 1;
-  const matrix = Array.from({ length: rows }, () =>
-    Array<number>(cols).fill(0),
-  );
-
-  for (let i = 0; i < rows; i++) matrix[i]![0] = i;
-  for (let j = 0; j < cols; j++) matrix[0]![j] = j;
-
-  for (let i = 1; i < rows; i++) {
-    for (let j = 1; j < cols; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      matrix[i]![j] = Math.min(
-        matrix[i - 1]![j]! + 1,
-        matrix[i]![j - 1]! + 1,
-        matrix[i - 1]![j - 1]! + cost,
-      );
-    }
-  }
-
-  return matrix[a.length]![b.length]!;
-}
-
-/** Localiza cupom na lista por nome exato, substring ou proximidade (typo). */
+/** Localiza cupom na lista por nome com match conservador (sem ambiguidade). */
 export function findCouponInList(
   items: unknown[],
   hint: string,
 ): Record<string, unknown> | null {
-  const normalizedHint = formatCouponName(hint).toUpperCase();
+  const normalizedHint = formatCouponName(hint);
   if (!normalizedHint) return null;
 
-  let best: { item: Record<string, unknown>; score: number } | null = null;
-
-  for (const raw of items) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-    const item = raw as Record<string, unknown>;
-    if (typeof item.name !== "string") continue;
-
-    const name = item.name.toUpperCase();
-    if (name === normalizedHint) return item;
-    if (name.includes(normalizedHint) || normalizedHint.includes(name)) {
-      return item;
-    }
-
-    const distance = levenshtein(name, normalizedHint);
-    const threshold = Math.max(name.length, normalizedHint.length) <= 8 ? 1 : 2;
-    if (distance <= threshold && (!best || distance < best.score)) {
-      best = { item, score: distance };
-    }
-  }
-
-  return best?.item ?? null;
+  return findBestFuzzyMatch(items, normalizedHint, {
+    fields: [{ path: "name", weight: 1, mode: "compact" }],
+    minScore: 70,
+    minGap: 8,
+  });
 }
 
 export function promptAsksCouponInstances(userPrompt: string): boolean {
@@ -131,6 +99,9 @@ export function promptAsksCouponInstances(userPrompt: string): boolean {
 }
 
 export function promptAsksClientsWithCoupon(userPrompt: string): boolean {
+  if (promptAsksVipGroupCouponDistribution(userPrompt)) return false;
+  if (/\bcri\w*\s+(?:um\s+)?cupo[nm]/i.test(userPrompt)) return false;
+
   return (
     /\bcliente?s?\b/i.test(userPrompt) &&
     /\bcupo[nm]s?\b/i.test(userPrompt) &&
@@ -207,6 +178,21 @@ export function promptAsksReactivationCampaign(userPrompt: string): boolean {
     /\binativ\w*/.test(normalized) &&
     /\b(cupom|desconto|\d+%)/.test(normalized)
   );
+}
+
+/** Criar cupom e distribuir para grupo existente (ex.: grupo VIP). */
+export function promptAsksVipGroupCouponDistribution(
+  userPrompt: string,
+): boolean {
+  if (promptAsksReactivationCampaign(userPrompt)) return false;
+
+  const createsCoupon = /\bcri\w*\s+(?:um\s+)?cupo[nm]/i.test(userPrompt);
+  const mentionsGroup = /\bgrupo\s+[A-Za-zÀ-ÿ0-9]+/i.test(userPrompt);
+  const distributes =
+    /\bdistribu\w*/i.test(userPrompt) ||
+    /\benvi\w*\s+para\b/i.test(userPrompt);
+
+  return createsCoupon && mentionsGroup && distributes;
 }
 
 /** Dias sem visita citados no pedido (ex.: "inativos há 60 dias"). */

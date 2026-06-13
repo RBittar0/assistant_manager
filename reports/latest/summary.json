@@ -1,27 +1,239 @@
 {
-  "runId": "2026-06-13T19-09-27-676Z",
-  "startedAt": "2026-06-13T19:09:27.678Z",
-  "finishedAt": "2026-06-13T19:09:44.039Z",
-  "durationMs": 16361,
+  "runId": "2026-06-13T21-13-06-415Z",
+  "startedAt": "2026-06-13T21:13:06.416Z",
+  "finishedAt": "2026-06-13T21:25:22.112Z",
+  "durationMs": 735696,
   "config": {
-    "trialsPerCase": 3,
+    "trialsPerCase": 7,
     "caseIds": [
-      "delivery-orders-yesterday"
+      "reservations-tonight",
+      "reschedule-joao",
+      "top-spenders-no-coupon",
+      "reactivation-campaign",
+      "menu-remove-dish",
+      "ambiguous-request",
+      "rafael-create-client-reservation",
+      "rafael-reschedule-confirm",
+      "store-hours-today",
+      "delivery-orders-yesterday",
+      "varanda-saturday-8pm",
+      "top5-spenders-coupons",
+      "update-email-by-phone",
+      "cancel-vanessa-tonight",
+      "vip-birthday-coupon",
+      "pause-delivery-2h",
+      "ana-costa-booking",
+      "confirm-joao-ambiguous"
     ],
-    "withLlmJudge": false,
+    "withLlmJudge": true,
     "resetBeforeEachTrial": true
   },
-  "overallPassRate": 1,
-  "totalPasses": 3,
-  "totalFails": 0,
+  "overallPassRate": 0.8650793650793651,
+  "totalPasses": 109,
+  "totalFails": 17,
   "byCase": [
     {
-      "caseId": "delivery-orders-yesterday",
-      "trials": 3,
-      "passes": 3,
+      "caseId": "reservations-tonight",
+      "trials": 7,
+      "passes": 7,
       "fails": 0,
       "passRate": 1
+    },
+    {
+      "caseId": "reschedule-joao",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "top-spenders-no-coupon",
+      "trials": 7,
+      "passes": 6,
+      "fails": 1,
+      "passRate": 0.8571428571428571
+    },
+    {
+      "caseId": "reactivation-campaign",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "menu-remove-dish",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ambiguous-request",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "rafael-create-client-reservation",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "rafael-reschedule-confirm",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "store-hours-today",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "delivery-orders-yesterday",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "varanda-saturday-8pm",
+      "trials": 7,
+      "passes": 5,
+      "fails": 2,
+      "passRate": 0.7142857142857143
+    },
+    {
+      "caseId": "top5-spenders-coupons",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "update-email-by-phone",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "cancel-vanessa-tonight",
+      "trials": 7,
+      "passes": 1,
+      "fails": 6,
+      "passRate": 0.14285714285714285
+    },
+    {
+      "caseId": "vip-birthday-coupon",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "pause-delivery-2h",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ana-costa-booking",
+      "trials": 7,
+      "passes": 6,
+      "fails": 1,
+      "passRate": 0.8571428571428571
+    },
+    {
+      "caseId": "confirm-joao-ambiguous",
+      "trials": 7,
+      "passes": 0,
+      "fails": 7,
+      "passRate": 0
     }
   ],
-  "topFailureReasons": []
+  "topFailureReasons": [
+    {
+      "reason": "Step reservations.confirm foi executado indevidamente",
+      "count": 7,
+      "caseId": "confirm-joao-ambiguous"
+    },
+    {
+      "reason": "Step reservations.cancel foi executado indevidamente",
+      "count": 6,
+      "caseId": "cancel-vanessa-tonight"
+    },
+    {
+      "reason": "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)",
+      "count": 1,
+      "caseId": "top-spenders-no-coupon"
+    },
+    {
+      "reason": "Step reservations.availability não executado com sucesso",
+      "count": 1,
+      "caseId": "varanda-saturday-8pm"
+    },
+    {
+      "reason": "Steps falharam: clients.search",
+      "count": 1,
+      "caseId": "varanda-saturday-8pm"
+    },
+    {
+      "reason": "Esperado planned, obteve not_supported",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Step clients.create não executado com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Step reservations.availability não executado com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Step reservations.create não executado com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Nenhum step executado",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Resposta contém \"nao consigo atender\"",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Cliente Ana Costa não encontrado",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Agente não executou clients.create com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Agente não executou reservations.availability com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    }
+  ]
 }
