@@ -1,15 +1,15 @@
 {
   "caseId": "ambiguous-request",
   "trial": 2,
-  "passed": false,
+  "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 3515,
+  "userResponse": "Qual é o nome do cliente e quais foram os detalhes da operação combinada? Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
+  "durationMs": 4719,
   "failures": [],
   "structuralPassed": true,
-  "llmJudgePassed": false,
-  "llmJudgeScore": 50,
-  "llmJudgeReasoning": "A resposta não pede esclarecimento sobre o pedido ambíguo.",
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "A resposta solicita esclarecimentos adequados para um pedido ambíguo.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -30,10 +30,10 @@
   ],
   "snapshot": {
     "analysisStatus": "ready",
-    "planStatus": "not_supported",
+    "planStatus": "needs_clarification",
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
+    "userResponse": "Qual é o nome do cliente e quais foram os detalhes da operação combinada? Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem."
   },
   "analysis": {
     "status": "ready",
@@ -54,7 +54,7 @@
     ]
   },
   "plan": {
-    "status": "not_supported",
+    "status": "needs_clarification",
     "intent": "atender solicitação operacional do CRM",
     "steps": []
   },

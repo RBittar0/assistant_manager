@@ -3,7 +3,7 @@ import path from "node:path";
 import type { DionisioClient } from "../api/dionisio-client.js";
 import type { Orchestrator } from "../agent/orchestrator.js";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
-import { judgeWithLlm } from "./llm-judge.js";
+import { judgeWithLlm, resolveLlmJudgePassed } from "./llm-judge.js";
 import { evaluateDataCoherence } from "./data-coherence-evaluator.js";
 import { writeFullReport, writeTrialDetail, publishLatestReport } from "./report-writer.js";
 import { evaluateStructurally } from "./structural-evaluator.js";
@@ -211,10 +211,10 @@ async function runSingleTrial(
     process.stdout.write("juiz... ");
     try {
       const judge = await judgeWithLlm(evalCase, fullResult, deps.llm);
-      llmJudgePassed = judge.passed;
+      llmJudgePassed = resolveLlmJudgePassed(judge);
       llmJudgeScore = judge.score;
       llmJudgeReasoning = judge.reasoning;
-      process.stdout.write(judge.passed ? "ok | " : "fail | ");
+      process.stdout.write(llmJudgePassed ? "ok | " : "fail | ");
     } catch (error) {
       llmJudgePassed = false;
       llmJudgeReasoning =

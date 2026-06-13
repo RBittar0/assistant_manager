@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
   "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
-  "durationMs": 5691,
+  "durationMs": 4154,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
-  "llmJudgeReasoning": "A resposta fornece informações precisas sobre reservas e disponibilidade.",
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta e atende plenamente ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -65,16 +65,16 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "reservas_para_hoje",
+    "intent": "reservas",
     "steps": [
       {
-        "id": "check_reservas",
+        "id": "check_reservations",
         "toolName": "reservations.list",
         "description": "Listar reservas para hoje à noite.",
         "success": true
       },
       {
-        "id": "check_disponibilidade",
+        "id": "check_availability",
         "toolName": "reservations.availability",
         "description": "Consultar disponibilidade de mesas para hoje à noite.",
         "success": true
@@ -83,7 +83,7 @@
   },
   "execution": [
     {
-      "stepId": "check_reservas",
+      "stepId": "check_reservations",
       "toolName": "reservations.list",
       "success": true,
       "data": {
@@ -92,7 +92,7 @@
       }
     },
     {
-      "stepId": "check_disponibilidade",
+      "stepId": "check_availability",
       "toolName": "reservations.availability",
       "success": true,
       "data": {

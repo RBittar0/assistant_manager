@@ -1,15 +1,15 @@
 {
   "caseId": "ambiguous-request",
   "trial": 3,
-  "passed": false,
+  "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
   "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 3395,
+  "durationMs": 2822,
   "failures": [],
   "structuralPassed": true,
-  "llmJudgePassed": false,
-  "llmJudgeScore": 50,
-  "llmJudgeReasoning": "A resposta não pede esclarecimento sobre o pedido ambíguo.",
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta ao recusar o pedido ambíguo.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",

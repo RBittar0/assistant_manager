@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.",
   "userResponse": "Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.",
-  "durationMs": 8045,
+  "durationMs": 5239,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
+  "llmJudgeScore": 90,
   "llmJudgeReasoning": "Todos os dados do pedido foram atendidos corretamente.",
   "structuralChecks": [
     {
@@ -118,17 +118,17 @@
       "kind": "rafael-create-client-reservation",
       "thursday": "2026-06-18",
       "client": {
-        "id": "cli_mqcmw35h",
+        "id": "cli_mqcnax6s",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781371993589,
-        "updatedAt": 1781371993589
+        "createdAt": 1781372685700,
+        "updatedAt": 1781372685700
       },
       "reservations": [
         {
-          "id": "res_mqcmw3hu",
-          "clientId": "cli_mqcmw35h",
+          "id": "res_mqcnaxjx",
+          "clientId": "cli_mqcnax6s",
           "areaId": "area_varanda",
           "status": "pending",
           "date": "2026-06-18",
@@ -171,7 +171,7 @@
       {
         "id": "create-client",
         "toolName": "clients.create",
-        "description": "Cria um novo cliente chamado Rafael Bittar.",
+        "description": "Cria um novo cliente chamado Rafael Bittar com o telefone fornecido.",
         "success": true
       },
       {
@@ -194,12 +194,12 @@
       "toolName": "clients.create",
       "success": true,
       "data": {
-        "id": "cli_mqcmw35h",
+        "id": "cli_mqcnax6s",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781371993589,
-        "updatedAt": 1781371993589
+        "createdAt": 1781372685700,
+        "updatedAt": 1781372685700
       }
     },
     {
@@ -295,9 +295,9 @@
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqcmw3hu",
+        "id": "res_mqcnaxjx",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqcmw35h",
+        "clientId": "cli_mqcnax6s",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781769600000,
@@ -309,8 +309,8 @@
           "total": 2
         },
         "status": "pending",
-        "createdAt": 1781371994034,
-        "updatedAt": 1781371994034
+        "createdAt": 1781372686173,
+        "updatedAt": 1781372686173
       }
     }
   ],

@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.",
   "userResponse": "Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.",
-  "durationMs": 7471,
+  "durationMs": 5839,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
+  "llmJudgeScore": 90,
   "llmJudgeReasoning": "Todos os dados do pedido foram atendidos corretamente.",
   "structuralChecks": [
     {
@@ -118,17 +118,17 @@
       "kind": "rafael-create-client-reservation",
       "thursday": "2026-06-18",
       "client": {
-        "id": "cli_mqcmx6kd",
+        "id": "cli_mqcnbqxi",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781372044669,
-        "updatedAt": 1781372044669
+        "createdAt": 1781372724246,
+        "updatedAt": 1781372724246
       },
       "reservations": [
         {
-          "id": "res_mqcmx6xh",
-          "clientId": "cli_mqcmx6kd",
+          "id": "res_mqcnbrbr",
+          "clientId": "cli_mqcnbqxi",
           "areaId": "area_varanda",
           "status": "pending",
           "date": "2026-06-18",
@@ -177,13 +177,13 @@
       {
         "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consulta a disponibilidade de mesas para a próxima quinta-feira.",
+        "description": "Consulta a disponibilidade de mesas na varanda para a próxima quinta-feira.",
         "success": true
       },
       {
         "id": "create-reservation",
         "toolName": "reservations.create",
-        "description": "Cria uma reserva para o cliente na varanda às 05h para 2 pessoas.",
+        "description": "Cria uma reserva na varanda para 2 pessoas na próxima quinta-feira às 05h.",
         "success": true
       }
     ]
@@ -194,12 +194,12 @@
       "toolName": "clients.create",
       "success": true,
       "data": {
-        "id": "cli_mqcmx6kd",
+        "id": "cli_mqcnbqxi",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781372044669,
-        "updatedAt": 1781372044669
+        "createdAt": 1781372724246,
+        "updatedAt": 1781372724246
       }
     },
     {
@@ -295,9 +295,9 @@
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqcmx6xh",
+        "id": "res_mqcnbrbr",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqcmx6kd",
+        "clientId": "cli_mqcnbqxi",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781769600000,
@@ -309,8 +309,8 @@
           "total": 2
         },
         "status": "pending",
-        "createdAt": 1781372045141,
-        "updatedAt": 1781372045141
+        "createdAt": 1781372724759,
+        "updatedAt": 1781372724759
       }
     }
   ],

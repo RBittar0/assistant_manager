@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.",
   "userResponse": "Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.",
-  "durationMs": 7287,
+  "durationMs": 6047,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
-  "llmJudgeReasoning": "Todos os dados do cliente e agendamento estão corretos.",
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Todos os dados do pedido foram atendidos corretamente.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -118,17 +118,17 @@
       "kind": "rafael-create-client-reservation",
       "thursday": "2026-06-18",
       "client": {
-        "id": "cli_mqcmuzpl",
+        "id": "cli_mqcna1hx",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781371942473,
-        "updatedAt": 1781371942473
+        "createdAt": 1781372644629,
+        "updatedAt": 1781372644629
       },
       "reservations": [
         {
-          "id": "res_mqcmv025",
-          "clientId": "cli_mqcmuzpl",
+          "id": "res_mqcna1wn",
+          "clientId": "cli_mqcna1hx",
           "areaId": "area_varanda",
           "status": "pending",
           "date": "2026-06-18",
@@ -171,19 +171,19 @@
       {
         "id": "create-client",
         "toolName": "clients.create",
-        "description": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999.",
+        "description": "Cria um cliente chamado Rafael Bittar com o telefone fornecido.",
         "success": true
       },
       {
         "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consulta a disponibilidade de mesas para a próxima quinta-feira às 05h.",
+        "description": "Consulta a disponibilidade de mesas para a próxima quinta-feira.",
         "success": true
       },
       {
         "id": "create-reservation",
         "toolName": "reservations.create",
-        "description": "Cria uma reserva para 2 pessoas na varanda para a próxima quinta-feira às 05h.",
+        "description": "Cria uma reserva na varanda para 2 pessoas na próxima quinta-feira às 05h.",
         "success": true
       }
     ]
@@ -194,12 +194,12 @@
       "toolName": "clients.create",
       "success": true,
       "data": {
-        "id": "cli_mqcmuzpl",
+        "id": "cli_mqcna1hx",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781371942473,
-        "updatedAt": 1781371942473
+        "createdAt": 1781372644629,
+        "updatedAt": 1781372644629
       }
     },
     {
@@ -295,9 +295,9 @@
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqcmv025",
+        "id": "res_mqcna1wn",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqcmuzpl",
+        "clientId": "cli_mqcna1hx",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781769600000,
@@ -309,8 +309,8 @@
           "total": 2
         },
         "status": "pending",
-        "createdAt": 1781371942925,
-        "updatedAt": 1781371942925
+        "createdAt": 1781372645159,
+        "updatedAt": 1781372645159
       }
     }
   ],
