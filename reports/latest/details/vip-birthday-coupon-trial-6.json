@@ -1,0 +1,346 @@
+{
+  "caseId": "vip-birthday-coupon",
+  "trial": 6,
+  "passed": false,
+  "prompt": "Cria um cupom de 20% chamado \"VIP Aniversário\" e distribui pros clientes do grupo VIP.",
+  "userResponse": "O cupom de 20% chamado \"VIP Aniversário\" foi criado com sucesso. No entanto, não consegui distribuir o cupom para o grupo VIP, pois houve uma falha ao tentar listar os grupos de clientes. Por favor, forneça os dados necessários para que eu possa prosseguir com a distribuição.",
+  "durationMs": 9891,
+  "failures": [
+    "Step clients.listGroups não executado com sucesso",
+    "Step coupons.assignGroup não executado com sucesso",
+    "Steps falharam: clients.listGroups, coupons.assignGroup",
+    "Agente não executou clients.listGroups com sucesso",
+    "Agente não executou coupons.assignGroup com sucesso",
+    "Esperado distribuir para 4 membros VIP, obteve 0 instâncias"
+  ],
+  "structuralPassed": false,
+  "dataCoherencePassed": false,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 85,
+  "llmJudgeReasoning": "A resposta é factual e informa sobre a criação do cupom e a falha na distribuição.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:coupons.create",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.listGroups",
+      "passed": false,
+      "detail": "Step clients.listGroups não executado com sucesso"
+    },
+    {
+      "name": "requiredExecutedTool:coupons.assignGroup",
+      "passed": false,
+      "detail": "Step coupons.assignGroup não executado com sucesso"
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": false,
+      "detail": "Steps falharam: clients.listGroups, coupons.assignGroup"
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:clients.",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:coupons.create",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:clients.listGroups",
+      "passed": false,
+      "detail": "Agente não executou clients.listGroups com sucesso"
+    },
+    {
+      "name": "agentExecuted:coupons.assignGroup",
+      "passed": false,
+      "detail": "Agente não executou coupons.assignGroup com sucesso"
+    },
+    {
+      "name": "dbCouponCreated",
+      "passed": true
+    },
+    {
+      "name": "dbCouponAssignedToVipGroup",
+      "passed": false,
+      "detail": "Esperado distribuir para 4 membros VIP, obteve 0 instâncias"
+    }
+  ],
+  "dataCoherenceChecks": [
+    {
+      "name": "agentExecuted:coupons.create",
+      "passed": true
+    },
+    {
+      "name": "agentExecuted:clients.listGroups",
+      "passed": false,
+      "detail": "Agente não executou clients.listGroups com sucesso"
+    },
+    {
+      "name": "agentExecuted:coupons.assignGroup",
+      "passed": false,
+      "detail": "Agente não executou coupons.assignGroup com sucesso"
+    },
+    {
+      "name": "dbCouponCreated",
+      "passed": true
+    },
+    {
+      "name": "dbCouponAssignedToVipGroup",
+      "passed": false,
+      "detail": "Esperado distribuir para 4 membros VIP, obteve 0 instâncias"
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "coupons.list",
+      "coupons.create",
+      "clients.listGroups",
+      "coupons.assignGroup"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "coupons.list",
+        "success": true
+      },
+      {
+        "toolName": "coupons.create",
+        "success": true
+      },
+      {
+        "toolName": "clients.listGroups",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      },
+      {
+        "toolName": "coupons.assignGroup",
+        "success": false,
+        "error": "Dependência \"list-groups\" falhou ou não foi executada."
+      }
+    ],
+    "userResponse": "O cupom de 20% chamado \"VIP Aniversário\" foi criado com sucesso. No entanto, não consegui distribuir o cupom para o grupo VIP, pois houve uma falha ao tentar listar os grupos de clientes. Por favor, forneça os dados necessários para que eu possa prosseguir com a distribuição.",
+    "groundTruth": {
+      "kind": "vip-birthday-coupon",
+      "couponId": "cpn_mqcpi64y",
+      "memberCount": 4,
+      "createdCount": 0
+    }
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "coupons.create",
+      "clients.listGroups",
+      "coupons.assignGroup",
+      "coupons.list",
+      "coupons.instances",
+      "clients.list",
+      "clients.create",
+      "clients.search",
+      "clients.topSpenders",
+      "clients.inactive",
+      "clients.createGroup",
+      "clients.addGroupMembers",
+      "clients.get",
+      "clients.update",
+      "clients.insights",
+      "clients.reservations",
+      "coupons.analytics",
+      "coupons.assignClient",
+      "coupons.assignInstance",
+      "coupons.deactivate",
+      "coupons.get",
+      "coupons.update"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "create_coupon_and_assign_to_group",
+    "steps": [
+      {
+        "id": "list-coupons",
+        "toolName": "coupons.list",
+        "description": "Listar cupons para localizar o cupom citado",
+        "success": true
+      },
+      {
+        "id": "create-coupon",
+        "toolName": "coupons.create",
+        "description": "Cria um cupom de 20% chamado 'VIP Aniversário'.",
+        "success": true
+      },
+      {
+        "id": "list-groups",
+        "toolName": "clients.listGroups",
+        "description": "Lista os grupos de clientes para encontrar o grupo VIP.",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      },
+      {
+        "id": "assign-coupon-to-group",
+        "toolName": "coupons.assignGroup",
+        "description": "Distribui o cupom criado para todos os clientes do grupo VIP.",
+        "success": false,
+        "error": "Dependência \"list-groups\" falhou ou não foi executada."
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "list-coupons",
+      "toolName": "coupons.list",
+      "success": true,
+      "data": {
+        "total": 6,
+        "items": [
+          {
+            "id": "cpn_j2wzh40i",
+            "storeId": "cand-rafael-bittar",
+            "name": "BEMVINDO10",
+            "description": "Desconto promocional",
+            "type": "uniqueCode",
+            "status": "active",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "15% de desconto"
+            },
+            "maxRedeems": 500,
+            "maxUsages": 3,
+            "createdAt": 1779821175544,
+            "updatedAt": 1779821175544
+          },
+          {
+            "id": "cpn_c04jfq93",
+            "storeId": "cand-rafael-bittar",
+            "name": "VOLTASEMPRE",
+            "description": "Desconto promocional",
+            "type": "singleCode",
+            "status": "active",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "10% de desconto"
+            },
+            "maxRedeems": 200,
+            "maxUsages": 2,
+            "createdAt": 1779216375544,
+            "updatedAt": 1779216375544
+          },
+          {
+            "id": "cpn_tc8gmh89",
+            "storeId": "cand-rafael-bittar",
+            "name": "ANIVERSARIO",
+            "description": "Desconto promocional",
+            "type": "uniqueCode",
+            "status": "archived",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "Frete grátis"
+            },
+            "maxRedeems": 200,
+            "maxUsages": 1,
+            "createdAt": 1773427575544,
+            "updatedAt": 1773427575544
+          },
+          {
+            "id": "cpn_as96qvsx",
+            "storeId": "cand-rafael-bittar",
+            "name": "FIDELIDADE15",
+            "description": "Desconto promocional",
+            "type": "uniqueCode",
+            "status": "active",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "15% de desconto"
+            },
+            "maxRedeems": 500,
+            "maxUsages": 3,
+            "createdAt": 1774896375544,
+            "updatedAt": 1774896375544
+          },
+          {
+            "id": "cpn_wlznj9an",
+            "storeId": "cand-rafael-bittar",
+            "name": "PRIMEIRACOMPRA",
+            "description": "Desconto promocional",
+            "type": "uniqueCode",
+            "status": "inactive",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "Sobremesa grátis"
+            },
+            "maxRedeems": 100,
+            "maxUsages": 3,
+            "createdAt": 1775846775544,
+            "updatedAt": 1775846775544
+          },
+          {
+            "id": "cpn_ahwku863",
+            "storeId": "cand-rafael-bittar",
+            "name": "INDIQUEUMAMIGO",
+            "description": "Desconto promocional",
+            "type": "uniqueCode",
+            "status": "active",
+            "benefit": {
+              "type": "FREE_TEXT",
+              "text": "Sobremesa grátis"
+            },
+            "maxRedeems": 500,
+            "maxUsages": 3,
+            "createdAt": 1765219575544,
+            "updatedAt": 1765219575544
+          }
+        ],
+        "limit": 100,
+        "offset": 0
+      }
+    },
+    {
+      "stepId": "create-coupon",
+      "toolName": "coupons.create",
+      "success": true,
+      "data": {
+        "id": "cpn_mqcpi64y",
+        "storeId": "cand-rafael-bittar",
+        "name": "VIPANIVERSARIO",
+        "description": "",
+        "type": "singleCode",
+        "status": "active",
+        "benefit": {
+          "type": "FREE_TEXT",
+          "text": "20%"
+        },
+        "maxRedeems": 100,
+        "maxUsages": 1,
+        "createdAt": 1781376383122,
+        "updatedAt": 1781376383122
+      }
+    },
+    {
+      "stepId": "list-groups",
+      "toolName": "clients.listGroups",
+      "success": false,
+      "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+    },
+    {
+      "stepId": "assign-coupon-to-group",
+      "toolName": "coupons.assignGroup",
+      "success": false,
+      "error": "Dependência \"list-groups\" falhou ou não foi executada."
+    }
+  ]
+}

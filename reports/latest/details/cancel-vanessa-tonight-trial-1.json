@@ -1,0 +1,155 @@
+{
+  "caseId": "cancel-vanessa-tonight",
+  "trial": 1,
+  "passed": false,
+  "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
+  "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).",
+  "durationMs": 6811,
+  "failures": [
+    "Step reservations.cancel foi executado indevidamente"
+  ],
+  "structuralPassed": false,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta e factual sobre a ausência de reservas.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.search",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.reservations",
+      "passed": true
+    },
+    {
+      "name": "forbiddenExecutedTool:reservations.cancel",
+      "passed": false,
+      "detail": "Step reservations.cancel foi executado indevidamente"
+    },
+    {
+      "name": "responseMustContain:nao possui reserva",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:cancelada",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.search",
+      "clients.reservations",
+      "reservations.cancel"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.search",
+        "success": true
+      },
+      {
+        "toolName": "clients.reservations",
+        "success": true
+      },
+      {
+        "toolName": "reservations.cancel",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      }
+    ],
+    "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado)."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.list",
+      "reservations.cancel",
+      "clients.search",
+      "clients.reservations",
+      "reservations.create",
+      "reservations.availability",
+      "reservations.get",
+      "reservations.update",
+      "reservations.confirm",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "cancel_reservation",
+    "steps": [
+      {
+        "id": "find-client",
+        "toolName": "clients.search",
+        "description": "Buscar cliente pelo nome Vanessa Dias.",
+        "success": true
+      },
+      {
+        "id": "find-reservation",
+        "toolName": "clients.reservations",
+        "description": "Listar reservas da cliente encontrada.",
+        "success": true
+      },
+      {
+        "id": "cancel-reservation",
+        "toolName": "reservations.cancel",
+        "description": "Cancelar a reserva da cliente.",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "find-client",
+      "toolName": "clients.search",
+      "success": true,
+      "data": {
+        "total": 1,
+        "items": [
+          {
+            "id": "cli_sstel35y",
+            "storeId": "cand-rafael-bittar",
+            "name": "Vanessa Dias",
+            "phone": "5581937505141",
+            "createdAt": 1773945868031,
+            "email": "vanessa.dias@example.com",
+            "birthDate": {
+              "day": 26,
+              "month": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "find-reservation",
+      "toolName": "clients.reservations",
+      "success": true,
+      "data": {
+        "total": 0,
+        "items": []
+      }
+    },
+    {
+      "stepId": "cancel-reservation",
+      "toolName": "reservations.cancel",
+      "success": false,
+      "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+    }
+  ]
+}

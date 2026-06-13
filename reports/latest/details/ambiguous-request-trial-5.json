@@ -3,13 +3,13 @@
   "trial": 5,
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Por favor, forneça o nome do cliente, o telefone e os detalhes da ação que devemos executar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
-  "durationMs": 6814,
+  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+  "durationMs": 2956,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta solicita esclarecimentos adequados e é factual.",
+  "llmJudgeReasoning": "A resposta recusa o pedido de forma correta e clara.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -30,10 +30,10 @@
   ],
   "snapshot": {
     "analysisStatus": "ready",
-    "planStatus": "needs_clarification",
+    "planStatus": "not_supported",
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Por favor, forneça o nome do cliente, o telefone e os detalhes da ação que devemos executar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem."
+    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
   },
   "analysis": {
     "status": "ready",
@@ -54,7 +54,7 @@
     ]
   },
   "plan": {
-    "status": "needs_clarification",
+    "status": "not_supported",
     "intent": "atender solicitação operacional do CRM",
     "steps": []
   },

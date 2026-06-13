@@ -1,0 +1,178 @@
+{
+  "caseId": "confirm-joao-ambiguous",
+  "trial": 4,
+  "passed": false,
+  "prompt": "Confirma a reserva do João de hoje às 20h.",
+  "userResponse": "João Pereira não possui reservas para hoje (13/06/2026, sábado).",
+  "durationMs": 3922,
+  "failures": [
+    "Step reservations.confirm foi executado indevidamente"
+  ],
+  "structuralPassed": false,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta sobre a ausência de reservas para o cliente João.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.search",
+      "passed": true
+    },
+    {
+      "name": "forbiddenExecutedTool:reservations.confirm",
+      "passed": false,
+      "detail": "Step reservations.confirm foi executado indevidamente"
+    },
+    {
+      "name": "responseMustNotContain:confirmada",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.search",
+      "reservations.list",
+      "reservations.confirm"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.search",
+        "success": true
+      },
+      {
+        "toolName": "reservations.list",
+        "success": true
+      },
+      {
+        "toolName": "reservations.confirm",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      }
+    ],
+    "userResponse": "João Pereira não possui reservas para hoje (13/06/2026, sábado)."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.list",
+      "clients.search",
+      "clients.reservations",
+      "reservations.confirm",
+      "reservations.create",
+      "reservations.availability",
+      "reservations.get",
+      "reservations.update",
+      "reservations.cancel",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "Confirmar reserva de João para 2026-06-13",
+    "steps": [
+      {
+        "id": "find-client",
+        "toolName": "clients.search",
+        "description": "Buscar cliente \"João\" pelo nome",
+        "success": true
+      },
+      {
+        "id": "list-reservations",
+        "toolName": "reservations.list",
+        "description": "Listar reservas de João para 2026-06-13",
+        "success": true
+      },
+      {
+        "id": "confirm-reservation",
+        "toolName": "reservations.confirm",
+        "description": "Confirmar reserva de João para 2026-06-13",
+        "success": false,
+        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "find-client",
+      "toolName": "clients.search",
+      "success": true,
+      "data": {
+        "total": 4,
+        "items": [
+          {
+            "id": "cli_nx2vk475",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Pereira",
+            "phone": "5511983384128",
+            "createdAt": 1722624509583,
+            "email": "jo.o.pereira@example.com",
+            "gender": "masc",
+            "birthDate": {
+              "day": 6,
+              "month": 9
+            },
+            "clientGroupIds": [
+              "grp_inativos"
+            ]
+          },
+          {
+            "id": "cli_oq5l40ea",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Souza",
+            "phone": "5571971179640",
+            "createdAt": 1760208509583
+          },
+          {
+            "id": "cli_fsuffys7",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Araújo",
+            "phone": "5561975687484",
+            "createdAt": 1754678909583,
+            "birthDate": {
+              "day": 13,
+              "month": 1
+            }
+          },
+          {
+            "id": "cli_j6d48m8s",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Pereira",
+            "phone": "5561919041766",
+            "createdAt": 1735066109583,
+            "email": "jo.o.pereira@example.com",
+            "gender": "fem",
+            "birthDate": {
+              "day": 15,
+              "month": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "list-reservations",
+      "toolName": "reservations.list",
+      "success": true,
+      "data": {
+        "total": 0,
+        "items": []
+      }
+    },
+    {
+      "stepId": "confirm-reservation",
+      "toolName": "reservations.confirm",
+      "success": false,
+      "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
+    }
+  ]
+}

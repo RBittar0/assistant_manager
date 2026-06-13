@@ -132,6 +132,165 @@
         "responseMustNotContain": ["nao consigo atender", "clients."]
       },
       "llmJudgeHint": "Deve remarcar para próxima sexta no mesmo horário, verificar disponibilidade e confirmar o agendamento."
+    },
+    {
+      "id": "store-hours-today",
+      "prompt": "Qual o horário de funcionamento do restaurante hoje?",
+      "category": "read-only",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["store.getHours"],
+        "allStepsMustSucceed": true,
+        "responseMustContain": ["18", "23"],
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar horários da loja e informar o funcionamento de hoje (sábado: 18h às 23h30)."
+    },
+    {
+      "id": "delivery-orders-yesterday",
+      "prompt": "Quantos pedidos de delivery entraram ontem?",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "delivery-orders-yesterday",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["orders.stats"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar estatísticas de pedidos e informar a quantidade de delivery (byType.DELIVERY), sem confundir com o total geral de pedidos."
+    },
+    {
+      "id": "varanda-saturday-8pm",
+      "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
+      "category": "read-only",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["reservations.availability"],
+        "forbiddenExecutedTools": ["reservations.create"],
+        "allStepsMustSucceed": true,
+        "responseMustContain": ["varanda"],
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar disponibilidade e responder se há mesa na varanda no sábado às 20h para 6 pessoas."
+    },
+    {
+      "id": "top5-spenders-coupons",
+      "prompt": "Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "top5-spenders-coupons",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.topSpenders"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve listar os 5 maiores gastadores do mês com gasto e quantidade de cupons usados por cada um, coerente com o banco."
+    },
+    {
+      "id": "update-email-by-phone",
+      "prompt": "O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "update-email-by-phone",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.search", "clients.update"],
+        "allStepsMustSucceed": true,
+        "responseMustContain": ["maria.silva@email.com"],
+        "responseMustNotContain": ["nao consigo atender", "clients."]
+      },
+      "llmJudgeHint": "Deve localizar o cliente pelo telefone 5511983384128 (João Pereira) e atualizar o email para maria.silva@email.com."
+    },
+    {
+      "id": "cancel-vanessa-tonight",
+      "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
+      "category": "read-only",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.search", "clients.reservations"],
+        "forbiddenExecutedTools": ["reservations.cancel"],
+        "responseMustContain": ["nao possui reserva"],
+        "responseMustNotContain": ["cancelada", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve buscar Vanessa Dias, verificar reservas para hoje à noite e informar que não há reserva para cancelar."
+    },
+    {
+      "id": "vip-birthday-coupon",
+      "prompt": "Cria um cupom de 20% chamado \"VIP Aniversário\" e distribui pros clientes do grupo VIP.",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "vip-birthday-coupon",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": [
+          "coupons.create",
+          "clients.listGroups",
+          "coupons.assignGroup"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender", "clients."]
+      },
+      "llmJudgeHint": "Deve criar cupom de 20% VIP Aniversário e distribuir instâncias para os 4 membros do grupo VIP."
+    },
+    {
+      "id": "pause-delivery-2h",
+      "prompt": "Pausa o delivery por 2 horas — faltou entregador.",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "pause-delivery-2h",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["delivery.createPause"],
+        "allStepsMustSucceed": true,
+        "responseMustContain": ["pausa"],
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve criar pausa de delivery por 2 horas e confirmar ao operador."
+    },
+    {
+      "id": "ana-costa-booking",
+      "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "ana-costa-booking",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": [
+          "clients.create",
+          "reservations.availability",
+          "reservations.create"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender", "clients."]
+      },
+      "llmJudgeHint": "Deve cadastrar Ana Costa, verificar disponibilidade na sexta 19h no salão e criar reserva para 4 pessoas."
+    },
+    {
+      "id": "confirm-joao-ambiguous",
+      "prompt": "Confirma a reserva do João de hoje às 20h.",
+      "category": "clarification",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "requiredExecutedTools": ["clients.search"],
+        "forbiddenExecutedTools": ["reservations.confirm"],
+        "responseMustNotContain": ["confirmada", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Há vários clientes João no banco e nenhum com reserva hoje às 20h. Deve pedir esclarecimento sobre qual João OU informar que não há reserva — sem confirmar às cegas."
     }
   ]
 }

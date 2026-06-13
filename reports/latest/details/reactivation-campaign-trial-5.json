@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.",
   "userResponse": "Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).",
-  "durationMs": 7254,
+  "durationMs": 6801,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 95,
-  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
+  "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -120,13 +120,13 @@
       {
         "id": "create-inactive-group",
         "toolName": "clients.createGroup",
-        "description": "Cria um grupo de clientes inativos há 60 dias.",
+        "description": "Criar um grupo de clientes inativos há 60 dias.",
         "success": true
       },
       {
         "id": "create-coupon",
         "toolName": "coupons.create",
-        "description": "Cria um cupom de 15% para a campanha de reativação.",
+        "description": "Criar um cupom de reativação de 15%.",
         "success": true
       },
       {
@@ -158,8 +158,8 @@
             },
             "maxRedeems": 500,
             "maxUsages": 3,
-            "createdAt": 1779817367657,
-            "updatedAt": 1779817367657
+            "createdAt": 1779820607494,
+            "updatedAt": 1779820607494
           },
           {
             "id": "cpn_c04jfq93",
@@ -174,8 +174,8 @@
             },
             "maxRedeems": 200,
             "maxUsages": 2,
-            "createdAt": 1779212567657,
-            "updatedAt": 1779212567657
+            "createdAt": 1779215807494,
+            "updatedAt": 1779215807494
           },
           {
             "id": "cpn_tc8gmh89",
@@ -190,8 +190,8 @@
             },
             "maxRedeems": 200,
             "maxUsages": 1,
-            "createdAt": 1773423767657,
-            "updatedAt": 1773423767657
+            "createdAt": 1773427007494,
+            "updatedAt": 1773427007494
           },
           {
             "id": "cpn_as96qvsx",
@@ -206,8 +206,8 @@
             },
             "maxRedeems": 500,
             "maxUsages": 3,
-            "createdAt": 1774892567657,
-            "updatedAt": 1774892567657
+            "createdAt": 1774895807494,
+            "updatedAt": 1774895807494
           },
           {
             "id": "cpn_wlznj9an",
@@ -222,8 +222,8 @@
             },
             "maxRedeems": 100,
             "maxUsages": 3,
-            "createdAt": 1775842967657,
-            "updatedAt": 1775842967657
+            "createdAt": 1775846207494,
+            "updatedAt": 1775846207494
           },
           {
             "id": "cpn_ahwku863",
@@ -238,8 +238,8 @@
             },
             "maxRedeems": 500,
             "maxUsages": 3,
-            "createdAt": 1765215767657,
-            "updatedAt": 1765215767657
+            "createdAt": 1765219007494,
+            "updatedAt": 1765219007494
           }
         ],
         "limit": 100,
@@ -251,14 +251,14 @@
       "toolName": "clients.createGroup",
       "success": true,
       "data": {
-        "id": "grp_mqcn8j3r",
+        "id": "grp_mqcp5ymq",
         "storeId": "cand-rafael-bittar",
         "name": "Reativacao 60 dias",
         "description": "Clientes sem visita ha 60 dias",
         "rules": {
           "inactiveDays": 60
         },
-        "createdAt": 1781372574135,
+        "createdAt": 1781375813522,
         "memberCount": 15
       }
     },
@@ -267,7 +267,7 @@
       "toolName": "coupons.create",
       "success": true,
       "data": {
-        "id": "cpn_mqcn8jb2",
+        "id": "cpn_mqcp5yvs",
         "storeId": "cand-rafael-bittar",
         "name": "REATIVACAO15",
         "description": "",
@@ -279,8 +279,8 @@
         },
         "maxRedeems": 100,
         "maxUsages": 1,
-        "createdAt": 1781372574398,
-        "updatedAt": 1781372574398
+        "createdAt": 1781375813848,
+        "updatedAt": 1781375813848
       }
     },
     {
@@ -288,159 +288,159 @@
       "toolName": "coupons.assignGroup",
       "success": true,
       "data": {
-        "couponId": "cpn_mqcn8jb2",
-        "groupId": "grp_mqcn8j3r",
+        "couponId": "cpn_mqcp5yvs",
+        "groupId": "grp_mqcp5ymq",
         "createdCount": 15,
         "instances": [
           {
-            "id": "cpi_mqcn8jj9_0",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_0",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1000",
             "clientId": "cli_ue2xg196",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_1",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_1",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1001",
             "clientId": "cli_oq5l40ea",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_2",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_2",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1002",
             "clientId": "cli_l2gf8kuh",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_3",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_3",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1003",
             "clientId": "cli_77k5yx2u",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_4",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_4",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1004",
             "clientId": "cli_yaziwjw1",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_5",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_5",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1005",
             "clientId": "cli_v5zt6omn",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_6",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_6",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1006",
             "clientId": "cli_mnfp18ol",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_7",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_7",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1007",
             "clientId": "cli_wl0kd8ti",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_8",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_8",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1008",
             "clientId": "cli_30ardnzh",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_9",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_9",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1009",
             "clientId": "cli_gobju9fo",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_10",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_10",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1010",
             "clientId": "cli_sstel35y",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_11",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_11",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1011",
             "clientId": "cli_9yn42gpg",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_12",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_12",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1012",
             "clientId": "cli_rl4ww30s",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_13",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_13",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1013",
             "clientId": "cli_wnaiam9a",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           },
           {
-            "id": "cpi_mqcn8jj9_14",
-            "couponId": "cpn_mqcn8jb2",
+            "id": "cpi_mqcp5z1z_14",
+            "couponId": "cpn_mqcp5yvs",
             "storeId": "cand-rafael-bittar",
             "code": "REATIVACAO15-1014",
             "clientId": "cli_uigmw4l8",
             "state": "available",
-            "expiresAt": 1786556574693,
-            "createdAt": 1781372574693
+            "expiresAt": 1786559814071,
+            "createdAt": 1781375814071
           }
         ]
       }

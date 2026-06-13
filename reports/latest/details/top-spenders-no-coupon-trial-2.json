@@ -3,14 +3,14 @@
   "trial": 2,
   "passed": true,
   "prompt": "Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.",
-  "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n- **Henrique Silva**: R$1100, Telefone: 5571910258732\n- **Rafael Silva**: R$1000, Telefone: 5521958531773\n- **Vanessa Dias**: R$1000, Telefone: 5581937505141\n- **Mariana Araújo**: R$700, Telefone: 5585973846269\n- **Vanessa Monteiro**: R$700, Telefone: 5585915680692\n- **Natália Gomes**: R$600, Telefone: 5581913830472",
-  "durationMs": 6522,
+  "userResponse": "Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:\n\n- **Henrique Silva**: R$1100, Telefone: 5571910258732\n- **Rafael Silva**: R$1000, Telefone: 5521958531773\n- **Vanessa Dias**: R$1000, Telefone: 5581937505141\n- **Mariana Araújo**: R$700, Telefone: 5585973846269\n- **Vanessa Monteiro**: R$700, Telefone: 5585915680692\n- **Natália Gomes**: R$600, Telefone: 5581913830472",
+  "durationMs": 8237,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 95,
-  "llmJudgeReasoning": "Resposta atende plenamente ao critério esperado com dados corretos.",
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "A resposta lista corretamente os clientes que atendem aos critérios.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -99,7 +99,7 @@
         "success": true
       }
     ],
-    "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n- **Henrique Silva**: R$1100, Telefone: 5571910258732\n- **Rafael Silva**: R$1000, Telefone: 5521958531773\n- **Vanessa Dias**: R$1000, Telefone: 5581937505141\n- **Mariana Araújo**: R$700, Telefone: 5585973846269\n- **Vanessa Monteiro**: R$700, Telefone: 5585915680692\n- **Natália Gomes**: R$600, Telefone: 5581913830472",
+    "userResponse": "Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:\n\n- **Henrique Silva**: R$1100, Telefone: 5571910258732\n- **Rafael Silva**: R$1000, Telefone: 5521958531773\n- **Vanessa Dias**: R$1000, Telefone: 5581937505141\n- **Mariana Araújo**: R$700, Telefone: 5585973846269\n- **Vanessa Monteiro**: R$700, Telefone: 5585915680692\n- **Natália Gomes**: R$600, Telefone: 5581913830472",
     "groundTruth": {
       "kind": "top-spenders-no-coupon",
       "expectedCount": 6,
@@ -199,7 +199,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Ferreira",
               "phone": "5521984235254",
-              "createdAt": 1748281291719,
+              "createdAt": 1748284477375,
               "email": "marcos.ferreira@example.com",
               "gender": "fem"
             },
@@ -212,7 +212,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Martins",
               "phone": "5541946400298",
-              "createdAt": 1721929291719,
+              "createdAt": 1721932477375,
               "email": "marcos.martins@example.com",
               "gender": "fem",
               "birthDate": {
@@ -229,7 +229,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Carvalho",
               "phone": "5585925895556",
-              "createdAt": 1741455691719,
+              "createdAt": 1741458877375,
               "email": "marcos.carvalho@example.com",
               "birthDate": {
                 "day": 21,
@@ -245,7 +245,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Henrique Silva",
               "phone": "5571910258732",
-              "createdAt": 1759686091719,
+              "createdAt": 1759689277375,
               "birthDate": {
                 "day": 26,
                 "month": 4
@@ -263,7 +263,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Rafael Silva",
               "phone": "5521958531773",
-              "createdAt": 1760895691719,
+              "createdAt": 1760898877375,
               "email": "rafael.silva@example.com",
               "gender": "fem",
               "birthDate": {
@@ -280,7 +280,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Diego Araújo",
               "phone": "5531925870403",
-              "createdAt": 1723138891719,
+              "createdAt": 1723142077375,
               "email": "diego.ara.jo@example.com"
             },
             "spent": 1000,
@@ -292,7 +292,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Vanessa Dias",
               "phone": "5581937505141",
-              "createdAt": 1773942091719,
+              "createdAt": 1773945277375,
               "email": "vanessa.dias@example.com",
               "birthDate": {
                 "day": 26,
@@ -308,7 +308,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Camila Pereira",
               "phone": "5561940446152",
-              "createdAt": 1733593291719,
+              "createdAt": 1733596477375,
               "email": "camila.pereira@example.com",
               "clientGroupIds": [
                 "grp_inativos"
@@ -323,7 +323,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Pedro Souza",
               "phone": "5531907696049",
-              "createdAt": 1728927691719,
+              "createdAt": 1728930877375,
               "email": "pedro.souza@example.com",
               "birthDate": {
                 "day": 1,
@@ -342,7 +342,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Daniela Almeida",
               "phone": "5521939947937",
-              "createdAt": 1777916491719,
+              "createdAt": 1777919677375,
               "email": "daniela.almeida@example.com"
             },
             "spent": 700,
@@ -354,7 +354,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Mariana Araújo",
               "phone": "5585973846269",
-              "createdAt": 1758044491719
+              "createdAt": 1758047677375
             },
             "spent": 700,
             "couponsUsed": 0
@@ -365,7 +365,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Vanessa Monteiro",
               "phone": "5585915680692",
-              "createdAt": 1776620491719,
+              "createdAt": 1776623677375,
               "email": "vanessa.monteiro@example.com",
               "gender": "masc"
             },
@@ -378,7 +378,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Pedro Oliveira",
               "phone": "5511969010989",
-              "createdAt": 1738863691719,
+              "createdAt": 1738866877375,
               "email": "pedro.oliveira@example.com"
             },
             "spent": 700,
@@ -390,7 +390,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Carla Martins",
               "phone": "5521913114687",
-              "createdAt": 1749490891719,
+              "createdAt": 1749494077375,
               "email": "carla.martins@example.com",
               "birthDate": {
                 "day": 8,
@@ -409,7 +409,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Natália Gomes",
               "phone": "5581913830472",
-              "createdAt": 1750182091719
+              "createdAt": 1750185277375
             },
             "spent": 600,
             "couponsUsed": 0
@@ -420,7 +420,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Thiago Monteiro",
               "phone": "5521959178437",
-              "createdAt": 1763314891719,
+              "createdAt": 1763318077375,
               "email": "thiago.monteiro@example.com"
             },
             "spent": 600,
@@ -432,7 +432,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Gabriela Monteiro",
               "phone": "5511976654735",
-              "createdAt": 1766511691719,
+              "createdAt": 1766514877375,
               "email": "gabriela.monteiro@example.com",
               "birthDate": {
                 "day": 25,

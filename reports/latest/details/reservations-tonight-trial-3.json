@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
   "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
-  "durationMs": 4315,
+  "durationMs": 5032,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
@@ -65,7 +65,7 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "check_reservations",
+    "intent": "reservas_para_hoje",
     "steps": [
       {
         "id": "step1",

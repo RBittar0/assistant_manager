@@ -11,7 +11,6 @@ interface CliOptions {
   caseIds?: string[];
   withLlmJudge: boolean;
   listCases: boolean;
-  outputDir: string;
   reportsDir: string;
 }
 
@@ -19,7 +18,6 @@ function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     withLlmJudge: false,
     listCases: false,
-    outputDir: path.join(ROOT, "test-results"),
     reportsDir: path.join(ROOT, "reports"),
   };
 
@@ -55,12 +53,6 @@ function parseArgs(argv: string[]): CliOptions {
 
     if (arg === "--list-cases") {
       options.listCases = true;
-      continue;
-    }
-
-    if (arg === "--output-dir") {
-      const value = argv[++i];
-      if (value) options.outputDir = path.resolve(value);
       continue;
     }
   }
@@ -130,7 +122,6 @@ async function main(): Promise<void> {
     },
     {
       casesPath: CASES_PATH,
-      outputDir: options.outputDir,
       reportsDir: options.reportsDir,
       trials: options.trials,
       overrideCaseTrials: options.overrideCaseTrials,

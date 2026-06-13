@@ -5,7 +5,7 @@ import type { Orchestrator } from "../agent/orchestrator.js";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import { judgeWithLlm, resolveLlmJudgePassed } from "./llm-judge.js";
 import { evaluateDataCoherence } from "./data-coherence-evaluator.js";
-import { writeFullReport, writeTrialDetail, publishLatestReport } from "./report-writer.js";
+import { writeFullReport, writeTrialDetail } from "./report-writer.js";
 import { evaluateStructurally } from "./structural-evaluator.js";
 import type {
   CaseSummary,
@@ -44,9 +44,8 @@ function buildEvalUnits(cases: EvalCase[]): EvalUnit[] {
 
 export interface EvalRunnerOptions {
   casesPath: string;
-  outputDir: string;
-  /** Pasta visível no IDE para cópia do relatório (ex.: reports/) */
-  reportsDir?: string;
+  /** Pasta raiz dos relatórios (ex.: reports/) — grava em <reportsDir>/latest/ */
+  reportsDir: string;
   trials?: number;
   /** Quando true, --trials da CLI substitui trials por caso em cases.json */
   overrideCaseTrials?: boolean;
@@ -118,34 +117,6 @@ function buildCaseSummaries(
       passRate: caseTrials.length > 0 ? passes / caseTrials.length : 0,
     };
   });
-}
-
-function writeFailureDetail(
-  failuresDir: string,
-  trial: TrialResult,
-): void {
-  if (trial.passed || !trial.fullResult) return;
-
-  const filePath = path.join(
-    failuresDir,
-    `${trial.caseId}-trial-${trial.trial}.json`,
-  );
-  fs.writeFileSync(
-    filePath,
-    JSON.stringify(
-      {
-        caseId: trial.caseId,
-        trial: trial.trial,
-        prompt: trial.prompt,
-        failures: trial.failures,
-        structuralChecks: trial.structuralChecks,
-        result: trial.fullResult,
-      },
-      null,
-      2,
-    ),
-    "utf8",
-  );
 }
 
 async function runSingleTrial(
@@ -261,10 +232,9 @@ export async function runEvals(
   }
 
   const runId = new Date().toISOString().replace(/[:.]/g, "-");
-  const outputDir = path.join(options.outputDir, runId);
-  const failuresDir = path.join(outputDir, "failures");
+  const outputDir = path.join(options.reportsDir, "latest");
   const detailsDir = path.join(outputDir, "details");
-  fs.mkdirSync(failuresDir, { recursive: true });
+  fs.rmSync(outputDir, { recursive: true, force: true });
   fs.mkdirSync(detailsDir, { recursive: true });
   const trialDetails: ReturnType<typeof writeTrialDetail>[] = [];
 
@@ -326,34 +296,12 @@ export async function runEvals(
           }
         }
 
-        fs.appendFileSync(
-          path.join(outputDir, "trials.jsonl"),
-          `${JSON.stringify({
-            caseId: result.caseId,
-            trial: result.trial,
-            chainGroup: evalCase.chainGroup,
-            chainOrder: evalCase.chainOrder,
-            passed: result.passed,
-            structuralPassed: result.structuralPassed,
-            dataCoherencePassed: result.dataCoherencePassed,
-            llmJudgePassed: result.llmJudgePassed,
-            llmJudgeScore: result.llmJudgeScore,
-            llmJudgeReasoning: result.llmJudgeReasoning,
-            durationMs: result.durationMs,
-            failures: result.failures,
-            snapshot: result.snapshot,
-          })}\n`,
-          "utf8",
-        );
-
         trialDetails.push(
           writeTrialDetail(detailsDir, result, {
             chainGroup: evalCase.chainGroup,
             chainOrder: evalCase.chainOrder,
           }),
         );
-
-        writeFailureDetail(failuresDir, result);
 
         if (!result.passed && unit.kind === "chain") {
           console.log("    ↳ cadeia interrompida — próximos passos ignorados neste trial");
@@ -412,17 +360,13 @@ export async function runEvals(
     topFailureReasons: aggregateFailureReasons(allTrials),
   };
 
-  fs.writeFileSync(
-    path.join(outputDir, "summary.json"),
-    JSON.stringify(report, null, 2),
-    "utf8",
-  );
-
   writeFullReport(outputDir, report, trialDetails);
 
-  const latestReportDir = options.reportsDir
-    ? publishLatestReport(outputDir, options.reportsDir)
-    : undefined;
+  fs.writeFileSync(
+    path.join(outputDir, "run-id.txt"),
+    `${runId}\n`,
+    "utf8",
+  );
 
   console.log("--- Resumo ---");
   console.log(`Pass rate geral: ${Math.round(report.overallPassRate * 100)}% (${totalPasses}/${allTrials.length})`);
@@ -431,16 +375,11 @@ export async function runEvals(
       `  ${summary.caseId}: ${Math.round(summary.passRate * 100)}% (${summary.passes}/${summary.trials})`,
     );
   }
-  console.log(`\nRelatórios (test-results está no .gitignore — use reports/latest no IDE):`);
-  if (latestReportDir) {
-    console.log(`  ${latestReportDir}/report.md`);
-    console.log(`  ${latestReportDir}/full-report.json`);
-    console.log(`  ${latestReportDir}/details/`);
-  }
-  console.log(`  ${outputDir}/summary.json`);
-  console.log(`  ${outputDir}/full-report.json`);
+  console.log(`\nRelatórios:`);
   console.log(`  ${outputDir}/report.md`);
-  console.log(`  ${outputDir}/details/ (todos os trials)`);
+  console.log(`  ${outputDir}/full-report.json`);
+  console.log(`  ${outputDir}/summary.json`);
+  console.log(`  ${outputDir}/details/`);
 
   return { report, trials: allTrials, outputDir };
 }

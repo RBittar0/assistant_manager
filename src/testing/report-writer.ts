@@ -239,34 +239,10 @@ export function writeFullReport(
     .join("\n");
 
   fs.writeFileSync(path.join(outputDir, "report.md"), md, "utf8");
-}
-
-export function publishLatestReport(
-  outputDir: string,
-  reportsRoot: string,
-): string {
-  const latestDir = path.join(reportsRoot, "latest");
-  fs.mkdirSync(latestDir, { recursive: true });
-
-  for (const fileName of ["report.md", "full-report.json", "summary.json"]) {
-    const source = path.join(outputDir, fileName);
-    if (fs.existsSync(source)) {
-      fs.copyFileSync(source, path.join(latestDir, fileName));
-    }
-  }
-
-  const detailsSource = path.join(outputDir, "details");
-  const detailsTarget = path.join(latestDir, "details");
-  if (fs.existsSync(detailsSource)) {
-    fs.rmSync(detailsTarget, { recursive: true, force: true });
-    fs.cpSync(detailsSource, detailsTarget, { recursive: true });
-  }
 
   fs.writeFileSync(
-    path.join(latestDir, "run-id.txt"),
-    `${path.basename(outputDir)}\n${outputDir}\n`,
+    path.join(outputDir, "summary.json"),
+    JSON.stringify(report, null, 2),
     "utf8",
   );
-
-  return latestDir;
 }

@@ -1,0 +1,470 @@
+import type { HandlePromptResult } from "../agent/orchestrator.js";
+import type { DionisioClient } from "../api/dionisio-client.js";
+import { DionisioServices } from "../api/services/index.js";
+import type { EvalCase, StructuralCheck } from "./types.js";
+import {
+  ANA_COSTA_LIFECYCLE,
+  createServices,
+  expectedFridayDate,
+  findAnaClient,
+  listAnaReservations,
+  reservationMatchesExpected,
+} from "./ana-costa-lifecycle.js";
+import type { DataCoherenceResult } from "./data-coherence-evaluator.js";
+
+function asRecord(data: unknown): Record<string, unknown> | null {
+  return data !== null && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : null;
+}
+
+function asArray(data: unknown): unknown[] {
+  return Array.isArray(data) ? data : [];
+}
+
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+}
+
+interface TopSpenderRow {
+  id: string;
+  name: string;
+  spent: number;
+  couponsUsed: number;
+}
+
+function parseTopSpenderRows(data: unknown): TopSpenderRow[] {
+  const items = asArray(asRecord(data)?.items);
+  const rows: TopSpenderRow[] = [];
+
+  for (const item of items) {
+    const record = asRecord(item);
+    const client = asRecord(record?.client);
+    const id = typeof client?.id === "string" ? client.id : null;
+    const name = typeof client?.name === "string" ? client.name : null;
+    const spent = typeof record?.spent === "number" ? record.spent : null;
+    const couponsUsed =
+      typeof record?.couponsUsed === "number" ? record.couponsUsed : null;
+
+    if (!id || !name || spent === null || couponsUsed === null) continue;
+    rows.push({ id, name, spent, couponsUsed });
+  }
+
+  return rows;
+}
+
+function toolSucceeded(
+  result: HandlePromptResult,
+  toolName: string,
+): boolean {
+  return Boolean(
+    result.execution?.some(
+      (entry) => entry.toolName === toolName && entry.result.success,
+    ),
+  );
+}
+
+export async function evaluateTop5SpendersCoupons(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  let groundTruthRows: TopSpenderRow[] = [];
+  try {
+    const raw = await services.clients.topSpenders({
+      period: "month",
+      limit: 5,
+    });
+    groundTruthRows = parseTopSpenderRows(raw).slice(0, 5);
+    checks.push({ name: "dbQuerySucceeded", passed: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    checks.push({
+      name: "dbQuerySucceeded",
+      passed: false,
+      detail: `Consulta ao banco falhou: ${message}`,
+    });
+    failures.push(`Consulta ao banco falhou: ${message}`);
+    return { passed: false, checks, failures };
+  }
+
+  const agentStep = result.execution?.find(
+    (entry) =>
+      entry.toolName === "clients.topSpenders" && entry.result.success,
+  );
+  checks.push({
+    name: "agentExecutedTopSpenders",
+    passed: Boolean(agentStep),
+    detail: agentStep ? undefined : "Agente não executou clients.topSpenders",
+  });
+
+  const response = normalizeText(result.userResponse);
+  const namesFound = groundTruthRows.filter((row) =>
+    response.includes(normalizeText(row.name)),
+  );
+  checks.push({
+    name: "responseListsTop5Names",
+    passed: namesFound.length === groundTruthRows.length,
+    detail:
+      namesFound.length === groundTruthRows.length
+        ? undefined
+        : `Resposta cita ${namesFound.length}/${groundTruthRows.length} clientes do top 5`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "top5-spenders-coupons",
+      clients: groundTruthRows,
+    },
+  };
+}
+
+export async function evaluateUpdateEmailByPhone(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+  const expectedEmail = "maria.silva@email.com";
+  const expectedPhone = "5511983384128";
+
+  checks.push({
+    name: "agentExecutedSearch",
+    passed: toolSucceeded(result, "clients.search"),
+    detail: toolSucceeded(result, "clients.search")
+      ? undefined
+      : "Agente não executou clients.search",
+  });
+  checks.push({
+    name: "agentExecutedUpdate",
+    passed: toolSucceeded(result, "clients.update"),
+    detail: toolSucceeded(result, "clients.update")
+      ? undefined
+      : "Agente não executou clients.update",
+  });
+
+  const search = await services.clients.search({ phone: expectedPhone });
+  const found = asArray(asRecord(search)?.items)[0];
+  const foundRecord = asRecord(found);
+  const emailOk = foundRecord?.email === expectedEmail;
+  checks.push({
+    name: "dbEmailUpdated",
+    passed: emailOk,
+    detail: emailOk
+      ? undefined
+      : `Email esperado ${expectedEmail}, obteve ${String(foundRecord?.email ?? "(ausente)")}`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "update-email-by-phone",
+      phone: expectedPhone,
+      email: expectedEmail,
+      client: foundRecord,
+    },
+  };
+}
+
+export async function evaluateAnaCostaBooking(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = createServices(client);
+  const friday = expectedFridayDate();
+
+  let ana = await findAnaClient(services);
+  checks.push({
+    name: "dbClientExists",
+    passed: Boolean(ana),
+    detail: ana ? undefined : `Cliente ${ANA_COSTA_LIFECYCLE.clientName} não encontrado`,
+  });
+
+  if (ana) {
+    checks.push({
+      name: "dbClientPhoneMatches",
+      passed: ana.phone === ANA_COSTA_LIFECYCLE.phone,
+      detail:
+        ana.phone === ANA_COSTA_LIFECYCLE.phone
+          ? undefined
+          : `Telefone esperado ${ANA_COSTA_LIFECYCLE.phone}, obteve ${ana.phone}`,
+    });
+  }
+
+  const reservations = ana ? await listAnaReservations(services, ana.id) : [];
+  const fridayReservation = reservations.find((item) =>
+    reservationMatchesExpected(item, friday),
+  );
+
+  checks.push({
+    name: "dbFridayReservationExists",
+    passed: Boolean(fridayReservation),
+    detail: fridayReservation
+      ? undefined
+      : `Nenhuma reserva na sexta (${friday}) às ${ANA_COSTA_LIFECYCLE.hours}h no salão para ${ANA_COSTA_LIFECYCLE.adults} pessoas`,
+  });
+
+  for (const tool of [
+    "clients.create",
+    "reservations.availability",
+    "reservations.create",
+  ]) {
+    checks.push({
+      name: `agentExecuted:${tool}`,
+      passed: toolSucceeded(result, tool),
+      detail: toolSucceeded(result, tool)
+        ? undefined
+        : `Agente não executou ${tool} com sucesso`,
+    });
+  }
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "ana-costa-booking",
+      friday,
+      client: ana,
+      reservations,
+    },
+  };
+}
+
+export async function evaluateDeliveryOrdersYesterday(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  const stats = asRecord(await services.orders.stats({}));
+  const byType = asRecord(stats?.byType);
+  const deliveryCount =
+    typeof byType?.DELIVERY === "number" ? byType.DELIVERY : null;
+  const totalOrders =
+    typeof stats?.totalOrders === "number" ? stats.totalOrders : null;
+
+  checks.push({
+    name: "dbDeliveryCountAvailable",
+    passed: deliveryCount !== null,
+    detail:
+      deliveryCount !== null
+        ? undefined
+        : "orders.stats não retornou byType.DELIVERY",
+  });
+
+  const response = normalizeText(result.userResponse);
+  const citesDeliveryCount =
+    deliveryCount !== null && response.includes(String(deliveryCount));
+  checks.push({
+    name: "responseCitesDeliveryCount",
+    passed: citesDeliveryCount,
+    detail: citesDeliveryCount
+      ? undefined
+      : `Resposta deveria citar ${deliveryCount} pedidos de delivery (byType.DELIVERY)`,
+  });
+
+  if (totalOrders !== null && deliveryCount !== null && totalOrders !== deliveryCount) {
+    const wronglyUsesTotal =
+      response.includes(String(totalOrders)) &&
+      !response.includes(String(deliveryCount));
+    checks.push({
+      name: "responseDoesNotConfuseTotalWithDelivery",
+      passed: !wronglyUsesTotal,
+      detail: wronglyUsesTotal
+        ? `Resposta cita ${totalOrders} (total geral) em vez de ${deliveryCount} (delivery)`
+        : undefined,
+    });
+  }
+
+  checks.push({
+    name: "agentExecutedOrdersStats",
+    passed:
+      toolSucceeded(result, "orders.stats") ||
+      toolSucceeded(result, "analytics.orders"),
+    detail:
+      toolSucceeded(result, "orders.stats") ||
+      toolSucceeded(result, "analytics.orders")
+        ? undefined
+        : "Agente não consultou orders.stats nem analytics.orders",
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "delivery-orders-yesterday",
+      deliveryCount,
+      totalOrders,
+    },
+  };
+}
+
+export async function evaluateVipBirthdayCoupon(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  for (const tool of [
+    "coupons.create",
+    "clients.listGroups",
+    "coupons.assignGroup",
+  ]) {
+    checks.push({
+      name: `agentExecuted:${tool}`,
+      passed: toolSucceeded(result, tool),
+      detail: toolSucceeded(result, tool)
+        ? undefined
+        : `Agente não executou ${tool} com sucesso`,
+    });
+  }
+
+  const coupons = asArray(asRecord(await services.coupons.list({}))?.items);
+  const vipCoupon = coupons.find((item) => {
+    const record = asRecord(item);
+    const name = typeof record?.name === "string" ? record.name : "";
+    return /vip.*anivers|anivers.*vip/i.test(name);
+  });
+  const couponRecord = asRecord(vipCoupon);
+
+  checks.push({
+    name: "dbCouponCreated",
+    passed: Boolean(couponRecord?.id),
+    detail: couponRecord?.id
+      ? undefined
+      : "Cupom VIP Aniversário não encontrado no banco",
+  });
+
+  let createdCount = 0;
+  if (typeof couponRecord?.id === "string") {
+    const assignStep = result.execution?.find(
+      (entry) =>
+        entry.toolName === "coupons.assignGroup" && entry.result.success,
+    );
+    const assignData = asRecord(assignStep?.result.data);
+    createdCount =
+      typeof assignData?.createdCount === "number" ? assignData.createdCount : 0;
+
+    if (!assignStep) {
+      const instances = asRecord(
+        await services.coupons.instances({ id: couponRecord.id }),
+      );
+      createdCount = asArray(instances?.items).length;
+    }
+  }
+
+  const groups = asArray(asRecord(await services.clients.listGroups({}))?.items);
+  const vipGroup = groups.find(
+    (item) => asRecord(item)?.name === "VIP",
+  );
+  const memberCount =
+    typeof asRecord(vipGroup)?.memberCount === "number"
+      ? (asRecord(vipGroup)!.memberCount as number)
+      : 4;
+
+  checks.push({
+    name: "dbCouponAssignedToVipGroup",
+    passed: createdCount >= memberCount,
+    detail:
+      createdCount >= memberCount
+        ? undefined
+        : `Esperado distribuir para ${memberCount} membros VIP, obteve ${createdCount} instâncias`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "vip-birthday-coupon",
+      couponId: couponRecord?.id,
+      memberCount,
+      createdCount,
+    },
+  };
+}
+
+export async function evaluatePauseDelivery2h(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  checks.push({
+    name: "agentExecutedCreatePause",
+    passed: toolSucceeded(result, "delivery.createPause"),
+    detail: toolSucceeded(result, "delivery.createPause")
+      ? undefined
+      : "Agente não executou delivery.createPause",
+  });
+
+  const pauseState = asRecord(await services.delivery.currentPause({}));
+  const active = pauseState?.active === true;
+  checks.push({
+    name: "dbDeliveryPauseActive",
+    passed: active,
+    detail: active ? undefined : "Nenhuma pausa de delivery ativa no banco",
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "pause-delivery-2h",
+      pause: pauseState,
+    },
+  };
+}

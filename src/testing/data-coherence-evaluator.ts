@@ -7,6 +7,14 @@ import {
 } from "../utils/client-reference.js";
 import type { EvalCase, StructuralCheck } from "./types.js";
 import {
+  evaluateAnaCostaBooking,
+  evaluateDeliveryOrdersYesterday,
+  evaluatePauseDelivery2h,
+  evaluateTop5SpendersCoupons,
+  evaluateUpdateEmailByPhone,
+  evaluateVipBirthdayCoupon,
+} from "./new-cases-coherence.js";
+import {
   createServices,
   expectedFridayDate,
   expectedThursdayDate,
@@ -427,6 +435,12 @@ const EVALUATORS: Record<
   "top-spenders-no-coupon": evaluateTopSpendersNoCoupon,
   "rafael-create-client-reservation": evaluateRafaelCreateClientReservation,
   "rafael-reschedule-confirm": evaluateRafaelRescheduleConfirm,
+  "top5-spenders-coupons": evaluateTop5SpendersCoupons,
+  "update-email-by-phone": evaluateUpdateEmailByPhone,
+  "ana-costa-booking": evaluateAnaCostaBooking,
+  "delivery-orders-yesterday": evaluateDeliveryOrdersYesterday,
+  "vip-birthday-coupon": evaluateVipBirthdayCoupon,
+  "pause-delivery-2h": evaluatePauseDelivery2h,
 };
 
 export async function evaluateDataCoherence(
