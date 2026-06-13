@@ -1,239 +1,27 @@
 {
-  "runId": "2026-06-13T18-32-53-201Z",
-  "startedAt": "2026-06-13T18:32:53.202Z",
-  "finishedAt": "2026-06-13T18:48:49.311Z",
-  "durationMs": 956109,
+  "runId": "2026-06-13T19-09-27-676Z",
+  "startedAt": "2026-06-13T19:09:27.678Z",
+  "finishedAt": "2026-06-13T19:09:44.039Z",
+  "durationMs": 16361,
   "config": {
-    "trialsPerCase": 7,
+    "trialsPerCase": 3,
     "caseIds": [
-      "reservations-tonight",
-      "reschedule-joao",
-      "top-spenders-no-coupon",
-      "reactivation-campaign",
-      "menu-remove-dish",
-      "ambiguous-request",
-      "rafael-create-client-reservation",
-      "rafael-reschedule-confirm",
-      "store-hours-today",
-      "delivery-orders-yesterday",
-      "varanda-saturday-8pm",
-      "top5-spenders-coupons",
-      "update-email-by-phone",
-      "cancel-vanessa-tonight",
-      "vip-birthday-coupon",
-      "pause-delivery-2h",
-      "ana-costa-booking",
-      "confirm-joao-ambiguous"
+      "delivery-orders-yesterday"
     ],
-    "withLlmJudge": true,
+    "withLlmJudge": false,
     "resetBeforeEachTrial": true
   },
-  "overallPassRate": 0.7698412698412699,
-  "totalPasses": 97,
-  "totalFails": 29,
+  "overallPassRate": 1,
+  "totalPasses": 3,
+  "totalFails": 0,
   "byCase": [
     {
-      "caseId": "reservations-tonight",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "reschedule-joao",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "top-spenders-no-coupon",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "reactivation-campaign",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "menu-remove-dish",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "ambiguous-request",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "rafael-create-client-reservation",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "rafael-reschedule-confirm",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "store-hours-today",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
       "caseId": "delivery-orders-yesterday",
-      "trials": 7,
-      "passes": 0,
-      "fails": 7,
-      "passRate": 0
-    },
-    {
-      "caseId": "varanda-saturday-8pm",
-      "trials": 7,
-      "passes": 5,
-      "fails": 2,
-      "passRate": 0.7142857142857143
-    },
-    {
-      "caseId": "top5-spenders-coupons",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
-    },
-    {
-      "caseId": "update-email-by-phone",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "cancel-vanessa-tonight",
-      "trials": 7,
-      "passes": 1,
-      "fails": 6,
-      "passRate": 0.14285714285714285
-    },
-    {
-      "caseId": "vip-birthday-coupon",
-      "trials": 7,
-      "passes": 0,
-      "fails": 7,
-      "passRate": 0
-    },
-    {
-      "caseId": "pause-delivery-2h",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "ana-costa-booking",
-      "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
-    },
-    {
-      "caseId": "confirm-joao-ambiguous",
-      "trials": 7,
-      "passes": 0,
-      "fails": 7,
-      "passRate": 0
     }
   ],
-  "topFailureReasons": [
-    {
-      "reason": "Step clients.listGroups não executado com sucesso",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Step coupons.assignGroup não executado com sucesso",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Steps falharam: clients.listGroups, coupons.assignGroup",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Agente não executou clients.listGroups com sucesso",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Agente não executou coupons.assignGroup com sucesso",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Esperado distribuir para 4 membros VIP, obteve 0 instâncias",
-      "count": 7,
-      "caseId": "vip-birthday-coupon"
-    },
-    {
-      "reason": "Step reservations.confirm foi executado indevidamente",
-      "count": 7,
-      "caseId": "confirm-joao-ambiguous"
-    },
-    {
-      "reason": "Resposta deveria citar 29 pedidos de delivery (byType.DELIVERY)",
-      "count": 6,
-      "caseId": "delivery-orders-yesterday"
-    },
-    {
-      "reason": "Resposta cita 66 (total geral) em vez de 29 (delivery)",
-      "count": 6,
-      "caseId": "delivery-orders-yesterday"
-    },
-    {
-      "reason": "Step reservations.cancel foi executado indevidamente",
-      "count": 5,
-      "caseId": "cancel-vanessa-tonight"
-    },
-    {
-      "reason": "Esperado planned, obteve needs_clarification",
-      "count": 2,
-      "caseId": "varanda-saturday-8pm"
-    },
-    {
-      "reason": "Step reservations.availability não executado com sucesso",
-      "count": 2,
-      "caseId": "varanda-saturday-8pm"
-    },
-    {
-      "reason": "Nenhum step executado",
-      "count": 2,
-      "caseId": "varanda-saturday-8pm"
-    },
-    {
-      "reason": "Resposta não contém \"varanda\"",
-      "count": 2,
-      "caseId": "varanda-saturday-8pm"
-    },
-    {
-      "reason": "Step clients.reservations não executado com sucesso",
-      "count": 1,
-      "caseId": "cancel-vanessa-tonight"
-    }
-  ]
+  "topFailureReasons": []
 }

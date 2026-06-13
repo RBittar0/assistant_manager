@@ -1,19 +1,13 @@
 {
   "caseId": "delivery-orders-yesterday",
   "trial": 2,
-  "passed": false,
+  "passed": true,
   "prompt": "Quantos pedidos de delivery entraram ontem?",
-  "userResponse": "Ontem, foram registrados 66 pedidos de delivery. Desses, 57 foram concluídos.",
-  "durationMs": 4755,
-  "failures": [
-    "Resposta deveria citar 29 pedidos de delivery (byType.DELIVERY)",
-    "Resposta cita 66 (total geral) em vez de 29 (delivery)"
-  ],
-  "structuralPassed": false,
-  "dataCoherencePassed": false,
-  "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta fornece dados corretos sobre pedidos de delivery.",
+  "userResponse": "Ontem, foram registrados 29 pedidos de delivery.",
+  "durationMs": 5613,
+  "failures": [],
+  "structuralPassed": true,
+  "dataCoherencePassed": true,
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -41,13 +35,11 @@
     },
     {
       "name": "responseCitesDeliveryCount",
-      "passed": false,
-      "detail": "Resposta deveria citar 29 pedidos de delivery (byType.DELIVERY)"
+      "passed": true
     },
     {
       "name": "responseDoesNotConfuseTotalWithDelivery",
-      "passed": false,
-      "detail": "Resposta cita 66 (total geral) em vez de 29 (delivery)"
+      "passed": true
     },
     {
       "name": "agentExecutedOrdersStats",
@@ -61,13 +53,11 @@
     },
     {
       "name": "responseCitesDeliveryCount",
-      "passed": false,
-      "detail": "Resposta deveria citar 29 pedidos de delivery (byType.DELIVERY)"
+      "passed": true
     },
     {
       "name": "responseDoesNotConfuseTotalWithDelivery",
-      "passed": false,
-      "detail": "Resposta cita 66 (total geral) em vez de 29 (delivery)"
+      "passed": true
     },
     {
       "name": "agentExecutedOrdersStats",
@@ -86,7 +76,7 @@
         "success": true
       }
     ],
-    "userResponse": "Ontem, foram registrados 66 pedidos de delivery. Desses, 57 foram concluídos.",
+    "userResponse": "Ontem, foram registrados 29 pedidos de delivery.",
     "groundTruth": {
       "kind": "delivery-orders-yesterday",
       "deliveryCount": 29,
@@ -113,24 +103,24 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "get_delivery_orders_count",
+    "intent": "orders.stats",
     "steps": [
       {
-        "id": "step1",
+        "id": "fetch_orders_stats",
         "toolName": "orders.stats",
-        "description": "Obter estatísticas de pedidos para o dia anterior.",
+        "description": "Obter estatísticas de pedidos do dia anterior.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "step1",
+      "stepId": "fetch_orders_stats",
       "toolName": "orders.stats",
       "success": true,
       "data": {
-        "periodStart": 1778784049471,
-        "periodEnd": 1781376049471,
+        "periodStart": 1778785778801,
+        "periodEnd": 1781377778801,
         "totalOrders": 66,
         "concludedOrders": 57,
         "revenue": 648300,

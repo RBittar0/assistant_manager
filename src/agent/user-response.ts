@@ -11,6 +11,7 @@ import {
 import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse } from "../utils/coupon-response.js";
+import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
@@ -423,6 +424,15 @@ export async function buildUserResponse(
   if (storeReservationsResponse) {
     logger.info("Resposta ao usuário gerada (regras — visão geral de reservas)");
     return storeReservationsResponse;
+  }
+
+  const ordersStatsResponse = tryBuildOrdersStatsResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (ordersStatsResponse) {
+    logger.info("Resposta ao usuário gerada (regras — estatísticas de pedidos)");
+    return ordersStatsResponse;
   }
 
   const reservationDateResponse = tryBuildReservationDateResponse(
