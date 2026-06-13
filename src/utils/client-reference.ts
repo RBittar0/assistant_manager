@@ -38,13 +38,14 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
   if (CLIENT_ID_PATTERN.test(userPrompt)) return null;
 
   const patterns = [
+    /\bcliente\s+chamad[oa]\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*?)(?=\s+com\b|[,.]|\s+com\s+o\s+)/i,
     /\b(?:a\s+)?(?:reserva|agendamento|agendamentos|reservas)\s+(?:do|da|de)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /\b(?:quando|qual)\s+(?:é|e)\s+(?:a\s+)?(?:reserva|agendamento)\s+(?:do|da|de)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /\b(?:crie|cria|criar|agende|agendar)\s+(?:um\s+|uma\s+|a\s+)?(?:agendamento|reserva)\s+(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /\b(?:agendamento|reserva)\s+(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /,\s*(?:pro|pra|para)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /\b(?:para|pra|pro)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)\s*,/i,
-    /\b(?:reagend\w*|remarc\w*)\s+(?:a\s+)?reserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
+    /\b(?:reagend\w*|remarc\w*|alter\w*)\s+(?:a\s+)?(?:reserva|agendamento)\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)/i,
     /\breserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)*)\s+da\b/i,
     /\b(?:confirma|confirmar)\s+(?:a\s+)?reserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)/i,
     /\breserva\s+(?:do|da)\s+([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:para|pra)\b/i,
@@ -55,7 +56,7 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
     /\b([A-Za-zÀ-ú]+(?:\s+[A-Za-zÀ-ú]+)?)\s+(?:possui|tem)\s+(?:algum\s+)?(?:agendamento|reserva)/i,
   ];
 
-  const stopWords = new Set(["algum", "alguma", "o", "a", "e", "reserva", "reservas"]);
+  const stopWords = new Set(["algum", "alguma", "o", "a", "e", "reserva", "reservas", "chamado", "chamada"]);
   const trailingStopWords = new Set([
     "para",
     "pra",
@@ -70,6 +71,12 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
     "amanhã",
     "hoje",
     "ontem",
+    "com",
+    "telefone",
+    "numero",
+    "número",
+    "celular",
+    "fone",
     "sexta",
     "segunda",
     "terca",

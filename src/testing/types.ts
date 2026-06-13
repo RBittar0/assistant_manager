@@ -39,6 +39,10 @@ export interface EvalCase {
   expectations: EvalExpectations;
   /** Valida resposta do agente contra consulta independente ao banco. */
   dataCoherence?: string;
+  /** Agrupa casos executados em sequência no mesmo trial (sem reset entre eles). */
+  chainGroup?: string;
+  /** Ordem dentro do chainGroup (1 = primeiro). */
+  chainOrder?: number;
   llmJudgeHint?: string;
 }
 
@@ -77,11 +81,7 @@ export interface TrialResult {
       error?: string;
     }>;
     userResponse: string;
-    groundTruth?: {
-      kind: string;
-      expectedCount: number;
-      clients: Array<{ id: string; name: string; spent: number }>;
-    };
+    groundTruth?: Record<string, unknown>;
   };
   fullResult?: HandlePromptResult;
 }

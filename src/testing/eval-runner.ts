@@ -14,6 +14,33 @@ import type {
   TrialResult,
 } from "./types.js";
 
+type EvalUnit =
+  | { kind: "single"; evalCase: EvalCase }
+  | { kind: "chain"; cases: EvalCase[] };
+
+function buildEvalUnits(cases: EvalCase[]): EvalUnit[] {
+  const units: EvalUnit[] = [];
+  const chainStarted = new Set<string>();
+
+  for (const evalCase of cases) {
+    if (!evalCase.chainGroup) {
+      units.push({ kind: "single", evalCase });
+      continue;
+    }
+
+    if (chainStarted.has(evalCase.chainGroup)) continue;
+    chainStarted.add(evalCase.chainGroup);
+
+    const chainCases = cases
+      .filter((item) => item.chainGroup === evalCase.chainGroup)
+      .sort((a, b) => (a.chainOrder ?? 0) - (b.chainOrder ?? 0));
+
+    units.push({ kind: "chain", cases: chainCases });
+  }
+
+  return units;
+}
+
 export interface EvalRunnerOptions {
   casesPath: string;
   outputDir: string;
@@ -112,10 +139,13 @@ async function runSingleTrial(
   trialNumber: number,
   deps: EvalRunnerDeps,
   options: EvalRunnerOptions,
+  chainContext?: { skipReset: boolean },
 ): Promise<TrialResult> {
   const started = Date.now();
   const shouldReset =
-    options.resetBeforeEachTrial !== false && evalCase.resetBefore !== false;
+    !chainContext?.skipReset &&
+    options.resetBeforeEachTrial !== false &&
+    evalCase.resetBefore !== false;
 
   if (shouldReset) {
     process.stdout.write("    reset... ");
@@ -221,55 +251,105 @@ export async function runEvals(
   const startedAt = new Date().toISOString();
   const runStarted = Date.now();
   const allTrials: TrialResult[] = [];
+  const units = buildEvalUnits(cases);
 
   console.log(`\nEval run ${runId}`);
-  console.log(`Casos: ${cases.map((c) => c.id).join(", ")}`);
-  console.log(`Trials por caso: ${defaultTrials}`);
+  console.log(`Unidades: ${units.map((unit) => unitLabel(unit)).join(", ")}`);
+  console.log(`Trials por unidade: ${defaultTrials}`);
   console.log(`Reset antes de cada trial: sim\n`);
 
-  for (const evalCase of cases) {
-    const trialsForCase = evalCase.trials ?? defaultTrials;
-    console.log(`▶ ${evalCase.id} (${trialsForCase} trials)`);
+  for (const unit of units) {
+    const trialsForUnit =
+      unit.kind === "single"
+        ? (unit.evalCase.trials ?? defaultTrials)
+        : Math.max(
+            ...unit.cases.map((evalCase) => evalCase.trials ?? defaultTrials),
+          );
 
-    for (let trial = 1; trial <= trialsForCase; trial++) {
-      process.stdout.write(`  trial ${trial}/${trialsForCase}: `);
+    console.log(`▶ ${unitLabel(unit)} (${trialsForUnit} trials)`);
 
-      const result = await runSingleTrial(evalCase, trial, deps, options);
-      allTrials.push(result);
+    for (let trial = 1; trial <= trialsForUnit; trial++) {
+      const casesInTrial =
+        unit.kind === "single" ? [unit.evalCase] : unit.cases;
 
-      const status = result.passed ? "PASS" : "FAIL";
-      console.log(`${status} (${result.durationMs}ms)`);
+      for (let index = 0; index < casesInTrial.length; index++) {
+        const evalCase = casesInTrial[index]!;
+        const chainPrefix =
+          unit.kind === "chain"
+            ? `  trial ${trial}/${trialsForUnit} [${index + 1}/${casesInTrial.length}] ${evalCase.id}: `
+            : `  trial ${trial}/${trialsForUnit}: `;
 
-      if (!result.passed) {
-        for (const failure of result.failures.slice(0, 3)) {
-          console.log(`    ↳ ${failure}`);
+        process.stdout.write(chainPrefix);
+
+        const result = await runSingleTrial(
+          evalCase,
+          trial,
+          deps,
+          options,
+          unit.kind === "chain"
+            ? { skipReset: index > 0 || evalCase.resetBefore === false }
+            : undefined,
+        );
+        allTrials.push(result);
+
+        const status = result.passed ? "PASS" : "FAIL";
+        console.log(`${status} (${result.durationMs}ms)`);
+
+        if (!result.passed) {
+          for (const failure of result.failures.slice(0, 3)) {
+            console.log(`    ↳ ${failure}`);
+          }
+        }
+
+        fs.appendFileSync(
+          path.join(outputDir, "trials.jsonl"),
+          `${JSON.stringify({
+            caseId: result.caseId,
+            trial: result.trial,
+            chainGroup: evalCase.chainGroup,
+            chainOrder: evalCase.chainOrder,
+            passed: result.passed,
+            structuralPassed: result.structuralPassed,
+            dataCoherencePassed: result.dataCoherencePassed,
+            llmJudgePassed: result.llmJudgePassed,
+            durationMs: result.durationMs,
+            failures: result.failures,
+            snapshot: result.snapshot,
+          })}\n`,
+          "utf8",
+        );
+
+        writeFailureDetail(failuresDir, result);
+
+        if (!result.passed && unit.kind === "chain") {
+          console.log("    ↳ cadeia interrompida — próximos passos ignorados neste trial");
+          break;
         }
       }
 
-      fs.appendFileSync(
-        path.join(outputDir, "trials.jsonl"),
-        `${JSON.stringify({
-          caseId: result.caseId,
-          trial: result.trial,
-          passed: result.passed,
-          structuralPassed: result.structuralPassed,
-          dataCoherencePassed: result.dataCoherencePassed,
-          llmJudgePassed: result.llmJudgePassed,
-          durationMs: result.durationMs,
-          failures: result.failures,
-          snapshot: result.snapshot,
-        })}\n`,
-        "utf8",
-      );
-
-      writeFailureDetail(failuresDir, result);
+      if (unit.kind === "single") {
+        const caseTrials = allTrials.filter(
+          (item) => item.caseId === unit.evalCase.id && item.trial === trial,
+        );
+        const passes = caseTrials.filter((item) => item.passed).length;
+        if (caseTrials.length > 0) {
+          console.log(
+            `  → ${unit.evalCase.id}: ${passes}/${caseTrials.length} (${Math.round((passes / caseTrials.length) * 100)}%)\n`,
+          );
+        }
+      }
     }
 
-    const caseTrials = allTrials.filter((t) => t.caseId === evalCase.id);
-    const passes = caseTrials.filter((t) => t.passed).length;
-    console.log(
-      `  → ${evalCase.id}: ${passes}/${caseTrials.length} (${Math.round((passes / caseTrials.length) * 100)}%)\n`,
-    );
+    if (unit.kind === "chain") {
+      for (const evalCase of unit.cases) {
+        const caseTrials = allTrials.filter((item) => item.caseId === evalCase.id);
+        const passes = caseTrials.filter((item) => item.passed).length;
+        console.log(
+          `  → ${evalCase.id}: ${passes}/${caseTrials.length} (${caseTrials.length > 0 ? Math.round((passes / caseTrials.length) * 100) : 0}%)`,
+        );
+      }
+      console.log("");
+    }
   }
 
   const finishedAt = new Date().toISOString();
@@ -314,4 +394,9 @@ export async function runEvals(
   console.log(`\nRelatório: ${outputDir}/summary.json`);
 
   return { report, trials: allTrials, outputDir };
+}
+
+function unitLabel(unit: EvalUnit): string {
+  if (unit.kind === "single") return unit.evalCase.id;
+  return `${unit.cases[0]!.chainGroup} (${unit.cases.map((item) => item.id).join(" → ")})`;
 }

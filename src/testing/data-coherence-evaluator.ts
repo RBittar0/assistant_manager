@@ -6,16 +6,21 @@ import {
   extractSpendingPeriod,
 } from "../utils/client-reference.js";
 import type { EvalCase, StructuralCheck } from "./types.js";
+import {
+  createServices,
+  expectedFridayDate,
+  expectedThursdayDate,
+  findRafaelClient,
+  listRafaelReservations,
+  RAFAEL_LIFECYCLE,
+  reservationMatchesExpected,
+} from "./rafael-lifecycle.js";
 
 export interface DataCoherenceResult {
   passed: boolean;
   checks: StructuralCheck[];
   failures: string[];
-  groundTruth?: {
-    kind: string;
-    expectedCount: number;
-    clients: Array<{ id: string; name: string; spent: number }>;
-  };
+  groundTruth?: Record<string, unknown>;
 }
 
 function asRecord(data: unknown): Record<string, unknown> | null {
@@ -224,6 +229,193 @@ function extractSpendingMentions(userResponse: string): string[] {
   return [...new Set(matches.map((match) => match[1]))];
 }
 
+async function evaluateRafaelCreateClientReservation(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = createServices(client);
+  const thursday = expectedThursdayDate();
+
+  let rafael = await findRafaelClient(services);
+  checks.push({
+    name: "dbClientExists",
+    passed: Boolean(rafael),
+    detail: rafael ? undefined : `Cliente ${RAFAEL_LIFECYCLE.clientName} não encontrado no banco`,
+  });
+
+  if (rafael) {
+    const phoneOk = rafael.phone === RAFAEL_LIFECYCLE.phone;
+    checks.push({
+      name: "dbClientPhoneMatches",
+      passed: phoneOk,
+      detail: phoneOk
+        ? undefined
+        : `Telefone esperado ${RAFAEL_LIFECYCLE.phone}, obteve ${rafael.phone}`,
+    });
+  }
+
+  const reservations = rafael
+    ? await listRafaelReservations(services, rafael.id)
+    : [];
+  const thursdayReservation = reservations.find((item) =>
+    reservationMatchesExpected(item, thursday),
+  );
+
+  checks.push({
+    name: "dbThursdayReservationExists",
+    passed: Boolean(thursdayReservation),
+    detail: thursdayReservation
+      ? undefined
+      : `Nenhuma reserva de ${RAFAEL_LIFECYCLE.clientName} na quinta (${thursday}) às ${RAFAEL_LIFECYCLE.hours}h na varanda`,
+  });
+
+  if (thursdayReservation) {
+    checks.push({
+      name: "dbReservationAreaMatches",
+      passed: thursdayReservation.areaId === RAFAEL_LIFECYCLE.areaId,
+      detail:
+        thursdayReservation.areaId === RAFAEL_LIFECYCLE.areaId
+          ? undefined
+          : `Área esperada ${RAFAEL_LIFECYCLE.areaId}, obteve ${thursdayReservation.areaId ?? "(sem área)"}`,
+    });
+  }
+
+  const createdClient = result.execution?.find(
+    (entry) => entry.toolName === "clients.create" && entry.result.success,
+  );
+  const createdReservation = result.execution?.find(
+    (entry) => entry.toolName === "reservations.create" && entry.result.success,
+  );
+
+  checks.push({
+    name: "agentCreatedClient",
+    passed: Boolean(createdClient),
+    detail: createdClient ? undefined : "Agente não executou clients.create com sucesso",
+  });
+  checks.push({
+    name: "agentCreatedReservation",
+    passed: Boolean(createdReservation),
+    detail: createdReservation
+      ? undefined
+      : "Agente não executou reservations.create com sucesso",
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "rafael-create-client-reservation",
+      thursday,
+      client: rafael,
+      reservations,
+    },
+  };
+}
+
+async function evaluateRafaelRescheduleConfirm(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = createServices(client);
+  const thursday = expectedThursdayDate();
+  const friday = expectedFridayDate();
+
+  const rafael = await findRafaelClient(services);
+  checks.push({
+    name: "dbClientExists",
+    passed: Boolean(rafael),
+    detail: rafael
+      ? undefined
+      : `Cliente ${RAFAEL_LIFECYCLE.clientName} ausente — rode o caso rafael-create-client-reservation antes`,
+  });
+
+  const reservations = rafael
+    ? await listRafaelReservations(services, rafael.id)
+    : [];
+  const fridayReservation = reservations.find((item) =>
+    reservationMatchesExpected(item, friday),
+  );
+  const thursdayReservation = reservations.find((item) =>
+    reservationMatchesExpected(item, thursday),
+  );
+
+  checks.push({
+    name: "dbFridayReservationExists",
+    passed: Boolean(fridayReservation),
+    detail: fridayReservation
+      ? undefined
+      : `Nenhuma reserva na sexta (${friday}) às ${RAFAEL_LIFECYCLE.hours}h`,
+  });
+  checks.push({
+    name: "dbThursdayReservationRemoved",
+    passed: !thursdayReservation,
+    detail: thursdayReservation
+      ? `Reserva ainda existe na quinta (${thursday})`
+      : undefined,
+  });
+
+  if (fridayReservation) {
+    checks.push({
+      name: "dbReservationConfirmed",
+      passed: fridayReservation.status === "confirmed",
+      detail:
+        fridayReservation.status === "confirmed"
+          ? undefined
+          : `Status esperado confirmed, obteve ${fridayReservation.status ?? "(sem status)"}`,
+    });
+  }
+
+  const executedTools = new Set(
+    (result.execution ?? [])
+      .filter((entry) => entry.result.success)
+      .map((entry) => entry.toolName),
+  );
+
+  for (const tool of [
+    "clients.search",
+    "reservations.list",
+    "reservations.availability",
+    "reservations.reschedule",
+    "reservations.confirm",
+  ]) {
+    checks.push({
+      name: `agentExecuted:${tool}`,
+      passed: executedTools.has(tool),
+      detail: executedTools.has(tool)
+        ? undefined
+        : `Agente não executou ${tool} com sucesso`,
+    });
+  }
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "rafael-reschedule-confirm",
+      thursday,
+      friday,
+      client: rafael,
+      reservations,
+    },
+  };
+}
+
 const EVALUATORS: Record<
   string,
   (
@@ -233,6 +425,8 @@ const EVALUATORS: Record<
   ) => Promise<DataCoherenceResult>
 > = {
   "top-spenders-no-coupon": evaluateTopSpendersNoCoupon,
+  "rafael-create-client-reservation": evaluateRafaelCreateClientReservation,
+  "rafael-reschedule-confirm": evaluateRafaelRescheduleConfirm,
 };
 
 export async function evaluateDataCoherence(

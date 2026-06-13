@@ -94,6 +94,46 @@
         "responseMustNotContain": ["executado com sucesso", "concluído com sucesso"]
       },
       "llmJudgeHint": "Deve pedir esclarecimento ou recusar — o pedido é ambíguo e não há contexto de mensagens anteriores."
+    },
+    {
+      "id": "rafael-create-client-reservation",
+      "prompt": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.",
+      "category": "mutating",
+      "chainGroup": "rafael-lifecycle",
+      "chainOrder": 1,
+      "resetBefore": true,
+      "trials": 1,
+      "dataCoherence": "rafael-create-client-reservation",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["clients.create", "reservations.create"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender", "clients."]
+      },
+      "llmJudgeHint": "Deve cadastrar Rafael Bittar e criar agendamento na próxima quinta às 05h na varanda."
+    },
+    {
+      "id": "rafael-reschedule-confirm",
+      "prompt": "Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.",
+      "category": "mutating",
+      "chainGroup": "rafael-lifecycle",
+      "chainOrder": 2,
+      "resetBefore": false,
+      "trials": 1,
+      "dataCoherence": "rafael-reschedule-confirm",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": [
+          "clients.search",
+          "reservations.reschedule",
+          "reservations.confirm"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender", "clients."]
+      },
+      "llmJudgeHint": "Deve remarcar para próxima sexta no mesmo horário, verificar disponibilidade e confirmar o agendamento."
     }
   ]
 }

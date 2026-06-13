@@ -67,6 +67,20 @@ export function applyCreateReservationPlanFromPrompt(
     return result;
   }
 
+  if (
+    result.status === "planned" &&
+    result.plan?.steps.some((step) => step.toolName === "clients.create")
+  ) {
+    return result;
+  }
+
+  if (
+    /\b(crie|cria|criar|cadastre|cadastrar)\b/i.test(userPrompt) &&
+    /\bcliente\b/i.test(userPrompt)
+  ) {
+    return result;
+  }
+
   const clientName = extractClientNameFromPrompt(userPrompt);
   const adults = extractPartySizeFromPrompt(userPrompt);
   const targetDate = resolveRelativeDateFromPrompt(userPrompt);

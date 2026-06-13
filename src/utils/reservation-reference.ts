@@ -17,7 +17,7 @@ export function promptAsksCreateReservation(userPrompt: string): boolean {
 
 export function promptAsksRescheduleReservation(userPrompt: string): boolean {
   return (
-    /\b(reagend\w*|remarc\w*)\b/i.test(userPrompt) &&
+    /\b(reagend\w*|remarc\w*|alter\w*)\b/i.test(userPrompt) &&
     /\b(reserva|reservas|agendamento|agendamentos)\b/i.test(userPrompt)
   );
 }
