@@ -17,6 +17,7 @@
     "store:members": "tsx scripts/get-store.ts members",
     "store:features": "tsx scripts/get-store.ts features",
     "reset": "tsx scripts/reset-db.ts",
+    "check:reactivation": "tsx scripts/check-reactivation.ts",
     "eval": "tsx scripts/run-evals.ts",
     "eval:quick": "tsx scripts/run-evals.ts --trials 1",
     "eval:rafael": "tsx scripts/run-evals.ts --trials 1 --cases rafael-create-client-reservation,rafael-reschedule-confirm",

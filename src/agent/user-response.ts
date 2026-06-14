@@ -12,7 +12,7 @@ import { tryBuildClarificationResponse, tryBuildAmbiguousClientSearchResponse, t
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { tryBuildAnalyticsNoShowResponse } from "../utils/analytics-response.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
-import { tryBuildClientEmailUpdateResponse } from "../utils/client-response.js";
+import { tryBuildClientEmailUpdateResponse, tryBuildTopSpendersNoCouponResponse } from "../utils/client-response.js";
 import { tryBuildIfoodConfirmResponse, tryBuildIfoodLastOrderResponse, tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildAvailabilityCheckResponse, tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
@@ -509,6 +509,15 @@ export async function buildUserResponse(
   if (clientEmailUpdateResponse) {
     logger.info("Resposta ao usuário gerada (regras — atualização de e-mail)");
     return clientEmailUpdateResponse;
+  }
+
+  const topSpendersNoCouponResponse = tryBuildTopSpendersNoCouponResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (topSpendersNoCouponResponse) {
+    logger.info("Resposta ao usuário gerada (regras — top spenders sem cupom)");
+    return topSpendersNoCouponResponse;
   }
 
   const ambiguousClientResponse = tryBuildAmbiguousClientSearchResponse(
