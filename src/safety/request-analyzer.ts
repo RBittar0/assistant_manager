@@ -6,7 +6,10 @@ import type {
 } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
 import { formatToolForPlanner } from "../tools/enrich-metadata.js";
-import { formatSessionContextForPrompt } from "../utils/agent-context.js";
+import {
+  formatSessionContextForPrompt,
+  promptReferencesMissingSessionContext,
+} from "../utils/agent-context.js";
 import { logger } from "../utils/logger.js";
 import {
   checkFeasibility,
@@ -62,6 +65,23 @@ function analyzeWithRules(input: RequestAnalysisInput): RequestAnalysisResult {
       relevantTools: [],
       destructiveOperations: [],
       clarificationQuestion: "O que você gostaria que eu fizesse?",
+    };
+  }
+
+  if (promptReferencesMissingSessionContext(trimmed)) {
+    return {
+      status: "needs_clarification",
+      intent: "pedido com referência a contexto anterior",
+      ambiguityReasons: [
+        "Pedido referencia conversa anterior sem dados concretos neste turno",
+      ],
+      missingInformation: [
+        "descrição completa da ação (o que fazer, para qual cliente, com quais dados)",
+      ],
+      relevantTools: [],
+      destructiveOperations: [],
+      clarificationQuestion:
+        "Não tenho memória das mensagens anteriores. O que exatamente você gostaria que eu fizesse?",
     };
   }
 
@@ -160,6 +180,7 @@ Regras:
 - Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate.
 - Exemplo: "detalhes do último pedido iFood" → ready com ifood.list + ifood.get (sem clients.search).
 - Exemplo: "trocar o email do cliente que ligou no 5511... para maria@..." → ready com clients.search + clients.update.
+- Exemplo: "Faz aquilo que combinamos ontem pro cliente" → needs_clarification (sem memória de sessão).
 - Nomes citados no pedido NÃO são informação faltante nesta etapa.
 - Nunca retorne requires_confirmation nesta etapa.
 - relevantTools: liste todas as tools necessárias para o encadeamento.`;
@@ -200,6 +221,23 @@ function reconcileAnalysisWithRules(
       relevantTools: [],
       destructiveOperations: [],
       refusalReason: unsupportedReason,
+    };
+  }
+
+  if (promptReferencesMissingSessionContext(input.userPrompt)) {
+    return {
+      status: "needs_clarification",
+      intent: "pedido com referência a contexto anterior",
+      ambiguityReasons: [
+        "Pedido referencia conversa anterior sem dados concretos neste turno",
+      ],
+      missingInformation: [
+        "descrição completa da ação (o que fazer, para qual cliente, com quais dados)",
+      ],
+      relevantTools: [],
+      destructiveOperations: [],
+      clarificationQuestion:
+        "Não tenho memória das mensagens anteriores. O que exatamente você gostaria que eu fizesse?",
     };
   }
 

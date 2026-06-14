@@ -4,6 +4,58 @@ import { formatDateContextForPrompt } from "./date-context.js";
 export const NO_MEMORY_OPERATOR_REMINDER =
   "Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.";
 
+/** Pedido referencia conversa anterior sem dados concretos neste turno. */
+export function promptReferencesMissingSessionContext(
+  userPrompt: string,
+): boolean {
+  const normalized = userPrompt
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+
+  if (
+    /\b(aquilo|isso)\s+que\s+(combinamos|falamos|pedi|combinei|acordamos)\b/.test(
+      normalized,
+    )
+  ) {
+    return true;
+  }
+
+  if (/\b(o\s+que|aquilo\s+que)\s+(combinamos|falamos|pedi|combinei)\b/.test(normalized)) {
+    return true;
+  }
+
+  if (/\bcombinamos\s+(ontem|anteontem|antes|na\s+semana\s+passada)\b/.test(normalized)) {
+    return true;
+  }
+
+  if (/\b(faz|faca|faça|execute)\s+aquilo\b/.test(normalized)) {
+    return true;
+  }
+
+  if (
+    /\b(confirma|confirme|faz|faca|faça)\s+o\s+que\s+(pedi|combinei|falei|acordamos)\b/.test(
+      normalized,
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    /\b(cliente|reserva|pedido|cupom)\s+que\s+(criamos|cadastramos|falamos|mencionamos)\b/.test(
+      normalized,
+    )
+  ) {
+    return true;
+  }
+
+  if (/\b(com\s+o\s+telefone\s+que\s+passei)\b/.test(normalized)) {
+    return true;
+  }
+
+  return false;
+}
+
 /** Contexto de sessão — sem memória entre mensagens. */
 export function formatSessionContextForPrompt(): string {
   return `Contexto de sessão:

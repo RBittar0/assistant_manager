@@ -1,5 +1,6 @@
 import type { ToolMetadata } from "../types/tool.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
+import { promptAsksIfoodConfirmOrder } from "../utils/ifood-reference.js";
 
 const DOMAIN_KEYWORDS: Record<string, string[]> = {
   clientes: ["cliente", "clientes", "cadastro", "fidelidade", "inativos", "email", "e-mail"],
@@ -162,14 +163,15 @@ export function refineRelevantTools(
   }
 
   if (/\bifood\b/.test(normalized) || /\bi-food\b/.test(normalized)) {
-    if (
-      /\b(pendent\w*|aguardando|confirm\w*|quantos?|quantidade)\b/.test(
-        normalized,
-      )
+    if (promptAsksIfoodConfirmOrder(userPrompt)) {
+      ensure("ifood.list");
+      ensure("ifood.confirm");
+    } else if (
+      /\b(pendent\w*|aguardando)\b/.test(normalized) &&
+      /\b(quantos?|quantidade)\b/.test(normalized)
     ) {
       ensure("ifood.list");
-    }
-    if (
+    } else if (
       /\b(ultim\w*|mais\s+recente|detalh\w*|informa\w*|mostr\w*|consult\w*)\b/.test(
         normalized,
       ) &&
@@ -238,6 +240,10 @@ export function shouldDeferClarificationToPlanner(userPrompt: string): boolean {
   }
 
   if (/\bifood\b/.test(normalized) && /\bpedid\w*/.test(normalized)) {
+    return true;
+  }
+
+  if (promptAsksIfoodConfirmOrder(userPrompt)) {
     return true;
   }
 

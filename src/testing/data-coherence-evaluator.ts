@@ -15,6 +15,8 @@ import {
   evaluateVipBirthdayCoupon,
   evaluateIfoodPendingOrders,
   evaluateIfoodLastOrderDetails,
+  evaluateIfoodConfirmLastPending,
+  evaluateIfoodConfirmSofia,
   evaluateStoreIntegrationsActive,
   evaluateAnalyticsNoShowRate,
 } from "./new-cases-coherence.js";
@@ -447,6 +449,8 @@ const EVALUATORS: Record<
   "pause-delivery-2h": evaluatePauseDelivery2h,
   "ifood-pending-orders": evaluateIfoodPendingOrders,
   "ifood-last-order-details": evaluateIfoodLastOrderDetails,
+  "ifood-confirm-last-pending": evaluateIfoodConfirmLastPending,
+  "ifood-confirm-sofia": evaluateIfoodConfirmSofia,
   "store-integrations-active": evaluateStoreIntegrationsActive,
   "analytics-no-show-rate": evaluateAnalyticsNoShowRate,
 };

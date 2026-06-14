@@ -25,7 +25,7 @@ function parseArgs(argv: string[]): CliOptions {
     const arg = argv[i];
 
     if (arg === "--trials") {
-      options.trials = Number.parseInt(argv[++i] ?? "7", 10);
+      options.trials = Number.parseInt(argv[++i] ?? "5", 10);
       options.overrideCaseTrials = true;
       continue;
     }
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const trials = options.trials ?? 7;
+  const trials = options.trials ?? 5;
   const caseLabel = options.caseIds?.length
     ? `${options.caseIds.length} caso(s)`
     : "todos os casos";

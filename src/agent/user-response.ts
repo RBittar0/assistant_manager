@@ -13,7 +13,7 @@ import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { tryBuildAnalyticsNoShowResponse } from "../utils/analytics-response.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
 import { tryBuildClientEmailUpdateResponse } from "../utils/client-response.js";
-import { tryBuildIfoodLastOrderResponse, tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
+import { tryBuildIfoodConfirmResponse, tryBuildIfoodLastOrderResponse, tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildAvailabilityCheckResponse, tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
 import { tryBuildStoreFeaturesResponse } from "../utils/store-response.js";
@@ -455,6 +455,15 @@ export async function buildUserResponse(
   if (ordersStatsResponse) {
     logger.info("Resposta ao usuário gerada (regras — estatísticas de pedidos)");
     return ordersStatsResponse;
+  }
+
+  const ifoodConfirmResponse = tryBuildIfoodConfirmResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (ifoodConfirmResponse) {
+    logger.info("Resposta ao usuário gerada (regras — confirmação iFood)");
+    return ifoodConfirmResponse;
   }
 
   const ifoodPendingResponse = tryBuildIfoodPendingResponse(

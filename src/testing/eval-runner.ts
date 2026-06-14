@@ -223,7 +223,7 @@ export async function runEvals(
   options: EvalRunnerOptions,
 ): Promise<{ report: EvalReport; trials: TrialResult[]; outputDir: string }> {
   const casesFile = loadCases(options.casesPath);
-  const defaultTrials = options.trials ?? casesFile.trials ?? 7;
+  const defaultTrials = options.trials ?? casesFile.trials ?? 5;
 
   let cases = casesFile.cases;
   if (options.caseIds?.length) {

@@ -627,6 +627,147 @@ export async function evaluateIfoodLastOrderDetails(
   };
 }
 
+function confirmStepData(
+  result: HandlePromptResult,
+): Record<string, unknown> | null {
+  const step = result.execution?.find(
+    (entry) => entry.toolName === "ifood.confirm" && entry.result.success,
+  );
+  return asRecord(step?.result.data);
+}
+
+export async function evaluateIfoodConfirmLastPending(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  checks.push({
+    name: "agentExecutedIfoodList",
+    passed: toolSucceeded(result, "ifood.list"),
+    detail: toolSucceeded(result, "ifood.list")
+      ? undefined
+      : "Agente não executou ifood.list",
+  });
+  checks.push({
+    name: "agentExecutedIfoodConfirm",
+    passed: toolSucceeded(result, "ifood.confirm"),
+    detail: toolSucceeded(result, "ifood.confirm")
+      ? undefined
+      : "Agente não executou ifood.confirm",
+  });
+
+  const confirmed = confirmStepData(result);
+  const statusOk = confirmed?.status === "CONFIRMED";
+  checks.push({
+    name: "orderStatusConfirmed",
+    passed: statusOk,
+    detail: statusOk
+      ? undefined
+      : `Status esperado CONFIRMED, obteve ${String(confirmed?.status ?? "(ausente)")}`,
+  });
+
+  let dbStatusOk = false;
+  const orderId = typeof confirmed?.id === "string" ? confirmed.id : null;
+  if (orderId) {
+    try {
+      const detail = asRecord(await services.ifood.get({ id: orderId }));
+      dbStatusOk = detail?.status === "CONFIRMED";
+      checks.push({ name: "dbQuerySucceeded", passed: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      checks.push({
+        name: "dbQuerySucceeded",
+        passed: false,
+        detail: `Consulta ao banco falhou: ${message}`,
+      });
+      failures.push(`Consulta ao banco falhou: ${message}`);
+    }
+  }
+
+  checks.push({
+    name: "dbOrderConfirmed",
+    passed: dbStatusOk,
+    detail: dbStatusOk
+      ? undefined
+      : "Pedido confirmado não refletido no banco",
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "ifood-confirm-last-pending",
+      confirmedOrder: confirmed,
+    },
+  };
+}
+
+export async function evaluateIfoodConfirmSofia(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  _client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+
+  checks.push({
+    name: "agentExecutedIfoodList",
+    passed: toolSucceeded(result, "ifood.list"),
+  });
+  checks.push({
+    name: "agentExecutedIfoodConfirm",
+    passed: toolSucceeded(result, "ifood.confirm"),
+    detail: toolSucceeded(result, "ifood.confirm")
+      ? undefined
+      : "Agente não executou ifood.confirm",
+  });
+
+  const confirmed = confirmStepData(result);
+  const customer = asRecord(confirmed?.customer);
+  const customerName =
+    typeof customer?.name === "string" ? customer.name : "";
+  const citesSofia = customerName.toLowerCase().includes("sofia");
+  checks.push({
+    name: "confirmedSofiaOrder",
+    passed: citesSofia,
+    detail: citesSofia
+      ? undefined
+      : `Pedido confirmado deveria ser da Sofia, obteve ${customerName || "(ausente)"}`,
+  });
+
+  const statusOk = confirmed?.status === "CONFIRMED";
+  checks.push({
+    name: "orderStatusConfirmed",
+    passed: statusOk,
+    detail: statusOk
+      ? undefined
+      : `Status esperado CONFIRMED, obteve ${String(confirmed?.status ?? "(ausente)")}`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "ifood-confirm-sofia",
+      confirmedOrder: confirmed,
+    },
+  };
+}
+
 export async function evaluateStoreIntegrationsActive(
   _evalCase: EvalCase,
   result: HandlePromptResult,

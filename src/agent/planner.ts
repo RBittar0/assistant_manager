@@ -7,6 +7,7 @@ import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { runPlanAugmenters, runPlanResultAugmenters } from "./plan-pipeline.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
+import { promptReferencesMissingSessionContext } from "../utils/agent-context.js";
 import { logger } from "../utils/logger.js";
 
 export interface PlannerInput {
@@ -62,6 +63,21 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
+  if (promptReferencesMissingSessionContext(userPrompt)) {
+    return {
+      status: "needs_clarification",
+      intent: "pedido com referência a contexto anterior",
+      ambiguityReasons: [
+        "Pedido referencia conversa anterior sem dados concretos neste turno",
+      ],
+      missingInformation: [
+        "descrição completa da ação (o que fazer, para qual cliente, com quais dados)",
+      ],
+      clarificationQuestion:
+        "Não tenho memória das mensagens anteriores. O que exatamente você gostaria que eu fizesse?",
+    };
+  }
+
   const context = { userPrompt, tools };
   const resolved = runPlanResultAugmenters(result, context);
 

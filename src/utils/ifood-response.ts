@@ -1,5 +1,6 @@
 import type { ExecutionResult } from "../agent/executor.js";
 import {
+  promptAsksIfoodConfirmOrder,
   promptAsksIfoodLastOrderDetails,
   promptAsksIfoodPendingOrders,
 } from "./ifood-reference.js";
@@ -45,6 +46,35 @@ export function tryBuildIfoodPendingResponse(
       ? "1 pedido do iFood aguardando confirmação"
       : `${aggregateCount} pedidos do iFood aguardando confirmação`;
   return `No momento, há ${label}.`;
+}
+
+/** Resposta após confirmação de pedido iFood. */
+export function tryBuildIfoodConfirmResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksIfoodConfirmOrder(userPrompt)) {
+    return null;
+  }
+
+  const confirmStep = execution.find(
+    (entry) => entry.toolName === "ifood.confirm" && entry.result.success,
+  );
+  if (!confirmStep) return null;
+
+  const data = asRecord(confirmStep.result.data);
+  const displayId =
+    typeof data?.displayId === "string" ? data.displayId : data?.id;
+  const customer = asRecord(data?.customer);
+  const customerName =
+    typeof customer?.name === "string" ? customer.name : "cliente";
+  const status = typeof data?.status === "string" ? data.status : "CONFIRMED";
+
+  if (displayId) {
+    return `Pedido iFood ${displayId} de ${customerName} confirmado (status ${status}).`;
+  }
+
+  return `Pedido iFood de ${customerName} confirmado com sucesso.`;
 }
 
 function formatMoney(cents: number): string {

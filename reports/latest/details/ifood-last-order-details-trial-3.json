@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Me forneça detalhes do último pedido feito no iFood",
   "userResponse": "Último pedido iFood (IF2032): status PENDING, cliente Rafael Silva. Itens: 3x Petit Gateau. Total: R$ 66,00.",
-  "durationMs": 4811,
+  "durationMs": 5865,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta fornece detalhes corretos do último pedido iFood.",
+  "llmJudgeReasoning": "Resposta fornece detalhes corretos do último pedido iFood conforme solicitado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -169,8 +169,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781451094452,
-            "lastEventAt": 1781457454452
+            "createdAt": 1781453081745,
+            "lastEventAt": 1781459441745
           }
         ]
       }
@@ -202,8 +202,8 @@
         "subTotal": 6600,
         "deliveryFee": 0,
         "totalPrice": 6600,
-        "createdAt": 1781451094452,
-        "lastEventAt": 1781457454452
+        "createdAt": 1781453081745,
+        "lastEventAt": 1781459441745
       }
     }
   ]

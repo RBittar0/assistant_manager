@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.",
   "userResponse": "O e-mail de João Pereira foi atualizado para maria.silva@email.com.",
-  "durationMs": 4593,
+  "durationMs": 5196,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta confirma corretamente a atualização do e-mail do cliente.",
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta correta e atende ao pedido do operador.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -98,7 +98,7 @@
         "storeId": "cand-rafael-bittar",
         "name": "João Pereira",
         "phone": "5511983384128",
-        "createdAt": 1722705718166,
+        "createdAt": 1722708000820,
         "email": "maria.silva@email.com",
         "gender": "masc",
         "birthDate": {
@@ -108,7 +108,7 @@
         "clientGroupIds": [
           "grp_inativos"
         ],
-        "updatedAt": 1781457722544
+        "updatedAt": 1781460005798
       }
     }
   },
@@ -161,7 +161,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722705718166,
+            "createdAt": 1722708000820,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -184,7 +184,7 @@
         "storeId": "cand-rafael-bittar",
         "name": "João Pereira",
         "phone": "5511983384128",
-        "createdAt": 1722705718166,
+        "createdAt": 1722708000820,
         "email": "maria.silva@email.com",
         "gender": "masc",
         "birthDate": {
@@ -194,7 +194,7 @@
         "clientGroupIds": [
           "grp_inativos"
         ],
-        "updatedAt": 1781457722544
+        "updatedAt": 1781460005798
       }
     }
   ]

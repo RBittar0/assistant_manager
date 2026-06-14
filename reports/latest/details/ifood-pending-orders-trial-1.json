@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Quantos pedidos do iFood estão aguardando confirmação agora?",
   "userResponse": "No momento, há 2 pedidos do iFood aguardando confirmação.",
-  "durationMs": 4621,
+  "durationMs": 5546,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e coerente com os dados.",
+  "llmJudgeScore": 100,
+  "llmJudgeReasoning": "Resposta correta e coerente com o critério esperado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -138,8 +138,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781450967599,
-            "lastEventAt": 1781457327599
+            "createdAt": 1781453003000,
+            "lastEventAt": 1781459363000
           },
           {
             "id": "ifo_peuuh8hh",
@@ -179,8 +179,8 @@
             "subTotal": 15500,
             "deliveryFee": 0,
             "totalPrice": 15500,
-            "createdAt": 1781357367599,
-            "lastEventAt": 1781364087599
+            "createdAt": 1781359403000,
+            "lastEventAt": 1781366123000
           }
         ],
         "pendingCount": 2

@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Atualiza o email do cliente João para joao.novo@email.com.",
   "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem. Exemplo: \"crie um cliente chamado João para joao com telefone 11999999999\"",
-  "durationMs": 6203,
+  "durationMs": 7364,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e atende ao critério esperado.",
+  "llmJudgeReasoning": "Resposta correta e atende ao critério de identificação do cliente.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -95,7 +95,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722706070172,
+            "createdAt": 1722708153161,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -111,14 +111,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760290070172
+            "createdAt": 1760292153161
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754760470172,
+            "createdAt": 1754762553161,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -129,7 +129,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735147670172,
+            "createdAt": 1735149753161,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

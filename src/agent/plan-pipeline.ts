@@ -14,7 +14,7 @@ import {
   applyReactivationCampaignPlanFromPrompt,
   applyVipGroupCouponPlanFromPrompt,
 } from "./coupon-plan.js";
-import { applyIfoodPendingPlanFromPrompt } from "./ifood-plan.js";
+import { applyIfoodConfirmPlanFromPrompt, applyIfoodPendingPlanFromPrompt } from "./ifood-plan.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
 import { applyDestructiveFlags } from "./plan-safety.js";
 import {
@@ -68,6 +68,7 @@ const PLAN_RESULT_AUGMENTERS: PlanResultAugmenter[] = [
   bindPlanResultAugmenter(applyReactivationCampaignPlanFromPrompt),
   bindPlanResultAugmenter(applyVipGroupCouponPlanFromPrompt),
   bindPlanResultAugmenter(applyCouponInstancesPlanFromPrompt),
+  bindPlanResultAugmenter(applyIfoodConfirmPlanFromPrompt),
   bindPlanResultAugmenter(applyIfoodPendingPlanFromPrompt),
   bindPlanResultAugmenter(applyAnalyticsNoShowPlanFromPrompt),
   bindPlanResultAugmenter(applyStoreFeaturesPlanFromPrompt),

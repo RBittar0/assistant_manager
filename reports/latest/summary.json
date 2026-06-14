@@ -1,10 +1,10 @@
 {
-  "runId": "2026-06-14T17-12-25-070Z",
-  "startedAt": "2026-06-14T17:12:25.072Z",
-  "finishedAt": "2026-06-14T17:32:06.155Z",
-  "durationMs": 1181083,
+  "runId": "2026-06-14T17-55-58-084Z",
+  "startedAt": "2026-06-14T17:55:58.086Z",
+  "finishedAt": "2026-06-14T18:05:25.192Z",
+  "durationMs": 567106,
   "config": {
-    "trialsPerCase": 7,
+    "trialsPerCase": 3,
     "caseIds": [
       "reservations-tonight",
       "reschedule-joao",
@@ -30,187 +30,203 @@
       "ifood-pending-orders",
       "store-integrations-active",
       "analytics-no-show-rate",
-      "ifood-last-order-details"
+      "ifood-last-order-details",
+      "ifood-confirm-last-pending",
+      "ifood-confirm-sofia"
     ],
     "withLlmJudge": true,
     "resetBeforeEachTrial": true
   },
   "overallPassRate": 1,
-  "totalPasses": 175,
+  "totalPasses": 81,
   "totalFails": 0,
   "byCase": [
     {
       "caseId": "reservations-tonight",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "reschedule-joao",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "top-spenders-no-coupon",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "reactivation-campaign",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "menu-remove-dish",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "ambiguous-request",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "rafael-create-client-reservation",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "rafael-reschedule-confirm",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "store-hours-today",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "delivery-orders-yesterday",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "varanda-saturday-8pm",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "top5-spenders-coupons",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "update-email-by-phone",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "cancel-vanessa-tonight",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "vip-birthday-coupon",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "pause-delivery-2h",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "ana-costa-booking",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "confirm-joao-ambiguous",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "cancel-joao-ambiguous",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "joao-email-ambiguous",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "joao-booking-ambiguous",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "ifood-pending-orders",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "store-integrations-active",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "analytics-no-show-rate",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     },
     {
       "caseId": "ifood-last-order-details",
-      "trials": 7,
-      "passes": 7,
+      "trials": 3,
+      "passes": 3,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ifood-confirm-last-pending",
+      "trials": 3,
+      "passes": 3,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ifood-confirm-sofia",
+      "trials": 3,
+      "passes": 3,
       "fails": 0,
       "passRate": 1
     }

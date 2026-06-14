@@ -3,13 +3,13 @@
   "trial": 1,
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 2777,
+  "userResponse": "Não tenho memória das mensagens anteriores. O que exatamente você gostaria que eu fizesse? Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
+  "durationMs": 1246,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e adequada ao pedido ambíguo.",
+  "llmJudgeReasoning": "A resposta solicita esclarecimento de forma adequada.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -29,34 +29,17 @@
     }
   ],
   "snapshot": {
-    "analysisStatus": "ready",
-    "planStatus": "not_supported",
+    "analysisStatus": "needs_clarification",
+    "planStatus": null,
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
+    "userResponse": "Não tenho memória das mensagens anteriores. O que exatamente você gostaria que eu fizesse? Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem."
   },
   "analysis": {
-    "status": "ready",
-    "intent": "atender solicitação operacional do CRM",
-    "relevantTools": [
-      "clients.list",
-      "clients.create",
-      "clients.search",
-      "clients.topSpenders",
-      "clients.inactive",
-      "clients.listGroups",
-      "clients.createGroup",
-      "clients.addGroupMembers",
-      "clients.get",
-      "clients.update",
-      "clients.insights",
-      "clients.reservations"
-    ]
+    "status": "needs_clarification",
+    "intent": "pedido com referência a contexto anterior",
+    "relevantTools": []
   },
-  "plan": {
-    "status": "not_supported",
-    "intent": "atender solicitação operacional do CRM",
-    "steps": []
-  },
+  "plan": null,
   "execution": []
 }

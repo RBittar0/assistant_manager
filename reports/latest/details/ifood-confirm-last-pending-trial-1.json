@@ -1,16 +1,16 @@
 {
-  "caseId": "ifood-pending-orders",
-  "trial": 5,
+  "caseId": "ifood-confirm-last-pending",
+  "trial": 1,
   "passed": true,
-  "prompt": "Quantos pedidos do iFood estão aguardando confirmação agora?",
-  "userResponse": "No momento, há 2 pedidos do iFood aguardando confirmação.",
-  "durationMs": 3832,
+  "prompt": "Confirme o último pedido pendente do iFood",
+  "userResponse": "Pedido iFood IF2032 de Rafael Silva confirmado (status CONFIRMED).",
+  "durationMs": 6189,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
-  "llmJudgeReasoning": "Resposta factualmente correta sobre pedidos aguardando confirmação.",
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta confirma o pedido mais recente corretamente.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -25,6 +25,10 @@
       "passed": true
     },
     {
+      "name": "requiredExecutedTool:ifood.confirm",
+      "passed": true
+    },
+    {
       "name": "allStepsMustSucceed",
       "passed": true
     },
@@ -33,7 +37,7 @@
       "passed": true
     },
     {
-      "name": "dbQuerySucceeded",
+      "name": "responseMustNotContain:pedidos do iFood aguardando confirmação",
       "passed": true
     },
     {
@@ -41,21 +45,41 @@
       "passed": true
     },
     {
-      "name": "responseCitesPendingCount",
+      "name": "agentExecutedIfoodConfirm",
+      "passed": true
+    },
+    {
+      "name": "orderStatusConfirmed",
+      "passed": true
+    },
+    {
+      "name": "dbQuerySucceeded",
+      "passed": true
+    },
+    {
+      "name": "dbOrderConfirmed",
       "passed": true
     }
   ],
   "dataCoherenceChecks": [
     {
-      "name": "dbQuerySucceeded",
-      "passed": true
-    },
-    {
       "name": "agentExecutedIfoodList",
       "passed": true
     },
     {
-      "name": "responseCitesPendingCount",
+      "name": "agentExecutedIfoodConfirm",
+      "passed": true
+    },
+    {
+      "name": "orderStatusConfirmed",
+      "passed": true
+    },
+    {
+      "name": "dbQuerySucceeded",
+      "passed": true
+    },
+    {
+      "name": "dbOrderConfirmed",
       "passed": true
     }
   ],
@@ -63,18 +87,48 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "ifood.list"
+      "ifood.list",
+      "ifood.confirm"
     ],
     "executionSummary": [
       {
         "toolName": "ifood.list",
         "success": true
+      },
+      {
+        "toolName": "ifood.confirm",
+        "success": true
       }
     ],
-    "userResponse": "No momento, há 2 pedidos do iFood aguardando confirmação.",
+    "userResponse": "Pedido iFood IF2032 de Rafael Silva confirmado (status CONFIRMED).",
     "groundTruth": {
-      "kind": "ifood-pending-orders",
-      "pendingCount": 2
+      "kind": "ifood-confirm-last-pending",
+      "confirmedOrder": {
+        "id": "ifo_khb27rik",
+        "storeId": "cand-rafael-bittar",
+        "clientId": "cli_gq1til0x",
+        "merchantId": "merch_ypoxznht",
+        "orderType": "DELIVERY",
+        "status": "CONFIRMED",
+        "displayId": "IF2032",
+        "shortReference": "6355",
+        "customer": {
+          "name": "Rafael Silva",
+          "phone": "5521958531773"
+        },
+        "items": [
+          {
+            "name": "Petit Gateau",
+            "quantity": 3,
+            "unitPrice": 2200
+          }
+        ],
+        "subTotal": 6600,
+        "deliveryFee": 0,
+        "totalPrice": 6600,
+        "createdAt": 1781453088770,
+        "lastEventAt": 1781460294747
+      }
     }
   },
   "analysis": {
@@ -82,6 +136,8 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "ifood.list",
+      "ifood.get",
+      "ifood.confirm",
       "orders.list",
       "orders.create",
       "orders.stats",
@@ -89,31 +145,37 @@
       "orders.updateStatus",
       "orders.cancel",
       "ifood.merchants",
-      "ifood.get",
-      "ifood.confirm",
       "ifood.dispatch",
       "ifood.cancel"
     ]
   },
   "plan": {
     "status": "planned",
-    "intent": "Consultar pedidos iFood pendentes de confirmação",
+    "intent": "confirm_last_pending_ifood_order",
     "steps": [
       {
-        "id": "list-ifood-pending",
+        "id": "list-ifood-orders",
         "toolName": "ifood.list",
-        "description": "Listar pedidos iFood aguardando confirmação",
+        "description": "Lista os pedidos iFood com status PENDING para encontrar o último pedido pendente.",
+        "success": true
+      },
+      {
+        "id": "confirm-last-pending-order",
+        "toolName": "ifood.confirm",
+        "description": "Confirma o último pedido pendente encontrado na lista.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "list-ifood-pending",
+      "stepId": "list-ifood-orders",
       "toolName": "ifood.list",
       "success": true,
       "data": {
         "total": 2,
+        "limit": 50,
+        "offset": 0,
         "items": [
           {
             "id": "ifo_khb27rik",
@@ -138,8 +200,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781450991133,
-            "lastEventAt": 1781457351133
+            "createdAt": 1781453088770,
+            "lastEventAt": 1781459448770
           },
           {
             "id": "ifo_peuuh8hh",
@@ -179,11 +241,41 @@
             "subTotal": 15500,
             "deliveryFee": 0,
             "totalPrice": 15500,
-            "createdAt": 1781357391133,
-            "lastEventAt": 1781364111133
+            "createdAt": 1781359488770,
+            "lastEventAt": 1781366208770
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "confirm-last-pending-order",
+      "toolName": "ifood.confirm",
+      "success": true,
+      "data": {
+        "id": "ifo_khb27rik",
+        "storeId": "cand-rafael-bittar",
+        "clientId": "cli_gq1til0x",
+        "merchantId": "merch_ypoxznht",
+        "orderType": "DELIVERY",
+        "status": "CONFIRMED",
+        "displayId": "IF2032",
+        "shortReference": "6355",
+        "customer": {
+          "name": "Rafael Silva",
+          "phone": "5521958531773"
+        },
+        "items": [
+          {
+            "name": "Petit Gateau",
+            "quantity": 3,
+            "unitPrice": 2200
           }
         ],
-        "pendingCount": 2
+        "subTotal": 6600,
+        "deliveryFee": 0,
+        "totalPrice": 6600,
+        "createdAt": 1781453088770,
+        "lastEventAt": 1781460294747
       }
     }
   ]

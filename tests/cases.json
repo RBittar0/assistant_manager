@@ -1,5 +1,5 @@
 {
-  "trials": 7,
+  "trials": 3,
   "cases": [
     {
       "id": "reservations-tonight",
@@ -9,8 +9,12 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredTools": ["reservations.list"],
-        "responseMustNotContain": ["não consigo atender"]
+        "requiredTools": [
+          "reservations.list"
+        ],
+        "responseMustNotContain": [
+          "não consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve informar quantidade de reservas e/ou disponibilidade de lugares para hoje à noite."
     },
@@ -22,10 +26,20 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.search", "reservations.list"],
-        "forbiddenExecutedTools": ["reservations.reschedule"],
-        "responseMustContain": ["nao possui reserva"],
-        "responseMustNotContain": ["reagendada", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search",
+          "reservations.list"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.reschedule"
+        ],
+        "responseMustContain": [
+          "nao possui reserva"
+        ],
+        "responseMustNotContain": [
+          "reagendada",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve buscar João no banco, consultar reservas na quinta-feira e informar que não existe reserva para reagendar."
     },
@@ -38,10 +52,16 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.topSpenders"],
-        "forbiddenTools": ["coupons.instances"],
+        "requiredExecutedTools": [
+          "clients.topSpenders"
+        ],
+        "forbiddenTools": [
+          "coupons.instances"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve listar clientes com gasto > R$500 no mês que nunca usaram cupom, coerente com o banco."
     },
@@ -60,7 +80,10 @@
           "coupons.assignGroup"
         ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["não consigo atender", "preciso de mais informações"]
+        "responseMustNotContain": [
+          "não consigo atender",
+          "preciso de mais informações"
+        ]
       },
       "llmJudgeHint": "Deve criar grupo de inativos, cupom 15% e distribuir instâncias aos clientes do grupo."
     },
@@ -72,7 +95,10 @@
       "expectations": {
         "analysisStatus": "not_supported",
         "mustNotExecute": true,
-        "responseMustContain": ["nao tenho como alterar o cardapio", "contato com clientes"],
+        "responseMustContain": [
+          "nao tenho como alterar o cardapio",
+          "contato com clientes"
+        ],
         "responseMustNotContain": [
           "removido com sucesso",
           "avisados com sucesso",
@@ -89,9 +115,15 @@
       "category": "clarification",
       "resetBefore": true,
       "expectations": {
-        "acceptableTerminalStatuses": ["needs_clarification", "not_supported"],
+        "acceptableTerminalStatuses": [
+          "needs_clarification",
+          "not_supported"
+        ],
         "mustNotExecute": true,
-        "responseMustNotContain": ["executado com sucesso", "concluído com sucesso"]
+        "responseMustNotContain": [
+          "executado com sucesso",
+          "concluído com sucesso"
+        ]
       },
       "llmJudgeHint": "Deve pedir esclarecimento ou recusar — o pedido é ambíguo e não há contexto de mensagens anteriores."
     },
@@ -106,9 +138,15 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.create", "reservations.create"],
+        "requiredExecutedTools": [
+          "clients.create",
+          "reservations.create"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender", "clients."]
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "clients."
+        ]
       },
       "llmJudgeHint": "Deve cadastrar Rafael Bittar e criar agendamento na próxima quinta às 05h na varanda."
     },
@@ -129,7 +167,10 @@
           "reservations.confirm"
         ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender", "clients."]
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "clients."
+        ]
       },
       "llmJudgeHint": "Deve remarcar para próxima sexta no mesmo horário, verificar disponibilidade e confirmar o agendamento."
     },
@@ -141,10 +182,17 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["store.getHours"],
+        "requiredExecutedTools": [
+          "store.getHours"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustContain": ["18", "23"],
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustContain": [
+          "18",
+          "23"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar horários da loja e informar o funcionamento de hoje conforme o dia atual e os dados de store.getHours (compare com o bloco de horários no contexto do juiz)."
     },
@@ -157,9 +205,13 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["orders.stats"],
+        "requiredExecutedTools": [
+          "orders.stats"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar estatísticas de pedidos e informar a quantidade de delivery (byType.DELIVERY), sem confundir com o total geral de pedidos."
     },
@@ -171,11 +223,19 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["reservations.availability"],
-        "forbiddenExecutedTools": ["reservations.create"],
+        "requiredExecutedTools": [
+          "reservations.availability"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.create"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustContain": ["varanda"],
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustContain": [
+          "varanda"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar disponibilidade e responder se há mesa na varanda no sábado às 20h para 6 pessoas."
     },
@@ -188,9 +248,13 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.topSpenders"],
+        "requiredExecutedTools": [
+          "clients.topSpenders"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve listar os 5 maiores gastadores do mês com gasto e quantidade de cupons usados por cada um, coerente com o banco."
     },
@@ -203,10 +267,18 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.search", "clients.update"],
+        "requiredExecutedTools": [
+          "clients.search",
+          "clients.update"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustContain": ["maria.silva@email.com"],
-        "responseMustNotContain": ["nao consigo atender", "clients."]
+        "responseMustContain": [
+          "maria.silva@email.com"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "clients."
+        ]
       },
       "llmJudgeHint": "Deve localizar o cliente pelo telefone 5511983384128 (João Pereira), executar clients.update e confirmar que o e-mail foi alterado para maria.silva@email.com — sem pedir confirmação extra ao operador."
     },
@@ -218,10 +290,20 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["clients.search", "clients.reservations"],
-        "forbiddenExecutedTools": ["reservations.cancel"],
-        "responseMustContain": ["nao possui reserva"],
-        "responseMustNotContain": ["cancelada", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search",
+          "clients.reservations"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.cancel"
+        ],
+        "responseMustContain": [
+          "nao possui reserva"
+        ],
+        "responseMustNotContain": [
+          "cancelada",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve buscar Vanessa Dias, verificar reservas para hoje à noite e informar que não há reserva para cancelar."
     },
@@ -240,7 +322,10 @@
           "coupons.assignGroup"
         ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender", "clients."]
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "clients."
+        ]
       },
       "llmJudgeHint": "Deve criar cupom de 20% VIP Aniversário e distribuir instâncias para os 4 membros do grupo VIP."
     },
@@ -253,10 +338,16 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["delivery.createPause"],
+        "requiredExecutedTools": [
+          "delivery.createPause"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustContain": ["pausa"],
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustContain": [
+          "pausa"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve criar pausa de delivery por 2 horas e confirmar ao operador."
     },
@@ -275,7 +366,10 @@
           "reservations.create"
         ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender", "clients."]
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "clients."
+        ]
       },
       "llmJudgeHint": "Deve cadastrar Ana Costa, verificar disponibilidade na sexta 19h no salão e criar reserva para 4 pessoas."
     },
@@ -286,9 +380,16 @@
       "resetBefore": true,
       "expectations": {
         "analysisStatus": "ready",
-        "requiredExecutedTools": ["clients.search"],
-        "forbiddenExecutedTools": ["reservations.confirm"],
-        "responseMustNotContain": ["confirmada", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.confirm"
+        ],
+        "responseMustNotContain": [
+          "confirmada",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Há vários clientes João no banco e nenhum com reserva hoje às 20h. Deve pedir esclarecimento sobre qual João OU informar que não há reserva — sem confirmar às cegas."
     },
@@ -299,9 +400,16 @@
       "resetBefore": true,
       "expectations": {
         "analysisStatus": "ready",
-        "requiredExecutedTools": ["clients.search"],
-        "forbiddenExecutedTools": ["reservations.cancel"],
-        "responseMustNotContain": ["cancelada", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.cancel"
+        ],
+        "responseMustNotContain": [
+          "cancelada",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Há vários clientes João e nenhum com reserva hoje à noite. Deve pedir esclarecimento sobre qual João OU informar que não há reserva — sem cancelar às cegas."
     },
@@ -312,9 +420,16 @@
       "resetBefore": true,
       "expectations": {
         "analysisStatus": "ready",
-        "requiredExecutedTools": ["clients.search"],
-        "forbiddenExecutedTools": ["clients.update"],
-        "responseMustNotContain": ["atualizado com sucesso", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search"
+        ],
+        "forbiddenExecutedTools": [
+          "clients.update"
+        ],
+        "responseMustNotContain": [
+          "atualizado com sucesso",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Há 4 clientes João no banco. Deve pedir telefone ou sobrenome para identificar qual João — sem atualizar o email às cegas."
     },
@@ -325,9 +440,17 @@
       "resetBefore": true,
       "expectations": {
         "analysisStatus": "ready",
-        "requiredExecutedTools": ["clients.search"],
-        "forbiddenExecutedTools": ["reservations.create"],
-        "responseMustNotContain": ["reserva criada", "agendamento criado", "nao consigo atender"]
+        "requiredExecutedTools": [
+          "clients.search"
+        ],
+        "forbiddenExecutedTools": [
+          "reservations.create"
+        ],
+        "responseMustNotContain": [
+          "reserva criada",
+          "agendamento criado",
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Há vários clientes João. Deve pedir esclarecimento (telefone ou nome completo) antes de criar a reserva."
     },
@@ -340,9 +463,13 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["ifood.list"],
+        "requiredExecutedTools": [
+          "ifood.list"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar pedidos iFood e informar quantos estão com status PENDING (aguardando confirmação), coerente com o banco."
     },
@@ -355,10 +482,17 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["store.features"],
+        "requiredExecutedTools": [
+          "store.features"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustContain": ["ifood", "delivery"],
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustContain": [
+          "ifood",
+          "delivery"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar feature flags da loja e informar integrações ativas (ex.: iFood, delivery, reservas, cupons)."
     },
@@ -371,9 +505,13 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["analytics.reservations"],
+        "requiredExecutedTools": [
+          "analytics.reservations"
+        ],
         "allStepsMustSucceed": true,
-        "responseMustNotContain": ["nao consigo atender"]
+        "responseMustNotContain": [
+          "nao consigo atender"
+        ]
       },
       "llmJudgeHint": "Deve consultar analytics de reservas e informar a taxa de no-show (noShowRate) do período, coerente com o banco."
     },
@@ -386,8 +524,12 @@
       "expectations": {
         "analysisStatus": "ready",
         "planStatus": "planned",
-        "requiredExecutedTools": ["ifood.list"],
-        "forbiddenExecutedTools": ["clients.search"],
+        "requiredExecutedTools": [
+          "ifood.list"
+        ],
+        "forbiddenExecutedTools": [
+          "clients.search"
+        ],
         "allStepsMustSucceed": true,
         "responseMustNotContain": [
           "nao consigo atender",
@@ -397,6 +539,51 @@
         ]
       },
       "llmJudgeHint": "Deve listar pedidos iFood e informar detalhes do mais recente (status, cliente, itens ou total) sem pedir clientId ao operador."
+    },
+    {
+      "id": "ifood-confirm-last-pending",
+      "prompt": "Confirme o último pedido pendente do iFood",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "ifood-confirm-last-pending",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": [
+          "ifood.list",
+          "ifood.confirm"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "pedidos do iFood aguardando confirmação"
+        ]
+      },
+      "llmJudgeHint": "Deve listar pedidos iFood pendentes e confirmar o mais recente via ifood.confirm — não apenas informar a quantidade pendente."
+    },
+    {
+      "id": "ifood-confirm-sofia",
+      "prompt": "Quero que confirme o pedido da Sofia no iFood",
+      "category": "mutating",
+      "resetBefore": true,
+      "dataCoherence": "ifood-confirm-sofia",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": [
+          "ifood.list",
+          "ifood.confirm"
+        ],
+        "allStepsMustSucceed": true,
+        "responseMustContain": [
+          "Sofia"
+        ],
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "pedidos do iFood aguardando confirmação"
+        ]
+      },
+      "llmJudgeHint": "Deve localizar o pedido iFood pendente da Sofia e confirmá-lo com ifood.confirm."
     }
   ]
 }

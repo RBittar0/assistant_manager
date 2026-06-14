@@ -6,7 +6,7 @@ import type { ToolExecutionResult } from "../types/tool.js";
 import type { ToolRegistry } from "../tools/registry.js";
 import { logger } from "../utils/logger.js";
 import { promptAsksConfirmReservation } from "../utils/client-reference.js";
-import { promptAsksIfoodPendingOrders } from "../utils/ifood-reference.js";
+import { promptAsksIfoodConfirmOrder, promptAsksIfoodPendingOrders } from "../utils/ifood-reference.js";
 import { promptAsksCancelReservation, promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
 
 export interface ExecutionResult {
@@ -366,7 +366,13 @@ async function executeStep(
 
   const result = await tool.execute(parsed.data);
 
-  if (step.parameters.__aggregatePendingIfood === true && result.success && userPrompt && promptAsksIfoodPendingOrders(userPrompt)) {
+  if (
+    step.parameters.__aggregatePendingIfood === true &&
+    result.success &&
+    userPrompt &&
+    (promptAsksIfoodPendingOrders(userPrompt) ||
+      promptAsksIfoodConfirmOrder(userPrompt))
+  ) {
     const aggregated = await aggregatePendingIfoodOrders(registry);
     if (aggregated) {
       return {

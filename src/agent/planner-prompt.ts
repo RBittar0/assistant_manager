@@ -75,9 +75,10 @@ const PLANNER_RULES = `Regras de planejamento:
 21. Cancelar reserva de cliente: clients.search → clients.reservations (ou reservations.list) → reservations.cancel se existir reserva.
 22. Pedidos iFood: use ifood.list e ifood.get — NÃO clients.search. "Último pedido" / "detalhes do pedido iFood" → ifood.list → ifood.get com id via parameterBindings (items[0].id do mais recente). ifood.list já traz detalhes suficientes se ifood.get falhar.
 23. Pedidos iFood pendentes de confirmação: ifood.list com filtro status=PENDING ou contagem de items com status PENDING.
-24. Bindings SEMPRE em parameterBindings (não em parameters): ex. parameterBindings: { id: "{{steps.list-ifood.data.items[0].id}}" }.
-25. Sem memória entre mensagens — só needs_clarification se o pedido referir "aquilo de antes" sem dados concretos.
-26. Atualizar e-mail/dados do cliente: clients.search(phone ou name do pedido) → clients.update com id via binding e novo email literal. Se o operador disse "atualiza pra mim", execute — NÃO peça confirmação extra no plano nem pare só na busca.`;
+24. Confirmar pedido iFood: ifood.list (PENDING) → ifood.confirm — NÃO confundir com reservations.confirm nem responder só a contagem quando o operador pede "confirme o pedido".
+25. Bindings SEMPRE em parameterBindings (não em parameters): ex. parameterBindings: { id: "{{steps.list-ifood.data.items[0].id}}" }.
+26. Sem memória entre mensagens — needs_clarification se o pedido referir "aquilo que combinamos", "o que pedi ontem", "com o telefone que passei" ou similar sem dados concretos neste turno.
+27. Atualizar e-mail/dados do cliente: clients.search(phone ou name do pedido) → clients.update com id via binding e novo email literal. Se o operador disse "atualiza pra mim", execute — NÃO peça confirmação extra no plano nem pare só na busca.`;
 
 export interface PlannerPromptInput {
   userPrompt: string;
