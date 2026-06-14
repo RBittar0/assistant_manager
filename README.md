@@ -1,160 +1,158 @@
 # Dionísio Assistant
 
-Agente assistente interno para o CRM Dionísio. Recebe comandos em linguagem natural, analisa viabilidade e ambiguidade, e executa operações via API mockada por meio de tools e services.
+Agente assistente para o CRM Dionísio. Você conversa em linguagem natural no terminal; o agente planeja e executa operações na API (reservas, clientes, cupons, iFood, etc.) e responde como um copiloto interno.
 
-## Requisitos
+O jeito principal de testar é o **chat interativo** (`npm run chat`).
 
-- Node.js 20+
-- npm
+---
 
-## Setup
+## O que você precisa antes de começar
 
-1. Clone o repositório e instale dependências:
+- **Node.js 20+** — confira com `node -v`
+- **npm** — confira com `npm -v`
+
+As chaves de API (Dionísio e OpenRouter) **já vêm configuradas** no arquivo `.env` dentro do zip — não é preciso criar conta nem preencher variáveis para testar.
+
+---
+
+## Do zip até o chat funcionando
+
+### 1. Extrair o arquivo
+
+Descompacte `dionisio_manager.zip` onde preferir.
+
+**macOS / Linux:**
+
+```bash
+unzip dionisio_manager.zip
+```
+
+**Windows:** clique com o botão direito no zip → “Extrair tudo”, ou use o Explorer.
+
+Você deve ficar com uma pasta chamada `dionisio_manager` contendo `package.json`, `.env`, `src/`, `docs/`, etc.
+
+### 2. Entrar na pasta do projeto
+
+```bash
+cd dionisio_manager
+```
+
+Todos os comandos abaixo são executados **dentro desta pasta**.
+
+### 3. Instalar dependências
 
 ```bash
 npm install
 ```
 
-2. Copie as variáveis de ambiente:
+Aguarde terminar (cria a pasta `node_modules/`). Só precisa fazer isso uma vez por máquina, ou de novo após atualizar o projeto.
+
+### 4. Variáveis de ambiente (já inclusas)
+
+O zip já traz um `.env` pronto para uso. Após extrair, confira que o arquivo `.env` está na raiz de `dionisio_manager` (ao lado de `package.json`).
+
+Não é necessário copiar `.env.example` nem editar nada — basta seguir para o passo 5.
+
+> O `.env.example` existe só como referência da estrutura das variáveis, caso você precise recriar o arquivo manualmente.
+
+### 5. Iniciar o chat
 
 ```bash
-cp .env.example .env
-```
-
-3. Preencha `.env` com suas chaves:
-
-```env
-DIONISIO_API_BASE_URL=https://dionisio-crm.web.app/api/case-mock
-DIONISIO_API_KEY=sua-chave
-OPENROUTER_API_KEY=sua-chave-openrouter
-OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
-NODE_ENV=development
-```
-
-> O OpenRouter é opcional nesta etapa. Sem ele, a análise inicial usa regras locais.
-
-## Execução
-
-```bash
-# desenvolvimento (análise inicial com prompt de exemplo)
-npm run dev
-
-# prompt customizado
-npm run dev -- "Quantas reservas temos para hoje à noite?"
-
-# typecheck
-npm run typecheck
-
-# build
-npm run build
-npm start
-```
-
-## Arquitetura
-
-```txt
-User Prompt
-  ↓
-Request Analyzer (ambiguidade, viabilidade, operações destrutivas)
-  ↓
-Planner (próxima etapa)
-  ↓
-Executor (próxima etapa)
-  ↓
-Response Builder
-```
-
-Toda chamada HTTP à API passa por `DionisioClient`. Tools nunca usam `fetch` diretamente.
-
-## Estrutura
-
-```txt
-src/
-  agent/                    # orquestração, planejamento e execução
-  api/
-    dionisio-client.ts      # HTTP centralizado
-    services/               # por domínio (clients, reservations, ...)
-  llm/                      # cliente OpenRouter
-  safety/                   # análise inicial e guardas de segurança
-  tools/
-    definitions/            # tools por domínio
-    factory.ts              # wrapper tool → service
-    registry.ts
-  types/
-  utils/
-scripts/
-  generate-integration.mjs    # gera services/tools do openapi.json
-```
-
-## Integração com a API
-
-Todas as 61 operações do Swagger estão integradas, organizadas por domínio:
-
-```txt
-src/api/services/<domínio>/     # chamadas HTTP (1 método ≈ 1 operationId)
-src/tools/definitions/<domínio>/ # tools expostas ao agente
-```
-
-Fluxo interno: **Tool → Service → DionisioClient → API**
-
-Teste rápido de integração:
-
-```bash
-npm run dev -- --test-api
-```
-
-Regenerar services/tools a partir do OpenAPI:
-
-```bash
-node scripts/generate-integration.mjs
-```
-
-## Pipeline do agente
-
-```txt
-Prompt
-  → Análise Prévia (filtro grosseiro — não é uma tool)
-  → Planner (viabilidade fina + steps + bindings)
-  → Consenso (3 validações LLM para operações destrutivas)
-  → Executor
-  → Resposta ao operador (input + plano + resultados)
-```
-
-### Dois terminais simultâneos
-
-Abra **dois terminais** ao mesmo tempo:
-
-| Terminal | Comando | Função |
-|----------|---------|--------|
-| **1 — Chat** | `npm run chat` | Input do operador + respostas (`user:` / `assistant_manager:`) |
-| **2 — Logs** | `npm run logs` | Acompanha em tempo real análise, plano, consenso e execução |
-
-Os logs técnicos do chat vão para `.dionisio/agent.log` e aparecem no terminal 2.
-
-```bash
-# Terminal 1
 npm run chat
-
-# Terminal 2 (em paralelo)
-npm run logs
 ```
 
-Para um pedido único com tudo no mesmo terminal (como antes):
+Você verá uma mensagem de boas-vindas e o prompt `user:`. Digite seu pedido e pressione Enter. A resposta aparece como `assistant_manager:`.
+
+Para sair:
+
+```text
+sair
+```
+
+(ou `exit` / `quit`)
+
+---
+
+## Como usar o chat
+
+Cada mensagem é **independente** — o agente não lembra o que foi dito antes. Inclua no pedido tudo que for necessário (nome do cliente, data, telefone, etc.).
+
+**Exemplos para testar:**
+
+```text
+Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
+```
+
+```text
+Qual o horário de funcionamento do restaurante hoje?
+```
+
+```text
+Confirma a reserva do João de hoje às 20h.
+```
+
+```text
+O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
+```
+
+A primeira resposta pode levar alguns segundos (análise, plano, chamadas à API e LLM).
+
+Se quiser **resetar o banco mock** antes de testar ações que alteram dados (cupons, reservas, etc.), abra **outro** terminal na mesma pasta e rode:
 
 ```bash
-npm run dev -- "Liste os cupons"
-npm run dev -- --plan-only "Liste os cupons"
+npm run reset
 ```
 
-Tools expõem metadados enriquecidos (`inputFields`, `outputFields`, `outputSummary`) para o planner.
+Depois continue no chat normalmente.
 
-## Limitações atuais
+---
 
-- Planner via LLM requer `OPENROUTER_MODEL` no `.env` (fallback em regras para alguns fluxos)
-- Bindings entre steps (`parameterBindings`) suportados no executor
+## Se algo der errado
 
-## Documentação
+| Sintoma | O que verificar |
+|---------|-----------------|
+| Erro ao iniciar o chat | Node 20+? Rodou `npm install` na pasta certa? |
+| Arquivo `.env` não encontrado | Extraiu o zip completo? Deve estar em `dionisio_manager/.env` |
+| “API key” / 401 | Conteúdo do `.env` intacto após extração |
+| Respostas vazias ou erro de LLM | Variáveis `OPENROUTER_*` presentes no `.env` |
 
-- [Requisitos](docs/REQUIREMENTS.md)
-- [Contexto do case](docs/CASE_CONTEXT.md)
-- [API Endpoints](docs/API_ENDPOINTS.md) (em construção)
+Conferir se o TypeScript compila (opcional):
+
+```bash
+npm run typecheck
+```
+
+---
+
+## Outros modos (opcional)
+
+**Um único pedido com trace completo** (análise, plano e execução no mesmo terminal — útil para debug):
+
+```bash
+npm run dev -- "Quantas reservas temos pra hoje à noite?"
+```
+
+**Suite automatizada de testes** (casos em `tests/cases.json`):
+
+```bash
+npm run eval:list
+npm run eval:quick -- --cases store-hours-today --trials 1
+```
+
+---
+
+## Documentação do case
+
+| Arquivo | Conteúdo |
+|---------|----------|
+| [docs/DESIGN.md](docs/DESIGN.md) | Decisões de arquitetura e trade-offs |
+| [docs/CASE_CONTEXT.md](docs/CASE_CONTEXT.md) | Enunciado completo do desafio |
+| [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) | Endpoints da API mock |
+
+---
+
+## Resumo em uma linha
+
+```bash
+unzip dionisio_manager.zip && cd dionisio_manager && npm install && npm run chat
+```
