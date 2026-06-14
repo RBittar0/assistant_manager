@@ -2,6 +2,8 @@
 
 Agente assistente para o CRM Dionísio. Você conversa em linguagem natural no terminal; o agente planeja e executa operações na API (reservas, clientes, cupons, iFood, etc.) e responde como um copiloto interno.
 
+Repositório: **https://github.com/RBittar0/assistant_manager**
+
 O jeito principal de testar é o **chat interativo** (`npm run chat`).
 
 ---
@@ -10,36 +12,30 @@ O jeito principal de testar é o **chat interativo** (`npm run chat`).
 
 - **Node.js 20+** — confira com `node -v`
 - **npm** — confira com `npm -v`
+- **Git** — para clonar o repositório
+- Arquivo **`.env`** com as chaves de API (enviado separadamente por e-mail)
 
-As chaves de API (Dionísio e OpenRouter) **já vêm configuradas** no arquivo `.env` dentro do zip — não é preciso criar conta nem preencher variáveis para testar.
+> O `.env` **não** está no GitHub (segurança). Você recebe as chaves por e-mail e configura localmente conforme abaixo.
 
 ---
 
-## Do zip até o chat funcionando
+## Do clone até o chat funcionando
 
-### 1. Extrair o arquivo
-
-Descompacte `dionisio_manager.zip` onde preferir.
-
-**macOS / Linux:**
+### 1. Clonar o repositório
 
 ```bash
-unzip dionisio_manager.zip
+git clone git@github.com:RBittar0/assistant_manager.git
+cd assistant_manager
 ```
 
-**Windows:** clique com o botão direito no zip → “Extrair tudo”, ou use o Explorer.
-
-Você deve ficar com uma pasta chamada `dionisio_manager` contendo `package.json`, `.env`, `src/`, `docs/`, etc.
-
-### 2. Entrar na pasta do projeto
+HTTPS (se não usar SSH):
 
 ```bash
-cd dionisio_manager
+git clone https://github.com/RBittar0/assistant_manager.git
+cd assistant_manager
 ```
 
-Todos os comandos abaixo são executados **dentro desta pasta**.
-
-### 3. Instalar dependências
+### 2. Instalar dependências
 
 ```bash
 npm install
@@ -47,15 +43,65 @@ npm install
 
 Aguarde terminar (cria a pasta `node_modules/`). Só precisa fazer isso uma vez por máquina, ou de novo após atualizar o projeto.
 
-### 4. Variáveis de ambiente (já inclusas)
+### 3. Configurar variáveis de ambiente
 
-O zip já traz um `.env` pronto para uso. Após extrair, confira que o arquivo `.env` está na raiz de `dionisio_manager` (ao lado de `package.json`).
+O repositório traz apenas `.env.example` como modelo. **Crie o `.env` na raiz do projeto** (ao lado de `package.json`) de um destes jeitos:
 
-Não é necessário copiar `.env.example` nem editar nada — basta seguir para o passo 5.
+**Opção A — arquivo `.env` recebido por e-mail**
 
-> O `.env.example` existe só como referência da estrutura das variáveis, caso você precise recriar o arquivo manualmente.
+Salve o anexo na raiz do projeto como `.env`:
 
-### 5. Iniciar o chat
+```text
+assistant_manager/
+  .env          ← aqui
+  package.json
+  src/
+  ...
+```
+
+**Opção B — copiar o exemplo e preencher**
+
+```bash
+cp .env.example .env
+```
+
+Edite `.env` com os valores enviados por e-mail:
+
+```bash
+# macOS / Linux
+nano .env
+
+# ou abra no editor de sua preferência
+```
+
+Conteúdo esperado (valores reais vêm no e-mail):
+
+```env
+DIONISIO_API_BASE_URL=https://dionisio-crm.web.app/api/case-mock
+DIONISIO_API_KEY=<sua-chave-dionisio>
+
+OPENROUTER_API_KEY=<sua-chave-openrouter>
+OPENROUTER_MODEL=openai/gpt-4o-mini
+
+NODE_ENV=development
+```
+
+| Variável | Obrigatória | Uso |
+|----------|-------------|-----|
+| `DIONISIO_API_KEY` | Sim | API mock do case (autenticação) |
+| `DIONISIO_API_BASE_URL` | Não* | Padrão já aponta para o case mock |
+| `OPENROUTER_API_KEY` | Sim | Planejamento e respostas via LLM |
+| `OPENROUTER_MODEL` | Não* | Padrão: `openai/gpt-4o-mini` |
+
+\* Se omitidas, o projeto usa os defaults de `.env.example`.
+
+Confira se o arquivo ficou no lugar certo:
+
+```bash
+ls -la .env
+```
+
+### 4. Iniciar o chat
 
 ```bash
 npm run chat
@@ -112,9 +158,10 @@ Depois continue no chat normalmente.
 | Sintoma | O que verificar |
 |---------|-----------------|
 | Erro ao iniciar o chat | Node 20+? Rodou `npm install` na pasta certa? |
-| Arquivo `.env` não encontrado | Extraiu o zip completo? Deve estar em `dionisio_manager/.env` |
-| “API key” / 401 | Conteúdo do `.env` intacto após extração |
-| Respostas vazias ou erro de LLM | Variáveis `OPENROUTER_*` presentes no `.env` |
+| Arquivo `.env` não encontrado | Criou `.env` na raiz? Veja passo 3 acima |
+| “API key” / 401 | `DIONISIO_API_KEY` correta no `.env` (valores do e-mail) |
+| Respostas vazias ou erro de LLM | `OPENROUTER_API_KEY` presente e válida no `.env` |
+| `Invalid environment configuration` | Todas as variáveis obrigatórias preenchidas, sem aspas extras |
 
 Conferir se o TypeScript compila (opcional):
 
@@ -139,6 +186,10 @@ npm run eval:list
 npm run eval:quick -- --cases store-hours-today --trials 1
 ```
 
+**Roteiro de demonstração** (gravar tela do chat):
+
+Ver [docs/ROTEIRO_DEMONSTRACAO.md](docs/ROTEIRO_DEMONSTRACAO.md).
+
 ---
 
 ## Documentação do case
@@ -148,11 +199,14 @@ npm run eval:quick -- --cases store-hours-today --trials 1
 | [docs/DESIGN.md](docs/DESIGN.md) | Decisões de arquitetura e trade-offs |
 | [docs/CASE_CONTEXT.md](docs/CASE_CONTEXT.md) | Enunciado completo do desafio |
 | [docs/API_ENDPOINTS.md](docs/API_ENDPOINTS.md) | Endpoints da API mock |
+| [docs/ROTEIRO_DEMONSTRACAO.md](docs/ROTEIRO_DEMONSTRACAO.md) | Roteiro para demo em vídeo |
 
 ---
 
 ## Resumo em uma linha
 
 ```bash
-unzip dionisio_manager.zip && cd dionisio_manager && npm install && npm run chat
+git clone git@github.com:RBittar0/assistant_manager.git && cd assistant_manager && npm install && cp .env.example .env && npm run chat
 ```
+
+(Depois de colar as chaves reais no `.env`.)
