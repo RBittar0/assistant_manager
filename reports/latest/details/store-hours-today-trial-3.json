@@ -3,13 +3,13 @@
   "trial": 3,
   "passed": true,
   "prompt": "Qual o horário de funcionamento do restaurante hoje?",
-  "userResponse": "O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.",
-  "durationMs": 3801,
+  "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18h00 às 23h30.",
+  "durationMs": 3609,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 95,
-  "llmJudgeReasoning": "Resposta correta e atende ao pedido.",
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "A resposta fornece o horário correto de funcionamento para domingo.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -52,7 +52,7 @@
         "success": true
       }
     ],
-    "userResponse": "O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30."
+    "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18h00 às 23h30."
   },
   "analysis": {
     "status": "ready",
@@ -68,10 +68,10 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "getRestaurantHours",
+    "intent": "consultar_horario_funcionamento",
     "steps": [
       {
-        "id": "1",
+        "id": "step1",
         "toolName": "store.getHours",
         "description": "Consultar os horários de funcionamento do restaurante.",
         "success": true
@@ -80,7 +80,7 @@
   },
   "execution": [
     {
-      "stepId": "1",
+      "stepId": "step1",
       "toolName": "store.getHours",
       "success": true,
       "data": {

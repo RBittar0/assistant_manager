@@ -3,8 +3,8 @@
   "trial": 1,
   "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
-  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.",
-  "durationMs": 3400,
+  "userResponse": "Sim, há mesa disponível na varanda no sábado, 20/06/2026 (2026-06-20) às 20:00 para 6 pessoas.",
+  "durationMs": 3461,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
@@ -52,15 +52,15 @@
         "success": true
       }
     ],
-    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas."
+    "userResponse": "Sim, há mesa disponível na varanda no sábado, 20/06/2026 (2026-06-20) às 20:00 para 6 pessoas."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.availability",
-      "reservations.list",
       "reservations.create",
+      "reservations.list",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -86,7 +86,7 @@
       "toolName": "reservations.availability",
       "success": true,
       "data": {
-        "date": "2026-06-13",
+        "date": "2026-06-20",
         "totalCapacity": 76,
         "areas": [
           {
@@ -109,8 +109,8 @@
           {
             "time": "18:00",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 7,
+            "free": 69
           },
           {
             "time": "18:30",
@@ -151,8 +151,8 @@
           {
             "time": "21:30",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 6,
+            "free": 70
           },
           {
             "time": "22:00",

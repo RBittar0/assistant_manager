@@ -3,7 +3,7 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
-import { applyClientReservationLookupFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
+import { applyClientReservationLookupFromPrompt, applyCancelReservationPlanFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyAvailabilityCheckPlanFromPrompt, applyCreateReservationPlanFromPrompt, applyRescheduleReservationPlanFromPrompt, applyStoreWideReservationsPlanFromPrompt } from "./reservation-plan.js";
 import { applyCouponNameFromPrompt, applyCouponInstancesPlanFromPrompt, applyReactivationCampaignPlanFromPrompt, applyVipGroupCouponPlanFromPrompt } from "./coupon-plan.js";
 import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js";
@@ -73,8 +73,12 @@ function finalizePlanResult(
           applyAvailabilityCheckPlanFromPrompt(
             applyRescheduleReservationPlanFromPrompt(
               applyCreateReservationPlanFromPrompt(
-                applyConfirmReservationPlanFromPrompt(
-                  applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+                applyCancelReservationPlanFromPrompt(
+                  applyConfirmReservationPlanFromPrompt(
+                    applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+                    userPrompt,
+                    tools,
+                  ),
                   userPrompt,
                   tools,
                 ),

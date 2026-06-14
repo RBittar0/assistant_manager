@@ -3,8 +3,8 @@
   "trial": 4,
   "passed": true,
   "prompt": "O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.",
-  "userResponse": "O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.",
-  "durationMs": 6348,
+  "userResponse": "O e-mail do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição!",
+  "durationMs": 6863,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
@@ -88,7 +88,7 @@
         "success": true
       }
     ],
-    "userResponse": "O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.",
+    "userResponse": "O e-mail do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição!",
     "groundTruth": {
       "kind": "update-email-by-phone",
       "phone": "5511983384128",
@@ -98,7 +98,7 @@
         "storeId": "cand-rafael-bittar",
         "name": "João Pereira",
         "phone": "5511983384128",
-        "createdAt": 1722640648133,
+        "createdAt": 1722690894537,
         "email": "maria.silva@email.com",
         "gender": "masc",
         "birthDate": {
@@ -108,7 +108,7 @@
         "clientGroupIds": [
           "grp_inativos"
         ],
-        "updatedAt": 1781392652625
+        "updatedAt": 1781442900466
       }
     }
   },
@@ -135,22 +135,22 @@
     "intent": "update_client_email",
     "steps": [
       {
-        "id": "search-client",
+        "id": "find-client",
         "toolName": "clients.search",
         "description": "Buscar cliente pelo telefone fornecido.",
         "success": true
       },
       {
-        "id": "update-email",
+        "id": "update-client-email",
         "toolName": "clients.update",
-        "description": "Atualizar o email do cliente encontrado.",
+        "description": "Atualizar o e-mail do cliente encontrado.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "search-client",
+      "stepId": "find-client",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -161,7 +161,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722640648133,
+            "createdAt": 1722690894537,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -176,7 +176,7 @@
       }
     },
     {
-      "stepId": "update-email",
+      "stepId": "update-client-email",
       "toolName": "clients.update",
       "success": true,
       "data": {
@@ -184,7 +184,7 @@
         "storeId": "cand-rafael-bittar",
         "name": "João Pereira",
         "phone": "5511983384128",
-        "createdAt": 1722640648133,
+        "createdAt": 1722690894537,
         "email": "maria.silva@email.com",
         "gender": "masc",
         "birthDate": {
@@ -194,7 +194,7 @@
         "clientGroupIds": [
           "grp_inativos"
         ],
-        "updatedAt": 1781392652625
+        "updatedAt": 1781442900466
       }
     }
   ]

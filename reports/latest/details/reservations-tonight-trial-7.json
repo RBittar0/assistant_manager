@@ -3,13 +3,13 @@
   "trial": 7,
   "passed": true,
   "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
-  "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
-  "durationMs": 4175,
+  "userResponse": "Para hoje à noite (domingo, 14/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
+  "durationMs": 3605,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
-  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta correta sobre reservas e disponibilidade.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -45,17 +45,17 @@
         "success": true
       }
     ],
-    "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário)."
+    "userResponse": "Para hoje à noite (domingo, 14/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário)."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.list",
+      "reservations.availability",
       "clients.search",
       "clients.reservations",
       "reservations.create",
-      "reservations.availability",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -65,18 +65,18 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "Consulta operacional de reservas — 2026-06-13",
+    "intent": "Consulta operacional de reservas — 2026-06-14",
     "steps": [
       {
         "id": "list-reservations",
         "toolName": "reservations.list",
-        "description": "Listar reservas para 2026-06-13",
+        "description": "Listar reservas para 2026-06-14",
         "success": true
       },
       {
         "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consultar lugares disponíveis para 2026-06-13",
+        "description": "Consultar lugares disponíveis para 2026-06-14",
         "success": true
       }
     ]
@@ -96,7 +96,7 @@
       "toolName": "reservations.availability",
       "success": true,
       "data": {
-        "date": "2026-06-13",
+        "date": "2026-06-14",
         "totalCapacity": 76,
         "areas": [
           {

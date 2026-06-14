@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
   "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 2971,
+  "durationMs": 2512,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta recusa o pedido de forma correta e clara.",
+  "llmJudgeReasoning": "Resposta correta ao recusar o pedido ambíguo.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",

@@ -3,14 +3,14 @@
   "trial": 1,
   "passed": true,
   "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
-  "userResponse": "Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
-  "durationMs": 4838,
+  "userResponse": "A reserva para Ana Costa foi criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
+  "durationMs": 7620,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
+  "llmJudgeReasoning": "A resposta atende plenamente ao pedido com dados corretos.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -101,6 +101,7 @@
     "planTools": [
       "clients.create",
       "reservations.availability",
+      "clients.search",
       "reservations.create"
     ],
     "executionSummary": [
@@ -113,23 +114,27 @@
         "success": true
       },
       {
+        "toolName": "clients.search",
+        "success": true
+      },
+      {
         "toolName": "reservations.create",
         "success": true
       }
     ],
-    "userResponse": "Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
+    "userResponse": "A reserva para Ana Costa foi criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
     "groundTruth": {
       "kind": "ana-costa-booking",
       "friday": "2026-06-19",
       "client": {
-        "id": "cli_mqcza0bv",
+        "id": "cli_mqdt78bh",
         "name": "Ana Costa",
         "phone": "11987654321"
       },
       "reservations": [
         {
-          "id": "res_mqcza0r9",
-          "clientId": "cli_mqcza0bv",
+          "id": "res_mqdt79dw",
+          "clientId": "cli_mqdt78bh",
           "areaId": "area_salao",
           "status": "pending",
           "date": "2026-06-19",
@@ -159,24 +164,30 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "create_reservation",
+    "intent": "create_client_and_reservation",
     "steps": [
       {
         "id": "step1",
         "toolName": "clients.create",
-        "description": "Cadastrar novo cliente Ana Costa com telefone fornecido.",
+        "description": "Criar um novo cliente chamado Ana Costa com o telefone fornecido.",
         "success": true
       },
       {
         "id": "step2",
         "toolName": "reservations.availability",
-        "description": "Verificar disponibilidade de mesa na próxima sexta-feira às 19h para 4 pessoas.",
+        "description": "Verificar a disponibilidade de mesas na próxima sexta-feira às 19h para 4 pessoas.",
         "success": true
       },
       {
         "id": "step3",
+        "toolName": "clients.search",
+        "description": "Buscar o cliente Ana Costa para obter seu ID.",
+        "success": true
+      },
+      {
+        "id": "step4",
         "toolName": "reservations.create",
-        "description": "Criar reserva para Ana Costa se houver disponibilidade.",
+        "description": "Criar a reserva para Ana Costa, caso haja disponibilidade.",
         "success": true
       }
     ]
@@ -187,12 +198,12 @@
       "toolName": "clients.create",
       "success": true,
       "data": {
-        "id": "cli_mqcza0bv",
+        "id": "cli_mqdt78bh",
         "storeId": "cand-rafael-bittar",
         "name": "Ana Costa",
         "phone": "11987654321",
-        "createdAt": 1781392798507,
-        "updatedAt": 1781392798507
+        "createdAt": 1781443057373,
+        "updatedAt": 1781443057373
       }
     },
     {
@@ -223,8 +234,8 @@
           {
             "time": "18:00",
             "capacity": 76,
-            "booked": 7,
-            "free": 69
+            "booked": 0,
+            "free": 76
           },
           {
             "time": "18:30",
@@ -235,8 +246,8 @@
           {
             "time": "19:00",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 1,
+            "free": 75
           },
           {
             "time": "19:30",
@@ -247,26 +258,26 @@
           {
             "time": "20:00",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 2,
+            "free": 74
           },
           {
             "time": "20:30",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 4,
+            "free": 72
           },
           {
             "time": "21:00",
             "capacity": 76,
-            "booked": 0,
-            "free": 76
+            "booked": 1,
+            "free": 75
           },
           {
             "time": "21:30",
             "capacity": 76,
-            "booked": 6,
-            "free": 70
+            "booked": 0,
+            "free": 76
           },
           {
             "time": "22:00",
@@ -285,12 +296,30 @@
     },
     {
       "stepId": "step3",
+      "toolName": "clients.search",
+      "success": true,
+      "data": {
+        "total": 1,
+        "items": [
+          {
+            "id": "cli_mqdt78bh",
+            "storeId": "cand-rafael-bittar",
+            "name": "Ana Costa",
+            "phone": "11987654321",
+            "createdAt": 1781443057373,
+            "updatedAt": 1781443057373
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "step4",
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqcza0r9",
+        "id": "res_mqdt79dw",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqcza0bv",
+        "clientId": "cli_mqdt78bh",
         "areaId": "area_salao",
         "duration": {
           "start": 1781906400000,
@@ -302,8 +331,8 @@
           "total": 4
         },
         "status": "pending",
-        "createdAt": 1781392799061,
-        "updatedAt": 1781392799061
+        "createdAt": 1781443058756,
+        "updatedAt": 1781443058756
       }
     }
   ]

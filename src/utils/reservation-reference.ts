@@ -35,6 +35,14 @@ export function promptAsksRescheduleReservation(userPrompt: string): boolean {
   );
 }
 
+/** Cancelar reserva de cliente (ex.: "cancela a reserva da Vanessa"). */
+export function promptAsksCancelReservation(userPrompt: string): boolean {
+  return (
+    /\b(cancel\w*|desist\w*)\b/i.test(userPrompt) &&
+    /\b(reserva|reservas|agendamento|agendamentos)\b/i.test(userPrompt)
+  );
+}
+
 /** Consulta operacional da casa (ex.: "quantas reservas temos hoje"), não de um cliente. */
 export function promptAsksStoreWideReservations(userPrompt: string): boolean {
   if (

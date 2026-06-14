@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Quantos pedidos de delivery entraram ontem?",
   "userResponse": "Ontem, foram registrados 29 pedidos de delivery.",
-  "durationMs": 3063,
+  "durationMs": 2814,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e atende ao pedido.",
+  "llmJudgeReasoning": "Resposta factualmente correta sobre pedidos de delivery.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -106,24 +106,24 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "orders.stats",
+    "intent": "consultar pedidos de delivery",
     "steps": [
       {
-        "id": "step1",
+        "id": "1",
         "toolName": "orders.stats",
-        "description": "Consultar estatísticas de pedidos do dia anterior.",
+        "description": "Consultar estatísticas de pedidos de delivery do dia anterior.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "step1",
+      "stepId": "1",
       "toolName": "orders.stats",
       "success": true,
       "data": {
-        "periodStart": 1778800546036,
-        "periodEnd": 1781392546036,
+        "periodStart": 1778850793045,
+        "periodEnd": 1781442793045,
         "totalOrders": 66,
         "concludedOrders": 57,
         "revenue": 648300,

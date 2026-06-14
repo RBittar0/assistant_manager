@@ -5,7 +5,8 @@ import type { Plan } from "../types/plan.js";
 import type { ToolExecutionResult } from "../types/tool.js";
 import type { ToolRegistry } from "../tools/registry.js";
 import { logger } from "../utils/logger.js";
-import { promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
+import { promptAsksConfirmReservation } from "../utils/client-reference.js";
+import { promptAsksCancelReservation, promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
 
 export interface ExecutionResult {
   stepId: string;
@@ -59,6 +60,54 @@ function shouldSkipRescheduleDownstream(
 ): boolean {
   if (!userPrompt || !promptAsksRescheduleReservation(userPrompt)) return false;
   if (!RESCHEDULE_DOWNSTREAM_TOOLS.has(step.toolName)) return false;
+  return reservationLookupReturnedEmpty(context);
+}
+
+function shouldSkipCancelDownstream(
+  step: Plan["steps"][number],
+  userPrompt: string | undefined,
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  if (!userPrompt || !promptAsksCancelReservation(userPrompt)) return false;
+  if (step.toolName !== "reservations.cancel") return false;
+  return reservationLookupReturnedEmpty(context);
+}
+
+function clientSearchReturnedAmbiguous(
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  for (const entry of context.values()) {
+    if (
+      entry.result.success &&
+      (entry.stepId === "find-client" || entry.toolName === "clients.search")
+    ) {
+      const data = asRecord(entry.result.data);
+      const total = data?.total;
+      if (typeof total === "number" && total > 1) return true;
+      const items = asArray(data?.items);
+      if (items.length > 1) return true;
+    }
+  }
+  return false;
+}
+
+function shouldSkipConfirmDownstream(
+  step: Plan["steps"][number],
+  userPrompt: string | undefined,
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  if (!userPrompt || !promptAsksConfirmReservation(userPrompt)) return false;
+  if (step.toolName !== "reservations.confirm") return false;
+  if (clientSearchReturnedAmbiguous(context)) return true;
   return reservationLookupReturnedEmpty(context);
 }
 
@@ -149,6 +198,38 @@ async function executeStep(
       result: {
         success: false,
         error: "Ignorado: nenhuma reserva encontrada para reagendar.",
+        skipped: true,
+      },
+    };
+  }
+
+  if (shouldSkipCancelDownstream(step, userPrompt, context)) {
+    logger.info("Step ignorado — nenhuma reserva para cancelar", {
+      stepId: step.id,
+      toolName: step.toolName,
+    });
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        success: false,
+        error: "Ignorado: nenhuma reserva encontrada para cancelar.",
+        skipped: true,
+      },
+    };
+  }
+
+  if (shouldSkipConfirmDownstream(step, userPrompt, context)) {
+    logger.info("Step ignorado — confirmação sem reserva identificada", {
+      stepId: step.id,
+      toolName: step.toolName,
+    });
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        success: false,
+        error: "Ignorado: nenhuma reserva identificada para confirmar.",
         skipped: true,
       },
     };

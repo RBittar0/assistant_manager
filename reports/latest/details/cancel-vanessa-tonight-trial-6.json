@@ -3,8 +3,8 @@
   "trial": 6,
   "passed": true,
   "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
-  "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).",
-  "durationMs": 2985,
+  "userResponse": "Vanessa Dias não possui reservas para hoje (14/06/2026, domingo).",
+  "durationMs": 4389,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
@@ -49,7 +49,8 @@
     "planStatus": "planned",
     "planTools": [
       "clients.search",
-      "clients.reservations"
+      "clients.reservations",
+      "reservations.cancel"
     ],
     "executionSummary": [
       {
@@ -61,13 +62,14 @@
         "success": true
       }
     ],
-    "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado)."
+    "userResponse": "Vanessa Dias não possui reservas para hoje (14/06/2026, domingo)."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.list",
+      "reservations.cancel",
       "clients.search",
       "clients.reservations",
       "reservations.create",
@@ -75,13 +77,12 @@
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
-      "reservations.cancel",
       "reservations.reschedule"
     ]
   },
   "plan": {
     "status": "planned",
-    "intent": "Consultar agendamentos de Vanessa Dias",
+    "intent": "Cancelar reserva de Vanessa Dias",
     "steps": [
       {
         "id": "find-client",
@@ -92,8 +93,13 @@
       {
         "id": "list-reservations",
         "toolName": "clients.reservations",
-        "description": "Listar agendamentos/reservas de Vanessa Dias",
+        "description": "Listar reservas de Vanessa Dias",
         "success": true
+      },
+      {
+        "id": "cancel-reservation",
+        "toolName": "reservations.cancel",
+        "description": "Cancelar reserva de Vanessa Dias"
       }
     ]
   },
@@ -110,7 +116,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Vanessa Dias",
             "phone": "5581937505141",
-            "createdAt": 1773962302455,
+            "createdAt": 1774012552852,
             "email": "vanessa.dias@example.com",
             "birthDate": {
               "day": 26,

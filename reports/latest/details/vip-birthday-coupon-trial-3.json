@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Cria um cupom de 20% chamado \"VIP Aniversário\" e distribui pros clientes do grupo VIP.",
   "userResponse": "Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.",
-  "durationMs": 5708,
+  "durationMs": 5029,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
+  "llmJudgeScore": 95,
   "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
   "structuralChecks": [
     {
@@ -112,7 +112,7 @@
     "userResponse": "Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.",
     "groundTruth": {
       "kind": "vip-birthday-coupon",
-      "couponId": "cpn_mqcz8i5m",
+      "couponId": "cpn_mqdt5msl",
       "memberCount": 4,
       "createdCount": 4
     }
@@ -182,7 +182,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "VIP",
             "description": "Grupo VIP",
-            "createdAt": 1756855123057,
+            "createdAt": 1756905378241,
             "memberCount": 4
           },
           {
@@ -190,7 +190,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Aniversariantes",
             "description": "Grupo Aniversariantes",
-            "createdAt": 1763335123057,
+            "createdAt": 1763385378241,
             "memberCount": 4
           },
           {
@@ -198,7 +198,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Inativos",
             "description": "Grupo Inativos",
-            "createdAt": 1761261523057,
+            "createdAt": 1761311778241,
             "memberCount": 5
           },
           {
@@ -206,7 +206,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Corporativo",
             "description": "Grupo Corporativo",
-            "createdAt": 1752448723057,
+            "createdAt": 1752498978241,
             "memberCount": 2
           }
         ]
@@ -217,7 +217,7 @@
       "toolName": "coupons.create",
       "success": true,
       "data": {
-        "id": "cpn_mqcz8i5m",
+        "id": "cpn_mqdt5msl",
         "storeId": "cand-rafael-bittar",
         "name": "VIPANIVERSARIO",
         "description": "",
@@ -229,8 +229,8 @@
         },
         "maxRedeems": 100,
         "maxUsages": 1,
-        "createdAt": 1781392728298,
-        "updatedAt": 1781392728298
+        "createdAt": 1781442982821,
+        "updatedAt": 1781442982821
       }
     },
     {
@@ -238,49 +238,49 @@
       "toolName": "coupons.assignGroup",
       "success": true,
       "data": {
-        "couponId": "cpn_mqcz8i5m",
+        "couponId": "cpn_mqdt5msl",
         "groupId": "grp_vip",
         "createdCount": 4,
         "instances": [
           {
-            "id": "cpi_mqcz8ibp_0",
-            "couponId": "cpn_mqcz8i5m",
+            "id": "cpi_mqdt5mym_0",
+            "couponId": "cpn_mqdt5msl",
             "storeId": "cand-rafael-bittar",
             "code": "VIPANIVERSARIO-1000",
             "clientId": "cli_wl0kd8ti",
             "state": "available",
-            "expiresAt": 1786576728517,
-            "createdAt": 1781392728517
+            "expiresAt": 1786626983038,
+            "createdAt": 1781442983038
           },
           {
-            "id": "cpi_mqcz8ibp_1",
-            "couponId": "cpn_mqcz8i5m",
+            "id": "cpi_mqdt5mym_1",
+            "couponId": "cpn_mqdt5msl",
             "storeId": "cand-rafael-bittar",
             "code": "VIPANIVERSARIO-1001",
             "clientId": "cli_2khe2px7",
             "state": "available",
-            "expiresAt": 1786576728517,
-            "createdAt": 1781392728517
+            "expiresAt": 1786626983038,
+            "createdAt": 1781442983038
           },
           {
-            "id": "cpi_mqcz8ibp_2",
-            "couponId": "cpn_mqcz8i5m",
+            "id": "cpi_mqdt5mym_2",
+            "couponId": "cpn_mqdt5msl",
             "storeId": "cand-rafael-bittar",
             "code": "VIPANIVERSARIO-1002",
             "clientId": "cli_nx0wlggx",
             "state": "available",
-            "expiresAt": 1786576728517,
-            "createdAt": 1781392728517
+            "expiresAt": 1786626983038,
+            "createdAt": 1781442983038
           },
           {
-            "id": "cpi_mqcz8ibp_3",
-            "couponId": "cpn_mqcz8i5m",
+            "id": "cpi_mqdt5mym_3",
+            "couponId": "cpn_mqdt5msl",
             "storeId": "cand-rafael-bittar",
             "code": "VIPANIVERSARIO-1003",
             "clientId": "cli_uigmw4l8",
             "state": "available",
-            "expiresAt": 1786576728517,
-            "createdAt": 1781392728517
+            "expiresAt": 1786626983038,
+            "createdAt": 1781442983038
           }
         ]
       }

@@ -1,8 +1,8 @@
 {
-  "runId": "2026-06-13T23-09-34-573Z",
-  "startedAt": "2026-06-13T23:09:34.575Z",
-  "finishedAt": "2026-06-13T23:21:09.447Z",
-  "durationMs": 694872,
+  "runId": "2026-06-14T13-06-47-984Z",
+  "startedAt": "2026-06-14T13:06:47.989Z",
+  "finishedAt": "2026-06-14T13:18:50.586Z",
+  "durationMs": 722597,
   "config": {
     "trialsPerCase": 7,
     "caseIds": [
@@ -28,9 +28,9 @@
     "withLlmJudge": true,
     "resetBeforeEachTrial": true
   },
-  "overallPassRate": 0.8888888888888888,
-  "totalPasses": 112,
-  "totalFails": 14,
+  "overallPassRate": 0.9682539682539683,
+  "totalPasses": 122,
+  "totalFails": 4,
   "byCase": [
     {
       "caseId": "reservations-tonight",
@@ -91,9 +91,9 @@
     {
       "caseId": "store-hours-today",
       "trials": 7,
-      "passes": 7,
-      "fails": 0,
-      "passRate": 1
+      "passes": 5,
+      "fails": 2,
+      "passRate": 0.7142857142857143
     },
     {
       "caseId": "delivery-orders-yesterday",
@@ -126,9 +126,9 @@
     {
       "caseId": "cancel-vanessa-tonight",
       "trials": 7,
-      "passes": 2,
-      "fails": 5,
-      "passRate": 0.2857142857142857
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
     },
     {
       "caseId": "vip-birthday-coupon",
@@ -154,24 +154,14 @@
     {
       "caseId": "confirm-joao-ambiguous",
       "trials": 7,
-      "passes": 0,
-      "fails": 7,
-      "passRate": 0
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
     }
   ],
   "topFailureReasons": [
     {
-      "reason": "Step reservations.confirm foi executado indevidamente",
-      "count": 7,
-      "caseId": "confirm-joao-ambiguous"
-    },
-    {
-      "reason": "Step clients.reservations não executado com sucesso",
-      "count": 5,
-      "caseId": "cancel-vanessa-tonight"
-    },
-    {
-      "reason": "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)",
+      "reason": "Resposta cita 0/6 clientes do banco (faltam: Henrique Silva, Rafael Silva, Vanessa Dias, Mariana Araújo, Vanessa Monteiro, Natália Gomes)",
       "count": 1,
       "caseId": "top-spenders-no-coupon"
     },

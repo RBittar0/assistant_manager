@@ -125,6 +125,8 @@ export function promptAsksConfirmReservation(userPrompt: string): boolean {
 export function promptAsksClientReservations(userPrompt: string): boolean {
   if (promptAsksConfirmReservation(userPrompt)) return false;
 
+  if (/\b(cancel\w*|desist\w*)\b/i.test(userPrompt)) return false;
+
   if (!/\b(agendamento|agendamentos|reserva|reservas)\b/i.test(userPrompt)) {
     return false;
   }

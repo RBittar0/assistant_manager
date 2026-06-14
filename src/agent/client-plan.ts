@@ -9,7 +9,11 @@ import {
   promptAsksTopSpendersWithoutCoupons,
 } from "../utils/client-reference.js";
 import { resolveRelativeDateFromPrompt } from "../utils/date-context.js";
-import { promptAsksCreateReservation, promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
+import {
+  promptAsksCancelReservation,
+  promptAsksCreateReservation,
+  promptAsksRescheduleReservation,
+} from "../utils/reservation-reference.js";
 
 /**
  * Pedidos que combinam gasto mínimo + "nunca usaram cupom" bastam com
@@ -155,6 +159,100 @@ export function applyConfirmReservationPlanFromPrompt(
 }
 
 /**
+ * Cancelar reserva por nome: clients.search → clients.reservations → reservations.cancel.
+ * Se não houver reserva, o cancel é ignorado na execução (sem chamar a API).
+ */
+export function applyCancelReservationPlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksCancelReservation(userPrompt)) {
+    return result;
+  }
+
+  const clientName = extractClientNameFromPrompt(userPrompt);
+  if (!clientName) return result;
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  if (!toolNames.has("clients.search")) return result;
+
+  const { toolName: reservationTool } = pickReservationTool(toolNames);
+  if (!toolNames.has(reservationTool)) return result;
+
+  const listStep: PlanStep =
+    reservationTool === "reservations.list"
+      ? {
+          id: "list-reservations",
+          toolName: "reservations.list",
+          description: `Listar reservas de ${clientName}`,
+          parameters: {},
+          parameterBindings: {
+            clientId: "{{steps.find-client.data.items[0].id}}",
+          },
+          dependsOn: ["find-client"],
+          requiresConfirmation: false,
+        }
+      : {
+          id: "list-reservations",
+          toolName: "clients.reservations",
+          description: `Listar reservas de ${clientName}`,
+          parameters: {},
+          parameterBindings: {
+            id: "{{steps.find-client.data.items[0].id}}",
+          },
+          dependsOn: ["find-client"],
+          requiresConfirmation: false,
+        };
+
+  const steps: PlanStep[] = [
+    {
+      id: "find-client",
+      toolName: "clients.search",
+      description: `Buscar cliente "${clientName}" pelo nome`,
+      parameters: { name: clientName },
+      dependsOn: [],
+      requiresConfirmation: false,
+    },
+    listStep,
+  ];
+
+  const risks: string[] = [];
+  const confirmationsRequired: string[] = [];
+
+  if (toolNames.has("reservations.cancel")) {
+    steps.push({
+      id: "cancel-reservation",
+      toolName: "reservations.cancel",
+      description: `Cancelar reserva de ${clientName}`,
+      parameters: {},
+      parameterBindings: {
+        id: "{{steps.list-reservations.data.items[0].id}}",
+      },
+      dependsOn: ["list-reservations"],
+      requiresConfirmation: true,
+    });
+    risks.push("reservations.cancel");
+    confirmationsRequired.push("reservations.cancel");
+  }
+
+  const plan: Plan = {
+    intent: `Cancelar reserva de ${clientName}`,
+    steps,
+    risks,
+    confirmationsRequired,
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+  };
+}
+
+/**
  * Consultas de agendamento/reserva por nome de cliente:
  * clients.search → reservations (operador não tem cli_...).
  */
@@ -168,6 +266,10 @@ export function applyClientReservationLookupFromPrompt(
   }
 
   if (promptAsksRescheduleReservation(userPrompt)) {
+    return result;
+  }
+
+  if (promptAsksCancelReservation(userPrompt)) {
     return result;
   }
 
@@ -187,6 +289,45 @@ export function applyClientReservationLookupFromPrompt(
 
   const { toolName: reservationTool, bindingKey } = pickReservationTool(toolNames);
   if (!toolNames.has(reservationTool)) return result;
+
+  if (result.status === "planned" && result.plan) {
+    const hasReservationLookup = result.plan.steps.some(
+      (step) =>
+        step.toolName === "clients.reservations" ||
+        step.toolName === "reservations.list",
+    );
+    if (hasReservationLookup) return result;
+
+    const searchStep = result.plan.steps.find(
+      (step) => step.toolName === "clients.search",
+    );
+    if (searchStep) {
+      const searchStepId = searchStep.id;
+      return {
+        ...result,
+        status: "planned",
+        ambiguityReasons: [],
+        missingInformation: [],
+        plan: {
+          ...result.plan,
+          steps: [
+            ...result.plan.steps,
+            {
+              id: "list-reservations",
+              toolName: reservationTool,
+              description: `Listar agendamentos/reservas de ${clientName}`,
+              parameters: {},
+              parameterBindings: {
+                [bindingKey]: `{{steps.${searchStepId}.data.items[0].id}}`,
+              },
+              dependsOn: [searchStepId],
+              requiresConfirmation: false,
+            },
+          ],
+        },
+      };
+    }
+  }
 
   const alreadyPlanned =
     result.status === "planned" &&

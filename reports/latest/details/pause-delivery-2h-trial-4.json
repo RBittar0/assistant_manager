@@ -3,8 +3,8 @@
   "trial": 4,
   "passed": true,
   "prompt": "Pausa o delivery por 2 horas — faltou entregador.",
-  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 13/06/2026, 10:59\n- Término: 13/06/2026, 12:59\n\nSe precisar de mais alguma coisa, estou à disposição.",
-  "durationMs": 4547,
+  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 14/06/2026, 10:30\n- Término: 14/06/2026, 12:30\n\nSe precisar de mais alguma coisa, estou à disposição.",
+  "durationMs": 3585,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
@@ -67,7 +67,7 @@
         "success": true
       }
     ],
-    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 13/06/2026, 10:59\n- Término: 13/06/2026, 12:59\n\nSe precisar de mais alguma coisa, estou à disposição.",
+    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 14/06/2026, 10:30\n- Término: 14/06/2026, 12:30\n\nSe precisar de mais alguma coisa, estou à disposição.",
     "groundTruth": {
       "kind": "pause-delivery-2h",
       "pause": {
@@ -75,12 +75,12 @@
         "pause": {
           "id": "pause_5887gkva",
           "storeId": "cand-rafael-bittar",
-          "startTime": 1781391452649,
-          "endTime": 1781393372649,
+          "startTime": 1781441709744,
+          "endTime": 1781443629744,
           "reason": "intervalo",
           "observation": "Pausa operacional",
           "isActive": true,
-          "createdAt": 1781391452649
+          "createdAt": 1781441709744
         }
       }
     }
@@ -115,13 +115,13 @@
       "toolName": "delivery.createPause",
       "success": true,
       "data": {
-        "id": "pause_mqcz9iwj",
+        "id": "pause_mqdt6oxl",
         "storeId": "cand-rafael-bittar",
-        "startTime": 1781392775923,
-        "endTime": 1781396375923,
+        "startTime": 1781443032249,
+        "endTime": 1781446632249,
         "reason": "outro",
         "isActive": true,
-        "createdAt": 1781392775923
+        "createdAt": 1781443032249
       }
     }
   ]
