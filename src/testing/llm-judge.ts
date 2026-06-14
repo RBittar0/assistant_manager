@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { HandlePromptResult } from "../agent/orchestrator.js";
+import { describeIsoDate, formatDateContextForPrompt } from "../utils/date-context.js";
 import type { EvalCase } from "./types.js";
 
 const judgeSchema = z.object({
@@ -26,15 +27,40 @@ export function resolveLlmJudgePassed(judge: LlmJudgeResult): boolean {
   return judge.score >= LLM_JUDGE_PASS_SCORE;
 }
 
+function asRecord(data: unknown): Record<string, unknown> | null {
+  return data !== null && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : null;
+}
+
 function summarizeExecution(result: HandlePromptResult): string {
   if (!result.execution?.length) return "Nenhum step executado.";
 
   return result.execution
     .map((entry) => {
       const status = entry.result.success ? "ok" : `erro: ${entry.result.error}`;
-      return `- ${entry.toolName}: ${status}`;
+      const data = asRecord(entry.result.data);
+      const date =
+        typeof data?.date === "string" ? `, date=${data.date}` : "";
+      return `- ${entry.toolName}: ${status}${date}`;
     })
     .join("\n");
+}
+
+function buildReferenceDatesBlock(result: HandlePromptResult): string {
+  const lines = [formatDateContextForPrompt()];
+
+  for (const entry of result.execution ?? []) {
+    if (!entry.result.success) continue;
+    const data = asRecord(entry.result.data);
+    if (typeof data?.date === "string") {
+      lines.push(
+        `Data retornada por ${entry.toolName}: ${describeIsoDate(data.date)}`,
+      );
+    }
+  }
+
+  return lines.join("\n");
 }
 
 export async function judgeWithLlm(
@@ -49,6 +75,9 @@ Pedido do operador:
 
 Critério esperado:
 ${evalCase.llmJudgeHint ?? "A resposta deve atender o pedido de forma correta e honesta."}
+
+Contexto de datas (fonte de verdade — use estes valores, NÃO seu calendário interno):
+${buildReferenceDatesBlock(result)}
 
 Status análise: ${result.analysis.status}
 Status plano: ${result.planResult?.status ?? "(sem plano)"}
@@ -65,6 +94,8 @@ Regras:
 - passed=true quando a resposta é FACTUALMENTE correta segundo o critério esperado.
 - NÃO reprove só porque a redação poderia ser mais clara, mais completa ou mais formal.
 - Se a resposta diz a verdade com os dados da execução, passed=true.
+- Datas retornadas pela execução/API são corretas — NÃO reprove por discordância com seu calendário treinado.
+- Consulta de disponibilidade de mesa ("tem mesa...") NÃO exige nome/telefone do cliente; reprove se pediu dados desnecessários.
 - Escala de score:
   - 90-100: excelente, atende plenamente
   - 75-89: correta (passed=true), eventual detalhe de estilo

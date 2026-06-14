@@ -1,8 +1,8 @@
 {
-  "runId": "2026-06-13T21-13-06-415Z",
-  "startedAt": "2026-06-13T21:13:06.416Z",
-  "finishedAt": "2026-06-13T21:25:22.112Z",
-  "durationMs": 735696,
+  "runId": "2026-06-13T23-09-34-573Z",
+  "startedAt": "2026-06-13T23:09:34.575Z",
+  "finishedAt": "2026-06-13T23:21:09.447Z",
+  "durationMs": 694872,
   "config": {
     "trialsPerCase": 7,
     "caseIds": [
@@ -28,9 +28,9 @@
     "withLlmJudge": true,
     "resetBeforeEachTrial": true
   },
-  "overallPassRate": 0.8650793650793651,
-  "totalPasses": 109,
-  "totalFails": 17,
+  "overallPassRate": 0.8888888888888888,
+  "totalPasses": 112,
+  "totalFails": 14,
   "byCase": [
     {
       "caseId": "reservations-tonight",
@@ -105,9 +105,9 @@
     {
       "caseId": "varanda-saturday-8pm",
       "trials": 7,
-      "passes": 5,
-      "fails": 2,
-      "passRate": 0.7142857142857143
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
     },
     {
       "caseId": "top5-spenders-coupons",
@@ -126,9 +126,9 @@
     {
       "caseId": "cancel-vanessa-tonight",
       "trials": 7,
-      "passes": 1,
-      "fails": 6,
-      "passRate": 0.14285714285714285
+      "passes": 2,
+      "fails": 5,
+      "passRate": 0.2857142857142857
     },
     {
       "caseId": "vip-birthday-coupon",
@@ -166,24 +166,14 @@
       "caseId": "confirm-joao-ambiguous"
     },
     {
-      "reason": "Step reservations.cancel foi executado indevidamente",
-      "count": 6,
+      "reason": "Step clients.reservations não executado com sucesso",
+      "count": 5,
       "caseId": "cancel-vanessa-tonight"
     },
     {
       "reason": "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)",
       "count": 1,
       "caseId": "top-spenders-no-coupon"
-    },
-    {
-      "reason": "Step reservations.availability não executado com sucesso",
-      "count": 1,
-      "caseId": "varanda-saturday-8pm"
-    },
-    {
-      "reason": "Steps falharam: clients.search",
-      "count": 1,
-      "caseId": "varanda-saturday-8pm"
     },
     {
       "reason": "Esperado planned, obteve not_supported",
@@ -232,6 +222,11 @@
     },
     {
       "reason": "Agente não executou reservations.availability com sucesso",
+      "count": 1,
+      "caseId": "ana-costa-booking"
+    },
+    {
+      "reason": "Agente não executou reservations.create com sucesso",
       "count": 1,
       "caseId": "ana-costa-booking"
     }

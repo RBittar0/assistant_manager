@@ -3,13 +3,13 @@
   "trial": 5,
   "passed": true,
   "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
-  "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas.",
-  "durationMs": 2795,
+  "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
+  "durationMs": 3857,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta sobre a ausência de reservas.",
+  "llmJudgeReasoning": "Resposta correta com dados precisos sobre reservas e disponibilidade.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -32,15 +32,20 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "reservations.list"
+      "reservations.list",
+      "reservations.availability"
     ],
     "executionSummary": [
       {
         "toolName": "reservations.list",
         "success": true
+      },
+      {
+        "toolName": "reservations.availability",
+        "success": true
       }
     ],
-    "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas."
+    "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário)."
   },
   "analysis": {
     "status": "ready",
@@ -60,24 +65,118 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "reservas",
+    "intent": "Consulta operacional de reservas — 2026-06-13",
     "steps": [
       {
-        "id": "check_reservations",
+        "id": "list-reservations",
         "toolName": "reservations.list",
-        "description": "Listar reservas para hoje à noite.",
+        "description": "Listar reservas para 2026-06-13",
+        "success": true
+      },
+      {
+        "id": "check-availability",
+        "toolName": "reservations.availability",
+        "description": "Consultar lugares disponíveis para 2026-06-13",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "check_reservations",
+      "stepId": "list-reservations",
       "toolName": "reservations.list",
       "success": true,
       "data": {
         "total": 0,
         "items": []
+      }
+    },
+    {
+      "stepId": "check-availability",
+      "toolName": "reservations.availability",
+      "success": true,
+      "data": {
+        "date": "2026-06-13",
+        "totalCapacity": 76,
+        "areas": [
+          {
+            "id": "area_salao",
+            "name": "Salão",
+            "capacity": 40
+          },
+          {
+            "id": "area_varanda",
+            "name": "Varanda",
+            "capacity": 20
+          },
+          {
+            "id": "area_mezanino",
+            "name": "Mezanino",
+            "capacity": 16
+          }
+        ],
+        "slots": [
+          {
+            "time": "18:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "18:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          }
+        ]
       }
     }
   ]

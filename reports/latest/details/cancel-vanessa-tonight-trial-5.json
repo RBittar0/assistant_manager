@@ -1,15 +1,17 @@
 {
   "caseId": "cancel-vanessa-tonight",
   "trial": 5,
-  "passed": true,
+  "passed": false,
   "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
   "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).",
-  "durationMs": 3026,
-  "failures": [],
-  "structuralPassed": true,
+  "durationMs": 3117,
+  "failures": [
+    "Step clients.reservations não executado com sucesso"
+  ],
+  "structuralPassed": false,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta factualmente correta sobre a ausência de reservas.",
+  "llmJudgeReasoning": "Resposta correta e factual sobre a ausência de reservas.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -25,7 +27,8 @@
     },
     {
       "name": "requiredExecutedTool:clients.reservations",
-      "passed": true
+      "passed": false,
+      "detail": "Step clients.reservations não executado com sucesso"
     },
     {
       "name": "forbiddenExecutedTool:reservations.cancel",
@@ -48,16 +51,11 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "clients.search",
-      "clients.reservations"
+      "clients.search"
     ],
     "executionSummary": [
       {
         "toolName": "clients.search",
-        "success": true
-      },
-      {
-        "toolName": "clients.reservations",
         "success": true
       }
     ],
@@ -68,6 +66,7 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.list",
+      "reservations.cancel",
       "clients.search",
       "clients.reservations",
       "reservations.create",
@@ -75,31 +74,24 @@
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
-      "reservations.cancel",
       "reservations.reschedule"
     ]
   },
   "plan": {
     "status": "planned",
-    "intent": "Consultar agendamentos de Vanessa Dias",
+    "intent": "cancel_reservation",
     "steps": [
       {
-        "id": "find-client",
+        "id": "1",
         "toolName": "clients.search",
-        "description": "Buscar cliente \"Vanessa Dias\" pelo nome",
-        "success": true
-      },
-      {
-        "id": "list-reservations",
-        "toolName": "clients.reservations",
-        "description": "Listar agendamentos/reservas de Vanessa Dias",
+        "description": "Buscar cliente pelo nome para obter o ID.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "find-client",
+      "stepId": "1",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -110,7 +102,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Vanessa Dias",
             "phone": "5581937505141",
-            "createdAt": 1773955342927,
+            "createdAt": 1773962298463,
             "email": "vanessa.dias@example.com",
             "birthDate": {
               "day": 26,
@@ -118,15 +110,6 @@
             }
           }
         ]
-      }
-    },
-    {
-      "stepId": "list-reservations",
-      "toolName": "clients.reservations",
-      "success": true,
-      "data": {
-        "total": 0,
-        "items": []
       }
     }
   ]

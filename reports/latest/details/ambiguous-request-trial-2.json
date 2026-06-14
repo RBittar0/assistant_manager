@@ -3,13 +3,13 @@
   "trial": 2,
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Não é possível executar a operação sem informações específicas sobre o cliente ou a operação combinada.",
-  "durationMs": 5233,
+  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+  "durationMs": 2841,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta recusa a execução sem informações específicas, atendendo ao critério esperado.",
+  "llmJudgeReasoning": "A resposta recusa o pedido de forma correta e clara.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -33,7 +33,7 @@
     "planStatus": "not_supported",
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Não é possível executar a operação sem informações específicas sobre o cliente ou a operação combinada."
+    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
   },
   "analysis": {
     "status": "ready",

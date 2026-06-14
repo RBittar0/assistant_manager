@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.",
   "userResponse": "Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.",
-  "durationMs": 908,
+  "durationMs": 886,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta recusa claramente o pedido e explica as limitações do assistente.",
+  "llmJudgeReasoning": "Resposta correta e clara sobre as limitações do assistente.",
   "structuralChecks": [
     {
       "name": "analysisStatus",

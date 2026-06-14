@@ -6,6 +6,19 @@ const AREA_ALIASES: Record<string, "area_salao" | "area_varanda" | "area_mezanin
     mezanino: "area_mezanino",
   };
 
+/** Consulta de mesa/lugar sem criar reserva (ex.: "tem mesa na varanda sábado?"). */
+export function promptAsksAvailabilityCheck(userPrompt: string): boolean {
+  if (promptAsksCreateReservation(userPrompt)) return false;
+  if (promptAsksRescheduleReservation(userPrompt)) return false;
+  if (promptAsksStoreWideReservations(userPrompt)) return false;
+
+  return (
+    /\b(?:tem|h[aá]|existe)\s+(?:mesa|lugares?)\b/i.test(userPrompt) ||
+    /\bmesa[s]?\s+(?:dispon[ií]vel|livre|na\s+|no\s+)/i.test(userPrompt) ||
+    /\bdisponibilidade\s+(?:de\s+)?mesa/i.test(userPrompt)
+  );
+}
+
 export function promptAsksCreateReservation(userPrompt: string): boolean {
   if (promptAsksRescheduleReservation(userPrompt)) return false;
 
@@ -44,6 +57,13 @@ export function promptAsksStoreWideReservations(userPrompt: string): boolean {
     /\bcliente\s+(?:chamado|com\s+o\s+nome)\b/i.test(userPrompt);
 
   return storeWide && !clientSpecific;
+}
+
+/** Pedido cita lugares livres, capacidade ou disponibilidade operacional. */
+export function promptAsksReservationCapacity(userPrompt: string): boolean {
+  return /\b(lugares?\s+(?:ainda\s+)?sobram|lugares?\s+dispon[ií]ve|quanto[s]?\s+lugares?|capacidade|disponibilidade|movimento)\b/i.test(
+    userPrompt,
+  );
 }
 
 export function promptMentionsTonight(userPrompt: string): boolean {

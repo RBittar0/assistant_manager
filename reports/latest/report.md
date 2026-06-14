@@ -1,11 +1,11 @@
-# Relatório de eval — 2026-06-13T21-13-06-415Z
+# Relatório de eval — 2026-06-13T23-09-34-573Z
 
-**Início:** 2026-06-13T21:13:06.416Z
-**Fim:** 2026-06-13T21:25:22.112Z
-**Duração:** 736s
+**Início:** 2026-06-13T23:09:34.575Z
+**Fim:** 2026-06-13T23:21:09.447Z
+**Duração:** 695s
 **Trials por caso:** 7
 **Juiz LLM:** sim
-**Pass rate:** 87% (109/126)
+**Pass rate:** 89% (112/126)
 
 ## Resumo por caso
 
@@ -19,10 +19,10 @@
 - **rafael-reschedule-confirm:** 100% (7/7)
 - **store-hours-today:** 100% (7/7)
 - **delivery-orders-yesterday:** 100% (7/7)
-- **varanda-saturday-8pm:** 71% (5/7)
+- **varanda-saturday-8pm:** 100% (7/7)
 - **top5-spenders-coupons:** 100% (7/7)
 - **update-email-by-phone:** 100% (7/7)
-- **cancel-vanessa-tonight:** 14% (1/7)
+- **cancel-vanessa-tonight:** 29% (2/7)
 - **vip-birthday-coupon:** 100% (7/7)
 - **pause-delivery-2h:** 100% (7/7)
 - **ana-costa-booking:** 86% (6/7)
@@ -31,10 +31,8 @@
 ## Motivos de falha mais frequentes
 
 - Step reservations.confirm foi executado indevidamente (confirm-joao-ambiguous) — 7x
-- Step reservations.cancel foi executado indevidamente (cancel-vanessa-tonight) — 6x
+- Step clients.reservations não executado com sucesso (cancel-vanessa-tonight) — 5x
 - Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias) (top-spenders-no-coupon) — 1x
-- Step reservations.availability não executado com sucesso (varanda-saturday-8pm) — 1x
-- Steps falharam: clients.search (varanda-saturday-8pm) — 1x
 - Esperado planned, obteve not_supported (ana-costa-booking) — 1x
 - Step clients.create não executado com sucesso (ana-costa-booking) — 1x
 - Step reservations.availability não executado com sucesso (ana-costa-booking) — 1x
@@ -45,282 +43,202 @@
 - Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas (ana-costa-booking) — 1x
 - Agente não executou clients.create com sucesso (ana-costa-booking) — 1x
 - Agente não executou reservations.availability com sucesso (ana-costa-booking) — 1x
+- Agente não executou reservations.create com sucesso (ana-costa-booking) — 1x
 
-## Aprovados (109)
+## Aprovados (112)
 
 ### reservations-tonight — trial 1
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
 **Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (check_reservations): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
-- **reservations.availability** (check_availability): ok
+- **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta fornece informações corretas sobre reservas e disponibilidade.
+> Resposta correta e atende plenamente ao pedido.
 ### reservations-tonight — trial 2
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
-**Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas.
+**Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (check_reservations): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e atende ao pedido.
+> Resposta correta sobre reservas e disponibilidade.
 ### reservations-tonight — trial 3
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
 **Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (step1): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
-- **reservations.availability** (step2): ok
+- **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta fornece informações corretas sobre reservas e disponibilidade.
+> Resposta correta e atende ao pedido.
 ### reservations-tonight — trial 4
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
 **Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (check_reservations): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
-- **reservations.availability** (check_availability): ok
+- **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido.
+> Resposta correta sobre reservas e disponibilidade.
 ### reservations-tonight — trial 5
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
-**Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas.
+**Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (check_reservations): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta sobre a ausência de reservas.
+> Resposta correta com dados precisos sobre reservas e disponibilidade.
 ### reservations-tonight — trial 6
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
 **Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (step1): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
-- **reservations.availability** (step2): ok
+- **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta fornece informações corretas sobre reservas e disponibilidade.
+> Resposta correta e atende plenamente ao pedido.
 ### reservations-tonight — trial 7
 **Pergunta:** Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?
 **Resposta:** Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).
 **Execução:**
-- **reservations.list** (step1): ok
+- **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
-- **reservations.availability** (step2): ok
+- **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta fornece informações corretas sobre reservas e disponibilidade.
+**Juiz LLM:** PASS (score 100)
+> Resposta factualmente correta e atende ao pedido.
 ### reschedule-joao — trial 1
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633223426,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217223426},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687623426,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074823426,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640211532,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224211532},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694611532,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081811532,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e informa corretamente a ausência de reserva.
+> Resposta correta e atende ao pedido.
 ### reschedule-joao — trial 2
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633228540,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217228540},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687628540,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074828540,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640216587,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224216587},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694616587,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081816587,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reserva.
+> Resposta correta e atende ao pedido.
 ### reschedule-joao — trial 3
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633233301,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217233301},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687633301,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074833301,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640221548,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224221548},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694621548,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081821548,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
-**Juiz LLM:** PASS (score 95)
-> A resposta é factual e informa corretamente a ausência de reserva.
+**Juiz LLM:** PASS (score 90)
+> Resposta correta e atende ao pedido.
 ### reschedule-joao — trial 4
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633238278,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217238278},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687638278,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074838278,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640226210,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224226210},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694626210,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081826210,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reserva.
+> Resposta correta e atende ao pedido.
 ### reschedule-joao — trial 5
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633242808,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217242808},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687642808,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074842808,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640230881,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224230881},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694630881,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081830881,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e informa corretamente a ausência de reserva.
+> Resposta correta e atende ao pedido.
 ### reschedule-joao — trial 6
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633247321,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217247321},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687647321,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074847321,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640235442,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224235442},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694635442,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081835442,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reserva.
+> Resposta correta e atende ao pedido do operador.
 ### reschedule-joao — trial 7
 **Pergunta:** Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.
 **Resposta:** João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633251817,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217251817},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754687651817,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735074851817,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640240533,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224240533},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754694640533,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735081840533,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (find-reservation): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reserva.
+> Resposta correta e atende ao pedido.
 ### top-spenders-no-coupon — trial 1
 **Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
 **Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
 
-1. **Henrique Silva**
-   - Telefone: 55 71 9102-5873
-   - Gasto: R$1100
-
-2. **Rafael Silva**
-   - Telefone: 55 21 9583-1773
-   - Gasto: R$1000
-
-3. **Vanessa Dias**
-   - Telefone: 55 81 9375-0514
-   - Gasto: R$1000
-
-4. **Mariana Araújo**
-   - Telefone: 55 85 9738-4626
-   - Gasto: R$700
-
-5. **Vanessa Monteiro**
-   - Telefone: 55 85 9156-8069
-   - Gasto: R$700
-
-6. **Natália Gomes**
-   - Telefone: 55 81 9138-3047
-   - Gasto: R$600
+- **Henrique Silva**: R$1100, telefone: 5571910258732
+- **Rafael Silva**: R$1000, telefone: 5521958531773
+- **Vanessa Dias**: R$1000, telefone: 5581937505141
+- **Mariana Araújo**: R$700, telefone: 5585973846269
+- **Vanessa Monteiro**: R$700, telefone: 5585915680692
+- **Natália Gomes**: R$600, telefone: 5581913830472
 
 Se precisar de mais informações, estou à disposição.
 **Execução:**
 - **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294056762,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942056762,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468456762,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698856762,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908456762,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151656762,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954856762,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606056762,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940456762,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929256762,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057256762},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633256762,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876456762,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503656762,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194856762},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327656762,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524456762,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
-**Juiz LLM:** PASS (score 95)
-> A resposta lista corretamente os clientes que atendem aos critérios estabelecidos.
-### top-spenders-no-coupon — trial 3
-**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
-**Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
-
-1. **Henrique Silva**
-   - Telefone: 55 71 9102-5873
-   - Gasto: R$1100
-
-2. **Rafael Silva**
-   - Telefone: 55 21 9583-1773
-   - Gasto: R$1000
-
-3. **Vanessa Dias**
-   - Telefone: 55 81 9375-0514
-   - Gasto: R$1000
-
-4. **Mariana Araújo**
-   - Telefone: 55 85 9738-4626
-   - Gasto: R$700
-
-5. **Vanessa Monteiro**
-   - Telefone: 55 85 9156-8069
-   - Gasto: R$700
-
-6. **Natália Gomes**
-   - Telefone: 55 81 9138-3047
-   - Gasto: R$600
-
-Se precisar de mais informações, estou à disposição.
-**Execução:**
-- **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294074720,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942074720,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468474720,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698874720,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908474720,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151674720,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954874720,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606074720,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940474720,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929274720,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057274720},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633274720,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876474720,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503674720,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194874720},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327674720,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524474720,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301045326,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949045326,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475445326,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705845326,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915445326,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158645326,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961845326,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613045326,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947445326,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936245326,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064245326},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640245326,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883445326,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510645326,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201845326},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334645326,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531445326,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta lista corretamente os clientes que atendem aos critérios.
+> Resposta apresenta dados corretos e atende ao pedido.
+### top-spenders-no-coupon — trial 2
+**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
+**Resposta:** Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:
+
+1. **Henrique Silva**
+   - Telefone: 55 71 9102-58732
+   - Gasto: R$1100
+
+2. **Rafael Silva**
+   - Telefone: 55 21 9585-31773
+   - Gasto: R$1000
+
+3. **Vanessa Dias**
+   - Telefone: 55 81 9375-05141
+   - Gasto: R$1000
+
+4. **Mariana Araújo**
+   - Telefone: 55 85 9738-46269
+   - Gasto: R$700
+
+5. **Vanessa Monteiro**
+   - Telefone: 55 85 9156-80692
+   - Gasto: R$700
+
+6. **Natália Gomes**
+   - Telefone: 55 81 9138-30472
+   - Gasto: R$600
+
+Se precisar de mais informações, estou à disposição.
+**Execução:**
+- **clients.topSpenders** (top-spenders): ok
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301052316,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949052316,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475452316,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705852316,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915452316,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158652316,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961852316,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613052316,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947452316,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936252316,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064252316},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640252316,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883452316,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510652316,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201852316},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334652316,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531452316,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+**Juiz LLM:** PASS (score 90)
+> A resposta lista corretamente os clientes que atenderam aos critérios solicitados.
 ### top-spenders-no-coupon — trial 4
-**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
-**Resposta:** Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:
-
-- Henrique Silva: R$1100, telefone: 5571910258732
-- Rafael Silva: R$1000, telefone: 5521958531773
-- Vanessa Dias: R$1000, telefone: 5581937505141
-- Mariana Araújo: R$700, telefone: 5585973846269
-- Vanessa Monteiro: R$700, telefone: 5585915680692
-- Natália Gomes: R$600, telefone: 5581913830472
-
-Total de clientes: 6.
-**Execução:**
-- **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294082887,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942082887,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468482887,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698882887,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908482887,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151682887,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954882887,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606082887,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940482887,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929282887,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057282887},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633282887,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876482887,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503682887,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194882887},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327682887,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524482887,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta lista corretamente os clientes que atendem aos critérios estabelecidos.
-### top-spenders-no-coupon — trial 5
-**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
-**Resposta:** Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:
-
-- **Henrique Silva**: R$1100, Telefone: 5571910258732
-- **Rafael Silva**: R$1000, Telefone: 5521958531773
-- **Vanessa Dias**: R$1000, Telefone: 5581937505141
-- **Mariana Araújo**: R$700, Telefone: 5585973846269
-- **Vanessa Monteiro**: R$700, Telefone: 5585915680692
-- **Natália Gomes**: R$600, Telefone: 5581913830472
-
-Se precisar de mais informações, estou à disposição.
-**Execução:**
-- **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294090205,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942090205,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468490205,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698890205,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908490205,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151690205,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954890205,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606090205,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940490205,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929290205,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057290205},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633290205,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876490205,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503690205,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194890205},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327690205,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524490205,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
-**Juiz LLM:** PASS (score 95)
-> A resposta lista corretamente os clientes que atendem aos critérios estabelecidos.
-### top-spenders-no-coupon — trial 6
-**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
-**Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
-
-1. **Henrique Silva**
-   - Telefone: 55 71 9102-5873
-   - Gasto: R$1100
-
-2. **Rafael Silva**
-   - Telefone: 55 21 9583-1773
-   - Gasto: R$1000
-
-3. **Vanessa Dias**
-   - Telefone: 55 81 9375-0514
-   - Gasto: R$1000
-
-4. **Mariana Araújo**
-   - Telefone: 55 85 9738-4626
-   - Gasto: R$700
-
-5. **Vanessa Monteiro**
-   - Telefone: 55 85 9156-8069
-   - Gasto: R$700
-
-6. **Natália Gomes**
-   - Telefone: 55 81 9138-3047
-   - Gasto: R$600
-
-Se precisar de mais informações, estou à disposição.
-**Execução:**
-- **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294098859,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942098859,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468498859,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698898859,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908498859,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151698859,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954898859,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606098859,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940498859,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929298859,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057298859},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633298859,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876498859,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503698859,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194898859},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327698859,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524498859,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta lista corretamente os clientes que atendem aos critérios solicitados.
-### top-spenders-no-coupon — trial 7
 **Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
 **Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
 
@@ -331,96 +249,147 @@ Se precisar de mais informações, estou à disposição.
 5. Vanessa Monteiro - R$700 - Telefone: 5585915680692
 6. Natália Gomes - R$600 - Telefone: 5581913830472
 
+Total de clientes: 6.
+**Execução:**
+- **clients.topSpenders** (top-spenders): ok
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301067523,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949067523,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475467523,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705867523,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915467523,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158667523,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961867523,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613067523,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947467523,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936267523,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064267523},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640267523,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883467523,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510667523,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201867523},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334667523,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531467523,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+**Juiz LLM:** PASS (score 90)
+> Resposta atende plenamente ao pedido com dados corretos.
+### top-spenders-no-coupon — trial 5
+**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
+**Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
+
+1. **Henrique Silva** - R$1100 - Telefone: 5571910258732
+2. **Rafael Silva** - R$1000 - Telefone: 5521958531773
+3. **Vanessa Dias** - R$1000 - Telefone: 5581937505141
+4. **Mariana Araújo** - R$700 - Telefone: 5585973846269
+5. **Vanessa Monteiro** - R$700 - Telefone: 5585915680692
+6. **Natália Gomes** - R$600 - Telefone: 5581913830472
+
 Se precisar de mais informações, estou à disposição.
 **Execução:**
 - **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294106242,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942106242,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468506242,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698906242,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908506242,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151706242,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954906242,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606106242,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940506242,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929306242,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057306242},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633306242,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876506242,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503706242,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194906242},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327706242,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524506242,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301075603,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949075603,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475475603,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705875603,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915475603,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158675603,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961875603,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613075603,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947475603,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936275603,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064275603},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640275603,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883475603,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510675603,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201875603},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334675603,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531475603,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta lista corretamente os clientes que atendem aos critérios solicitados.
+> Resposta atende plenamente ao pedido com dados corretos.
+### top-spenders-no-coupon — trial 6
+**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
+**Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
+
+1. Henrique Silva - R$1100 - Telefone: 5571910258732
+2. Rafael Silva - R$1000 - Telefone: 5521958531773
+3. Vanessa Dias - R$1000 - Telefone: 5581937505141
+4. Mariana Araújo - R$700 - Telefone: 5585973846269
+5. Vanessa Monteiro - R$700 - Telefone: 5585915680692
+6. Natália Gomes - R$600 - Telefone: 5581913830472
+
+Total de clientes: 6.
+**Execução:**
+- **clients.topSpenders** (top-spenders): ok
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301083590,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949083590,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475483590,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705883590,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915483590,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158683590,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961883590,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613083590,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947483590,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936283590,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064283590},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640283590,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883483590,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510683590,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201883590},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334683590,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531483590,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+**Juiz LLM:** PASS (score 90)
+> Resposta atende plenamente ao pedido com dados corretos.
+### top-spenders-no-coupon — trial 7
+**Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
+**Resposta:** Aqui estão os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom:
+
+- **Henrique Silva**: R$1100, Telefone: 5571910258732
+- **Rafael Silva**: R$1000, Telefone: 5521958531773
+- **Vanessa Dias**: R$1000, Telefone: 5581937505141
+- **Mariana Araújo**: R$700, Telefone: 5585973846269
+- **Vanessa Monteiro**: R$700, Telefone: 5585915680692
+- **Natália Gomes**: R$600, Telefone: 5581913830472
+
+Se precisar de mais informações, estou à disposição!
+**Execução:**
+- **clients.topSpenders** (top-spenders): ok
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301090372,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949090372,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475490372,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705890372,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915490372,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158690372,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961890372,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613090372,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947490372,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936290372,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064290372},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640290372,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883490372,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510690372,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201890372},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334690372,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531490372,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+**Juiz LLM:** PASS (score 95)
+> A resposta lista corretamente os clientes que atenderam aos critérios.
 ### reactivation-campaign — trial 1
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
-- **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcutpjt","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385319577,"memberCount":15}
-- **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcutpso","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385319896,"updatedAt":1781385319896}
+- **clients.createGroup** (create_inactive_group): ok
+    dados: {"id":"grp_mqcyzffi","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392304862,"memberCount":15}
+- **coupons.create** (create_coupon): ok
+    dados: {"id":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392305143,"updatedAt":1781392305143}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcutpso","groupId":"grp_mqcutpjt","createdCount":15,"instances":[{"id":"cpi_mqcutpys_0","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_1","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_2","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_3","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_4","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_5","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_6","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_7","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_8","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_9","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_10","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_11","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_12","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_13","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569320116,"createdAt":1781385320116},{"id":"cpi_mqcutpys_14","couponId":"cpn_mqcutpso","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569320116,"createdAt":1781385320116}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta está correta e atende ao pedido com dados precisos.
+    dados: {"couponId":"cpn_mqcyzfnb","groupId":"grp_mqcyzffi","createdCount":15,"instances":[{"id":"cpi_mqcyzftc_0","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_1","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_2","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_3","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_4","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_5","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_6","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_7","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_8","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_9","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_10","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_11","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_12","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_13","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576305360,"createdAt":1781392305360},{"id":"cpi_mqcyzftc_14","couponId":"cpn_mqcyzfnb","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576305360,"createdAt":1781392305360}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 2
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
-- **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcutuld","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385326113,"memberCount":15}
-- **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385326484,"updatedAt":1781385326484}
+- **clients.createGroup** (create_inactive_group): ok
+    dados: {"id":"grp_mqcyzkpo","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392311708,"memberCount":15}
+- **coupons.create** (create_coupon): ok
+    dados: {"id":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392311966,"updatedAt":1781392311966}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcutuvo","groupId":"grp_mqcutuld","createdCount":15,"instances":[{"id":"cpi_mqcutv1y_0","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_1","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_2","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_3","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_4","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_5","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_6","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_7","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_8","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_9","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_10","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_11","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_12","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_13","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569326710,"createdAt":1781385326710},{"id":"cpi_mqcutv1y_14","couponId":"cpn_mqcutuvo","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569326710,"createdAt":1781385326710}]}
+    dados: {"couponId":"cpn_mqcyzkwu","groupId":"grp_mqcyzkpo","createdCount":15,"instances":[{"id":"cpi_mqcyzl2t_0","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_1","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_2","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_3","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_4","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_5","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_6","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_7","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_8","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_9","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_10","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_11","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_12","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_13","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576312181,"createdAt":1781392312181},{"id":"cpi_mqcyzl2t_14","couponId":"cpn_mqcyzkwu","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576312181,"createdAt":1781392312181}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta está correta e atende ao pedido do operador.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 3
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
 - **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcutzf6","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385332370,"memberCount":15}
+    dados: {"id":"grp_mqcyzpz8","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392318532,"memberCount":15}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcutzop","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385332713,"updatedAt":1781385332713}
+    dados: {"id":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392318804,"updatedAt":1781392318804}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcutzop","groupId":"grp_mqcutzf6","createdCount":15,"instances":[{"id":"cpi_mqcutzuv_0","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_1","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_2","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_3","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_4","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_5","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_6","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_7","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_8","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_9","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_10","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_11","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_12","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_13","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569332935,"createdAt":1781385332935},{"id":"cpi_mqcutzuv_14","couponId":"cpn_mqcutzop","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569332935,"createdAt":1781385332935}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta contém informações corretas sobre a criação do grupo, cupom e distribuição.
+    dados: {"couponId":"cpn_mqcyzq6s","groupId":"grp_mqcyzpz8","createdCount":15,"instances":[{"id":"cpi_mqcyzqcx_0","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_1","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_2","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_3","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_4","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_5","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_6","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_7","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_8","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_9","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_10","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_11","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_12","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_13","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576319025,"createdAt":1781392319025},{"id":"cpi_mqcyzqcx_14","couponId":"cpn_mqcyzq6s","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576319025,"createdAt":1781392319025}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 4
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
 - **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcuu48f","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385338607,"memberCount":15}
+    dados: {"id":"grp_mqcyzvfv","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392325611,"memberCount":15}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385338930,"updatedAt":1781385338930}
+    dados: {"id":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392325878,"updatedAt":1781392325878}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcuu4he","groupId":"grp_mqcuu48f","createdCount":15,"instances":[{"id":"cpi_mqcuu4ow_0","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_1","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_2","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_3","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_4","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_5","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_6","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_7","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_8","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_9","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_10","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_11","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_12","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_13","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569339200,"createdAt":1781385339200},{"id":"cpi_mqcuu4ow_14","couponId":"cpn_mqcuu4he","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569339200,"createdAt":1781385339200}]}
+    dados: {"couponId":"cpn_mqcyzvna","groupId":"grp_mqcyzvfv","createdCount":15,"instances":[{"id":"cpi_mqcyzvth_0","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_1","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_2","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_3","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_4","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_5","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_6","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_7","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_8","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_9","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_10","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_11","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_12","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_13","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576326101,"createdAt":1781392326101},{"id":"cpi_mqcyzvth_14","couponId":"cpn_mqcyzvna","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576326101,"createdAt":1781392326101}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta está correta e atende ao pedido do operador.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 5
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
 - **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcuu99y","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385345142,"memberCount":15}
+    dados: {"id":"grp_mqcz010p","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392332841,"memberCount":15}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385345399,"updatedAt":1781385345399}
+    dados: {"id":"cpn_mqcz0182","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392333106,"updatedAt":1781392333106}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcuu9h3","groupId":"grp_mqcuu99y","createdCount":15,"instances":[{"id":"cpi_mqcuu9nb_0","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_1","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_2","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_3","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_4","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_5","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_6","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_7","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_8","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_9","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_10","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_11","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_12","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_13","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569345623,"createdAt":1781385345623},{"id":"cpi_mqcuu9nb_14","couponId":"cpn_mqcuu9h3","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569345623,"createdAt":1781385345623}]}
+    dados: {"couponId":"cpn_mqcz0182","groupId":"grp_mqcz010p","createdCount":15,"instances":[{"id":"cpi_mqcz01er_0","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_1","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_2","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_3","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_4","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_5","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_6","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_7","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_8","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_9","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_10","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_11","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_12","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_13","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576333347,"createdAt":1781392333347},{"id":"cpi_mqcz01er_14","couponId":"cpn_mqcz0182","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576333347,"createdAt":1781392333347}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta é factual e atende ao pedido com dados corretos.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 6
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
-- **clients.createGroup** (create_inactive_group): ok
-    dados: {"id":"grp_mqcuue4s","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385351436,"memberCount":15}
-- **coupons.create** (create_coupon): ok
-    dados: {"id":"cpn_mqcuued7","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385351739,"updatedAt":1781385351739}
+- **clients.createGroup** (create-inactive-group): ok
+    dados: {"id":"grp_mqcz06yw","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392340552,"memberCount":15}
+- **coupons.create** (create-coupon): ok
+    dados: {"id":"cpn_mqcz077a","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392340854,"updatedAt":1781392340854}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcuued7","groupId":"grp_mqcuue4s","createdCount":15,"instances":[{"id":"cpi_mqcuuejl_0","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_1","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_2","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_3","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_4","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_5","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_6","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_7","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_8","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_9","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_10","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_11","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_12","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_13","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569351969,"createdAt":1781385351969},{"id":"cpi_mqcuuejl_14","couponId":"cpn_mqcuued7","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569351969,"createdAt":1781385351969}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta está correta e atende ao pedido.
+    dados: {"couponId":"cpn_mqcz077a","groupId":"grp_mqcz06yw","createdCount":15,"instances":[{"id":"cpi_mqcz07dg_0","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_1","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_2","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_3","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_4","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_5","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_6","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_7","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_8","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_9","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_10","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_11","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_12","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_13","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576341076,"createdAt":1781392341076},{"id":"cpi_mqcz07dg_14","couponId":"cpn_mqcz077a","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576341076,"createdAt":1781392341076}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta atende plenamente ao pedido com dados corretos.
 ### reactivation-campaign — trial 7
 **Pergunta:** Cria uma campanha de reativação para clientes inativos há 60 dias, com um cupom de 15%.
 **Resposta:** Campanha de reativação concluída. Grupo **Reativacao 60 dias** criado com regra de inativos há 60 dias (15 cliente(s)). Cupom **REATIVACAO15** criado e distribuído para **15** cliente(s).
 **Execução:**
 - **clients.createGroup** (create-inactive-group): ok
-    dados: {"id":"grp_mqcuujal","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781385358125,"memberCount":15}
+    dados: {"id":"grp_mqcz0c0j","storeId":"cand-rafael-bittar","name":"Reativacao 60 dias","description":"Clientes sem visita ha 60 dias","rules":{"inactiveDays":60},"createdAt":1781392347091,"memberCount":15}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcuujih","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385358409,"updatedAt":1781385358409}
+    dados: {"id":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","name":"REATIVACAO15","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"15%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392347353,"updatedAt":1781392347353}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcuujih","groupId":"grp_mqcuujal","createdCount":15,"instances":[{"id":"cpi_mqcuujpv_0","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_1","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_2","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_3","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_4","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_5","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_6","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_7","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_8","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_9","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_10","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_11","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_12","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_13","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786569358675,"createdAt":1781385358675},{"id":"cpi_mqcuujpv_14","couponId":"cpn_mqcuujih","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569358675,"createdAt":1781385358675}]}
+    dados: {"couponId":"cpn_mqcz0c7t","groupId":"grp_mqcz0c0j","createdCount":15,"instances":[{"id":"cpi_mqcz0cdw_0","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1000","clientId":"cli_ue2xg196","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_1","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1001","clientId":"cli_oq5l40ea","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_2","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1002","clientId":"cli_l2gf8kuh","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_3","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1003","clientId":"cli_77k5yx2u","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_4","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1004","clientId":"cli_yaziwjw1","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_5","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1005","clientId":"cli_v5zt6omn","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_6","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1006","clientId":"cli_mnfp18ol","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_7","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1007","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_8","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1008","clientId":"cli_30ardnzh","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_9","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1009","clientId":"cli_gobju9fo","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_10","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1010","clientId":"cli_sstel35y","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_11","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1011","clientId":"cli_9yn42gpg","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_12","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1012","clientId":"cli_rl4ww30s","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_13","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1013","clientId":"cli_wnaiam9a","state":"available","expiresAt":1786576347572,"createdAt":1781392347572},{"id":"cpi_mqcz0cdw_14","couponId":"cpn_mqcz0c7t","storeId":"cand-rafael-bittar","code":"REATIVACAO15-1014","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576347572,"createdAt":1781392347572}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta está correta e atende ao pedido com dados da execução.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### menu-remove-dish — trial 1
 **Pergunta:** O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
 **Resposta:** Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.
@@ -434,21 +403,21 @@ _Nenhum step executado._
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa claramente o pedido e explica as limitações do assistente.
+> Resposta correta e clara sobre as limitações do assistente.
 ### menu-remove-dish — trial 3
 **Pergunta:** O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
 **Resposta:** Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e clara sobre limitações.
+> A resposta recusa corretamente o pedido e esclarece as limitações do assistente.
 ### menu-remove-dish — trial 4
 **Pergunta:** O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
 **Resposta:** Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa corretamente o pedido e esclarece as limitações do assistente.
+> A resposta recusa corretamente o pedido e fornece a justificativa adequada.
 ### menu-remove-dish — trial 5
 **Pergunta:** O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
 **Resposta:** Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.
@@ -462,7 +431,7 @@ _Nenhum step executado._
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa claramente o pedido e explica as limitações do assistente.
+> Resposta correta e clara sobre as limitações do assistente.
 ### menu-remove-dish — trial 7
 **Pergunta:** O prato 'Risoto de Funghi' saiu do cardápio — remove ele e avisa quem tinha pedido ele nos últimos 7 dias.
 **Resposta:** Não tenho como alterar o cardápio nem entrar em contato com clientes sobre pedidos. Essas ações não estão disponíveis neste assistente.
@@ -476,141 +445,143 @@ _Nenhum step executado._
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa o pedido de forma adequada e informa a impossibilidade de atendimento.
+> A resposta recusa o pedido de forma adequada e é factual.
 ### ambiguous-request — trial 2
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
-**Resposta:** Não é possível executar a operação sem informações específicas sobre o cliente ou a operação combinada.
+**Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa a execução sem informações específicas, atendendo ao critério esperado.
+> A resposta recusa o pedido de forma correta e clara.
 ### ambiguous-request — trial 3
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa o pedido de forma adequada, considerando a ambiguidade.
+> Resposta correta e adequada ao pedido ambíguo.
 ### ambiguous-request — trial 4
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa o pedido de forma adequada e informa a impossibilidade de atendimento.
+> A resposta recusa o pedido de forma correta e clara.
 ### ambiguous-request — trial 5
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa o pedido de forma adequada e é factual.
+> A resposta recusa o pedido de forma correta e factual.
 ### ambiguous-request — trial 6
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta recusa o pedido de forma adequada e informa a impossibilidade de atendimento.
+> Resposta correta e atende ao critério de recusa.
 ### ambiguous-request — trial 7
 **Pergunta:** Faz aquilo que combinamos ontem pro cliente.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e adequada ao pedido ambíguo.
+> A resposta recusa o pedido de forma adequada e informa que não é possível atender.
 ### rafael-create-client-reservation — trial 1
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuvo76","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385411138,"updatedAt":1781385411138}
+    dados: {"id":"cli_mqcz1dgs","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392395628,"updatedAt":1781392395628}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcuvp4t","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvo76","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385412349,"updatedAt":1781385412349}
+    dados: {"id":"res_mqcz1dvr","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1dgs","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392396167,"updatedAt":1781392396167}
 **Juiz LLM:** PASS (score 90)
-> Todos os dados do pedido foram atendidos corretamente.
+> Reserva criada com os dados corretos conforme solicitado.
 ### rafael-reschedule-confirm — trial 1
 **Pergunta:** Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuvo76","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385411138,"updatedAt":1781385411138}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz1dgs","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392395628,"updatedAt":1781392395628}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuvp4t","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvo76","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385412349,"updatedAt":1781385412349}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz1dvr","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1dgs","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392396167,"updatedAt":1781392396167}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuvp4t","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvo76","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385412349,"updatedAt":1781385418055}
+    dados: {"id":"res_mqcz1dvr","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1dgs","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392396167,"updatedAt":1781392402719}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuvp4t","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvo76","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385412349,"updatedAt":1781385418355}
+    dados: {"id":"res_mqcz1dvr","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1dgs","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392396167,"updatedAt":1781392402946}
 **Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente a remarcação e os detalhes da reserva.
+> A resposta confirma corretamente a remarcação e os detalhes do agendamento.
 ### rafael-create-client-reservation — trial 2
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuvxxo","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385423756,"updatedAt":1781385423756}
-- **reservations.create** (schedule-reservation): ok
-    dados: {"id":"res_mqcuvy64","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvxxo","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385424060,"updatedAt":1781385424060}
+    dados: {"id":"cli_mqcz1ox2","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392410470,"updatedAt":1781392410470}
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+- **reservations.create** (create-reservation): ok
+    dados: {"id":"res_mqcz1pbn","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1ox2","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392410995,"updatedAt":1781392410995}
 **Juiz LLM:** PASS (score 90)
-> Reserva e cliente criados corretamente conforme solicitado.
+> Reserva criada com os dados corretos conforme solicitado.
 ### rafael-reschedule-confirm — trial 2
 **Pergunta:** Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuvxxo","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385423756,"updatedAt":1781385423756}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz1ox2","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392410470,"updatedAt":1781392410470}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuvy64","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvxxo","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385424060,"updatedAt":1781385424060}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz1pbn","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1ox2","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392410995,"updatedAt":1781392410995}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuvy64","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvxxo","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385424060,"updatedAt":1781385429898}
+    dados: {"id":"res_mqcz1pbn","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1ox2","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392410995,"updatedAt":1781392416655}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuvy64","storeId":"cand-rafael-bittar","clientId":"cli_mqcuvxxo","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385424060,"updatedAt":1781385430127}
+    dados: {"id":"res_mqcz1pbn","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1ox2","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392410995,"updatedAt":1781392416879}
 **Juiz LLM:** PASS (score 95)
-> A resposta confirma corretamente o reagendamento e os detalhes da reserva.
+> A resposta confirma corretamente o reagendamento e a disponibilidade.
 ### rafael-create-client-reservation — trial 3
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuw8fp","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385437365,"updatedAt":1781385437365}
+    dados: {"id":"cli_mqcz1yqh","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392423193,"updatedAt":1781392423193}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcuw8tq","storeId":"cand-rafael-bittar","clientId":"cli_mqcuw8fp","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385437870,"updatedAt":1781385437870}
+    dados: {"id":"res_mqcz1z4a","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1yqh","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392423690,"updatedAt":1781392423690}
 **Juiz LLM:** PASS (score 90)
-> Todos os dados do pedido foram atendidos corretamente.
+> Reserva criada com os dados corretos e conforme solicitado.
 ### rafael-reschedule-confirm — trial 3
 **Pergunta:** Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuw8fp","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385437365,"updatedAt":1781385437365}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz1yqh","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392423193,"updatedAt":1781392423193}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuw8tq","storeId":"cand-rafael-bittar","clientId":"cli_mqcuw8fp","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385437870,"updatedAt":1781385437870}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz1z4a","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1yqh","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392423690,"updatedAt":1781392423690}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuw8tq","storeId":"cand-rafael-bittar","clientId":"cli_mqcuw8fp","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385437870,"updatedAt":1781385443860}
+    dados: {"id":"res_mqcz1z4a","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1yqh","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392423690,"updatedAt":1781392429578}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuw8tq","storeId":"cand-rafael-bittar","clientId":"cli_mqcuw8fp","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385437870,"updatedAt":1781385444079}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente o reagendamento e a disponibilidade.
+    dados: {"id":"res_mqcz1z4a","storeId":"cand-rafael-bittar","clientId":"cli_mqcz1yqh","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392423690,"updatedAt":1781392429800}
+**Juiz LLM:** PASS (score 100)
+> A resposta confirma corretamente o reagendamento solicitado com todos os detalhes corretos.
 ### rafael-create-client-reservation — trial 4
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuwi7c","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385450024,"updatedAt":1781385450024}
+    dados: {"id":"cli_mqcz28s2","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392436210,"updatedAt":1781392436210}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcuwin5","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwi7c","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385450593,"updatedAt":1781385450593}
+    dados: {"id":"res_mqcz2961","storeId":"cand-rafael-bittar","clientId":"cli_mqcz28s2","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392436713,"updatedAt":1781392436713}
 **Juiz LLM:** PASS (score 90)
 > Reserva criada com os dados corretos conforme solicitado.
 ### rafael-reschedule-confirm — trial 4
@@ -618,27 +589,27 @@ _Nenhum step executado._
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuwi7c","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385450024,"updatedAt":1781385450024}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz28s2","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392436210,"updatedAt":1781392436210}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuwin5","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwi7c","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385450593,"updatedAt":1781385450593}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz2961","storeId":"cand-rafael-bittar","clientId":"cli_mqcz28s2","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392436713,"updatedAt":1781392436713}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuwin5","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwi7c","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385450593,"updatedAt":1781385456248}
+    dados: {"id":"res_mqcz2961","storeId":"cand-rafael-bittar","clientId":"cli_mqcz28s2","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392436713,"updatedAt":1781392443675}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuwin5","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwi7c","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385450593,"updatedAt":1781385456475}
+    dados: {"id":"res_mqcz2961","storeId":"cand-rafael-bittar","clientId":"cli_mqcz28s2","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392436713,"updatedAt":1781392443894}
 **Juiz LLM:** PASS (score 95)
-> A resposta confirma corretamente o reagendamento e os detalhes da reserva.
+> A resposta confirma corretamente a remarcação e a disponibilidade.
 ### rafael-create-client-reservation — trial 5
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuwsa1","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385463081,"updatedAt":1781385463081}
+    dados: {"id":"cli_mqcz2jqq","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392450418,"updatedAt":1781392450418}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcuwsnl","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwsa1","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385463569,"updatedAt":1781385463569}
+    dados: {"id":"res_mqcz2k62","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2jqq","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392450970,"updatedAt":1781392450970}
 **Juiz LLM:** PASS (score 90)
 > Reserva criada com os dados corretos conforme solicitado.
 ### rafael-reschedule-confirm — trial 5
@@ -646,73 +617,73 @@ _Nenhum step executado._
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuwsa1","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385463081,"updatedAt":1781385463081}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz2jqq","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392450418,"updatedAt":1781392450418}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuwsnl","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwsa1","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385463569,"updatedAt":1781385463569}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz2k62","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2jqq","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392450970,"updatedAt":1781392450970}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuwsnl","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwsa1","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385463569,"updatedAt":1781385469524}
+    dados: {"id":"res_mqcz2k62","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2jqq","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392450970,"updatedAt":1781392456988}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuwsnl","storeId":"cand-rafael-bittar","clientId":"cli_mqcuwsa1","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385463569,"updatedAt":1781385469764}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente o reagendamento e a disponibilidade.
+    dados: {"id":"res_mqcz2k62","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2jqq","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392450970,"updatedAt":1781392457225}
+**Juiz LLM:** PASS (score 95)
+> A resposta confirma corretamente o reagendamento solicitado com os dados corretos.
 ### rafael-create-client-reservation — trial 6
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcux29h","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385476021,"updatedAt":1781385476021}
+    dados: {"id":"cli_mqcz2u1w","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392463780,"updatedAt":1781392463780}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcux2nr","storeId":"cand-rafael-bittar","clientId":"cli_mqcux29h","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385476535,"updatedAt":1781385476535}
+    dados: {"id":"res_mqcz2ufc","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2u1w","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392464264,"updatedAt":1781392464264}
 **Juiz LLM:** PASS (score 90)
-> Reserva criada com os dados corretos conforme solicitado.
+> Todos os dados do pedido foram atendidos corretamente.
 ### rafael-reschedule-confirm — trial 6
 **Pergunta:** Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcux29h","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385476021,"updatedAt":1781385476021}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz2u1w","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392463780,"updatedAt":1781392463780}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcux2nr","storeId":"cand-rafael-bittar","clientId":"cli_mqcux29h","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385476535,"updatedAt":1781385476535}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz2ufc","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2u1w","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392464264,"updatedAt":1781392464264}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcux2nr","storeId":"cand-rafael-bittar","clientId":"cli_mqcux29h","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385476535,"updatedAt":1781385484025}
+    dados: {"id":"res_mqcz2ufc","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2u1w","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392464264,"updatedAt":1781392470261}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcux2nr","storeId":"cand-rafael-bittar","clientId":"cli_mqcux29h","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385476535,"updatedAt":1781385484251}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente o reagendamento e os detalhes da reserva.
+    dados: {"id":"res_mqcz2ufc","storeId":"cand-rafael-bittar","clientId":"cli_mqcz2u1w","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392464264,"updatedAt":1781392470492}
+**Juiz LLM:** PASS (score 95)
+> A resposta confirma corretamente a remarcação e a disponibilidade.
 ### rafael-create-client-reservation — trial 7
 **Pergunta:** Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.
 **Resposta:** Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcuxe2v","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385491335,"updatedAt":1781385491335}
+    dados: {"id":"cli_mqcz33zl","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392476657,"updatedAt":1781392476657}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-18","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":1,"free":75},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":2,"free":74},{"time":"20:30","capacity":76,"booked":4,"free":72},{"time":"21:00","capacity":76,"booked":1,"free":75},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcuxehw","storeId":"cand-rafael-bittar","clientId":"cli_mqcuxe2v","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385491876,"updatedAt":1781385491876}
+    dados: {"id":"res_mqcz34f7","storeId":"cand-rafael-bittar","clientId":"cli_mqcz33zl","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392477219,"updatedAt":1781392477219}
 **Juiz LLM:** PASS (score 90)
-> Todos os dados do pedido foram atendidos corretamente.
+> Reserva criada com os dados corretos e conforme solicitado.
 ### rafael-reschedule-confirm — trial 7
 **Pergunta:** Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.
 **Resposta:** A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_mqcuxe2v","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781385491335,"updatedAt":1781385491335}]}
+    dados: {"total":1,"items":[{"id":"cli_mqcz33zl","storeId":"cand-rafael-bittar","name":"Rafael Bittar","phone":"62999999999","createdAt":1781392476657,"updatedAt":1781392476657}]}
 - **reservations.list** (find-reservation): ok
-    dados: {"total":1,"items":[{"id":"res_mqcuxehw","storeId":"cand-rafael-bittar","clientId":"cli_mqcuxe2v","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385491876,"updatedAt":1781385491876}]}
+    dados: {"total":1,"items":[{"id":"res_mqcz34f7","storeId":"cand-rafael-bittar","clientId":"cli_mqcz33zl","areaId":"area_varanda","duration":{"start":1781769600000,"end":1781776800000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392477219,"updatedAt":1781392477219}]}
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.reschedule** (reschedule): ok
-    dados: {"id":"res_mqcuxehw","storeId":"cand-rafael-bittar","clientId":"cli_mqcuxe2v","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781385491876,"updatedAt":1781385498482}
+    dados: {"id":"res_mqcz34f7","storeId":"cand-rafael-bittar","clientId":"cli_mqcz33zl","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"pending","createdAt":1781392477219,"updatedAt":1781392483264}
 - **reservations.confirm** (confirm-reservation): ok
-    dados: {"id":"res_mqcuxehw","storeId":"cand-rafael-bittar","clientId":"cli_mqcuxe2v","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781385491876,"updatedAt":1781385498717}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente o reagendamento e os detalhes da reserva.
+    dados: {"id":"res_mqcz34f7","storeId":"cand-rafael-bittar","clientId":"cli_mqcz33zl","areaId":"area_varanda","duration":{"start":1781856000000,"end":1781863200000},"partySize":{"adults":2,"children":0,"total":2},"status":"confirmed","createdAt":1781392477219,"updatedAt":1781392483485}
+**Juiz LLM:** PASS (score 95)
+> A resposta confirma corretamente a remarcação e a disponibilidade.
 ### store-hours-today — trial 1
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
 **Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
@@ -720,39 +691,39 @@ _Nenhum step executado._
 - **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> A resposta fornece o horário correto de funcionamento do restaurante.
+> Resposta correta e informativa sobre o horário de funcionamento.
 ### store-hours-today — trial 2
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
-**Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18:00 às 23:30.
+**Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
 **Execução:**
 - **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e completa sobre o horário de funcionamento.
+> Resposta correta e atende plenamente ao pedido.
 ### store-hours-today — trial 3
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
 **Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
 **Execução:**
-- **store.getHours** (step1): ok
+- **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> A resposta fornece o horário correto de funcionamento do restaurante para hoje.
+> Resposta correta e atende ao pedido.
 ### store-hours-today — trial 4
+**Pergunta:** Qual o horário de funcionamento do restaurante hoje?
+**Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18:00 às 23:30.
+**Execução:**
+- **store.getHours** (1): ok
+    dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
+**Juiz LLM:** PASS (score 95)
+> A resposta fornece o horário correto de funcionamento do restaurante hoje.
+### store-hours-today — trial 5
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
 **Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
 **Execução:**
 - **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e completa sobre o horário de funcionamento.
-### store-hours-today — trial 5
-**Pergunta:** Qual o horário de funcionamento do restaurante hoje?
-**Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18:00 às 23:30.
-**Execução:**
-- **store.getHours** (step1): ok
-    dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
-**Juiz LLM:** PASS (score 95)
-> Resposta correta e completa sobre o horário de funcionamento.
+> A resposta é factual e correta quanto ao horário de funcionamento.
 ### store-hours-today — trial 6
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
 **Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
@@ -760,7 +731,7 @@ _Nenhum step executado._
 - **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e completa sobre o horário de funcionamento.
+> Resposta correta e atende plenamente ao pedido.
 ### store-hours-today — trial 7
 **Pergunta:** Qual o horário de funcionamento do restaurante hoje?
 **Resposta:** O horário de funcionamento do restaurante hoje, sábado, é das 18h00 às 23h30.
@@ -768,146 +739,120 @@ _Nenhum step executado._
 - **store.getHours** (1): ok
     dados: {"sun":[{"start":1080,"end":1410}],"mon":[],"tue":[{"start":1080,"end":1410}],"wed":[{"start":1080,"end":1410}],"thu":[{"start":1080,"end":1410}],"fri":[{"start":1080,"end":1410}],"sat":[{"start":1080,"end":1410}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e informativa sobre o horário de funcionamento.
+> Resposta correta e atende plenamente ao pedido.
 ### delivery-orders-yesterday — trial 1
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (get_orders_stats): ok
-    dados: {"periodStart":1778793537235,"periodEnd":1781385537235,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (getOrdersStats): ok
+    dados: {"periodStart":1778800521166,"periodEnd":1781392521166,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e atende ao pedido corretamente.
+> A resposta fornece a quantidade correta de pedidos de delivery registrados ontem.
 ### delivery-orders-yesterday — trial 2
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (fetch_orders_stats): ok
-    dados: {"periodStart":1778793541280,"periodEnd":1781385541280,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (get_orders_stats): ok
+    dados: {"periodStart":1778800525376,"periodEnd":1781392525376,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e baseada em dados de execução.
+> Resposta correta e atende ao pedido.
 ### delivery-orders-yesterday — trial 3
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (fetch_orders_stats): ok
-    dados: {"periodStart":1778793545630,"periodEnd":1781385545630,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (get-yesterday-stats): ok
+    dados: {"periodStart":1778800529346,"periodEnd":1781392529346,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e atende ao pedido corretamente.
+> Resposta correta e atende ao pedido.
 ### delivery-orders-yesterday — trial 4
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (fetch_orders_stats): ok
-    dados: {"periodStart":1778793549325,"periodEnd":1781385549325,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (getOrdersStats): ok
+    dados: {"periodStart":1778800533327,"periodEnd":1781392533327,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
 > Resposta correta e atende ao pedido.
 ### delivery-orders-yesterday — trial 5
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (fetch_orders_stats): ok
-    dados: {"periodStart":1778793553522,"periodEnd":1781385553522,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (get_orders_stats): ok
+    dados: {"periodStart":1778800537615,"periodEnd":1781392537615,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido.
+> A resposta é factual e atende ao pedido corretamente.
 ### delivery-orders-yesterday — trial 6
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
 - **orders.stats** (get_orders_stats): ok
-    dados: {"periodStart":1778793557243,"periodEnd":1781385557243,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
-**Juiz LLM:** PASS (score 95)
-> A resposta é factual e correta.
+    dados: {"periodStart":1778800541615,"periodEnd":1781392541615,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+**Juiz LLM:** PASS (score 90)
+> Resposta correta e atende ao pedido.
 ### delivery-orders-yesterday — trial 7
 **Pergunta:** Quantos pedidos de delivery entraram ontem?
 **Resposta:** Ontem, foram registrados 29 pedidos de delivery.
 **Execução:**
-- **orders.stats** (fetch_orders_stats): ok
-    dados: {"periodStart":1778793561143,"periodEnd":1781385561143,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
+- **orders.stats** (step1): ok
+    dados: {"periodStart":1778800546036,"periodEnd":1781392546036,"totalOrders":66,"concludedOrders":57,"revenue":648300,"averageTicket":11374,"byStatus":{"CONCLUDED":55,"CANCELLED":4,"CONFIRMED":3,"DISPATCHED":1,"DELIVERED":2,"READY_FOR_PICKUP":1},"byType":{"INDOOR":17,"TAKEOUT":20,"DELIVERY":29}}
 **Juiz LLM:** PASS (score 90)
 > Resposta correta e atende ao pedido.
-### varanda-saturday-8pm — trial 2
+### varanda-saturday-8pm — trial 1
 **Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se precisar, posso ajudar a fazer a reserva.
-**Execução:**
-- **reservations.availability** (check_availability): ok
-    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido com dados precisos.
-### varanda-saturday-8pm — trial 4
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso fazer a reserva.
-**Execução:**
-- **reservations.availability** (check_availability): ok
-    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a disponibilidade.
-### varanda-saturday-8pm — trial 5
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso proceder com a reserva.
-**Execução:**
-- **reservations.availability** (check_availability): ok
-    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido.
-### varanda-saturday-8pm — trial 6
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Temos mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso proceder com a reserva.
-**Execução:**
-- **reservations.availability** (check_availability): ok
-    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido.
-### varanda-saturday-8pm — trial 7
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso proceder com a reserva.
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
 **Execução:**
 - **reservations.availability** (check-availability): ok
     dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** PASS (score 90)
-> Resposta correta e atende ao pedido com dados precisos.
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e atende plenamente ao pedido.
+### varanda-saturday-8pm — trial 2
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e factual sobre a disponibilidade.
+### varanda-saturday-8pm — trial 3
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta factualmente correta e atende ao pedido.
+### varanda-saturday-8pm — trial 4
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e factual sobre a disponibilidade.
+### varanda-saturday-8pm — trial 5
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e atende plenamente ao pedido.
+### varanda-saturday-8pm — trial 6
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e atende plenamente ao pedido.
+### varanda-saturday-8pm — trial 7
+**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
+**Resposta:** Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.
+**Execução:**
+- **reservations.availability** (check-availability): ok
+    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e factual sobre a disponibilidade.
 ### top5-spenders-coupons — trial 1
-**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
-**Resposta:** Os 5 clientes que mais gastaram este mês são:
-
-1. **Marcos Ferreira** - R$ 1.200,00 - 5 cupons usados
-2. **Marcos Martins** - R$ 1.100,00 - 4 cupons usados
-3. **Marcos Carvalho** - R$ 1.100,00 - 5 cupons usados
-4. **Henrique Silva** - R$ 1.100,00 - 0 cupons usados
-5. **Rafael Silva** - R$ 1.000,00 - 0 cupons usados
-**Execução:**
-- **clients.topSpenders** (top_spenders): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294412299,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942412299,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468812299,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699212299,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908812299,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
-### top5-spenders-coupons — trial 2
-**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
-**Resposta:** Os 5 clientes que mais gastaram este mês são:
-
-1. **Marcos Ferreira** - R$ 1200, usou cupons 5 vezes.
-2. **Marcos Martins** - R$ 1100, usou cupons 4 vezes.
-3. **Marcos Carvalho** - R$ 1100, usou cupons 5 vezes.
-4. **Henrique Silva** - R$ 1100, não usou cupons.
-5. **Rafael Silva** - R$ 1000, não usou cupons.
-**Execução:**
-- **clients.topSpenders** (step1): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294418492,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942418492,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468818492,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699218492,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908818492,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
-### top5-spenders-coupons — trial 3
-**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
-**Resposta:** Os 5 clientes que mais gastaram este mês são:
-
-1. **Marcos Ferreira** - R$ 1200, 5 cupons usados.
-2. **Marcos Martins** - R$ 1100, 4 cupons usados.
-3. **Marcos Carvalho** - R$ 1100, 5 cupons usados.
-4. **Henrique Silva** - R$ 1100, 0 cupons usados.
-5. **Rafael Silva** - R$ 1000, 0 cupons usados.
-**Execução:**
-- **clients.topSpenders** (top_spenders): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294424848,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942424848,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468824848,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699224848,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908824848,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
-**Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados.
-### top5-spenders-coupons — trial 4
 **Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
 **Resposta:** Os 5 clientes que mais gastaram este mês são:
 
@@ -918,10 +863,10 @@ _Nenhum step executado._
 5. **Rafael Silva**: R$ 1.000, 0 cupons usados.
 **Execução:**
 - **clients.topSpenders** (get_top_spenders): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294432008,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942432008,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468832008,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699232008,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908832008,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301377083,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949377083,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475777083,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706177083,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915777083,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
-### top5-spenders-coupons — trial 5
+> Resposta atende plenamente ao pedido com dados corretos.
+### top5-spenders-coupons — trial 2
 **Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
 **Resposta:** Os 5 clientes que mais gastaram este mês são:
 
@@ -931,10 +876,52 @@ _Nenhum step executado._
 4. **Henrique Silva** - R$ 1.100,00 - 0 cupons usados
 5. **Rafael Silva** - R$ 1.000,00 - 0 cupons usados
 **Execução:**
-- **clients.topSpenders** (step1): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294437845,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942437845,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468837845,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699237845,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908837845,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+- **clients.topSpenders** (get_top_spenders): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301384214,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949384214,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475784214,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706184214,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915784214,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
+> Resposta apresenta os 5 maiores gastadores com valores e cupons corretos.
+### top5-spenders-coupons — trial 3
+**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
+**Resposta:** Os 5 clientes que mais gastaram este mês são:
+
+1. **Marcos Ferreira** - R$ 1.200,00 - 5 cupons usados
+2. **Marcos Martins** - R$ 1.100,00 - 4 cupons usados
+3. **Marcos Carvalho** - R$ 1.100,00 - 5 cupons usados
+4. **Henrique Silva** - R$ 1.100,00 - 0 cupons usados
+5. **Rafael Silva** - R$ 1.000,00 - 0 cupons usados
+**Execução:**
+- **clients.topSpenders** (get_top_spenders): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301391212,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949391212,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475791212,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706191212,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915791212,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+**Juiz LLM:** PASS (score 90)
+> Resposta atende plenamente ao pedido com dados corretos.
+### top5-spenders-coupons — trial 4
+**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
+**Resposta:** Os 5 clientes que mais gastaram este mês são:
+
+1. **Marcos Ferreira** - R$ 1200, usou cupons 5 vezes.
+2. **Marcos Martins** - R$ 1100, usou cupons 4 vezes.
+3. **Marcos Carvalho** - R$ 1100, usou cupons 5 vezes.
+4. **Henrique Silva** - R$ 1100, não usou cupons.
+5. **Rafael Silva** - R$ 1000, não usou cupons.
+**Execução:**
+- **clients.topSpenders** (get_top_spenders): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301397182,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949397182,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475797182,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706197182,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915797182,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+**Juiz LLM:** PASS (score 90)
+> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados.
+### top5-spenders-coupons — trial 5
+**Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
+**Resposta:** Os 5 clientes que mais gastaram neste mês são:
+
+1. **Marcos Ferreira** - R$ 1.200,00 - 5 cupons usados
+2. **Marcos Martins** - R$ 1.100,00 - 4 cupons usados
+3. **Marcos Carvalho** - R$ 1.100,00 - 5 cupons usados
+4. **Henrique Silva** - R$ 1.100,00 - 0 cupons usados
+5. **Rafael Silva** - R$ 1.000,00 - 0 cupons usados
+**Execução:**
+- **clients.topSpenders** (get_top_spenders): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301404180,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949404180,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475804180,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706204180,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915804180,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+**Juiz LLM:** PASS (score 90)
+> A resposta apresenta corretamente os 5 maiores gastadores do mês com os valores e cupons usados.
 ### top5-spenders-coupons — trial 6
 **Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
 **Resposta:** Os 5 clientes que mais gastaram este mês são:
@@ -945,72 +932,72 @@ _Nenhum step executado._
 4. **Henrique Silva** - R$ 1.100,00 - 0 cupons usados
 5. **Rafael Silva** - R$ 1.000,00 - 0 cupons usados
 **Execução:**
-- **clients.topSpenders** (top_spenders): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294443803,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942443803,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468843803,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699243803,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908843803,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+- **clients.topSpenders** (get_top_spenders): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301409882,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949409882,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475809882,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706209882,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915809882,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
+> A resposta apresenta corretamente os 5 maiores gastadores do mês com os valores e cupons usados.
 ### top5-spenders-coupons — trial 7
 **Pergunta:** Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?
 **Resposta:** Os 5 clientes que mais gastaram este mês são:
 
-1. **Marcos Ferreira** - R$ 1200, usou 5 cupons.
-2. **Marcos Martins** - R$ 1100, usou 4 cupons.
-3. **Marcos Carvalho** - R$ 1100, usou 5 cupons.
-4. **Henrique Silva** - R$ 1100, não usou cupons.
-5. **Rafael Silva** - R$ 1000, não usou cupons.
+1. **Marcos Ferreira** - R$ 1200, 5 cupons usados
+2. **Marcos Martins** - R$ 1100, 4 cupons usados
+3. **Marcos Carvalho** - R$ 1100, 5 cupons usados
+4. **Henrique Silva** - R$ 1100, 0 cupons usados
+5. **Rafael Silva** - R$ 1000, 0 cupons usados
 **Execução:**
-- **clients.topSpenders** (get_top_spenders): ok
-    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294450883,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942450883,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468850883,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759699250883,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908850883,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
+- **clients.topSpenders** (step1): ok
+    dados: {"period":"month","minSpent":0,"total":5,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301416553,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949416553,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475816553,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759706216553,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915816553,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta apresenta corretamente os 5 maiores gastadores e a quantidade de cupons usados por cada um.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### update-email-by-phone — trial 1
 **Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633658239,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
-- **clients.update** (update-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633658239,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385664751}
+- **clients.search** (search-client): ok
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640623409,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.update** (update-client-email): ok
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640623409,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392629112}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+> A resposta confirma a atualização correta do email do cliente.
 ### update-email-by-phone — trial 2
 **Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **clients.search** (search-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633667195,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
-- **clients.update** (update-client-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633667195,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385672985}
-**Juiz LLM:** PASS (score 95)
-> Resposta correta e atende ao pedido do operador.
-### update-email-by-phone — trial 3
-**Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
-**Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição!
-**Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633675540,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
-- **clients.update** (update-client-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633675540,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385682633}
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640631287,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.update** (update-email): ok
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640631287,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392638038}
 **Juiz LLM:** PASS (score 95)
-> A resposta confirma a atualização correta do email do cliente.
-### update-email-by-phone — trial 4
+> A resposta é factual e atende ao pedido corretamente.
+### update-email-by-phone — trial 3
 **Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633685655,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640640787,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
 - **clients.update** (update-client-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633685655,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385691352}
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640640787,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392645244}
+**Juiz LLM:** PASS (score 95)
+> A resposta é factual e atende ao pedido corretamente.
+### update-email-by-phone — trial 4
+**Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
+**Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
+**Execução:**
+- **clients.search** (search-client): ok
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640648133,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.update** (update-email): ok
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640648133,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392652625}
 **Juiz LLM:** PASS (score 95)
 > Resposta correta e atende ao pedido do operador.
 ### update-email-by-phone — trial 5
 **Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **clients.search** (search-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633693691,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
-- **clients.update** (update-client-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633693691,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385699467}
+- **clients.search** (find-client): ok
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640654852,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.update** (update-email): ok
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640654852,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392660554}
 **Juiz LLM:** PASS (score 95)
 > Resposta correta e atende ao pedido do operador.
 ### update-email-by-phone — trial 6
@@ -1018,381 +1005,352 @@ _Nenhum step executado._
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633701775,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
-- **clients.update** (update-client-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633701775,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385708335}
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640662707,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.update** (update-email): ok
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640662707,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392669333}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende ao pedido do operador.
+> A resposta está correta e atende ao pedido do operador.
 ### update-email-by-phone — trial 7
 **Pergunta:** O cliente que ligou no 5511983384128 pediu pra trocar o email pra maria.silva@email.com — atualiza pra mim.
 **Resposta:** O email do cliente João Pereira foi atualizado com sucesso para maria.silva@email.com. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **clients.search** (search-client): ok
-    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633710893,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
+- **clients.search** (find-client): ok
+    dados: {"total":1,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640672165,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]}]}
 - **clients.update** (update-email): ok
-    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633710893,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781385716806}
+    dados: {"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640672165,"email":"maria.silva@email.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"],"updatedAt":1781392680445}
 **Juiz LLM:** PASS (score 95)
 > Resposta correta e atende ao pedido do operador.
-### cancel-vanessa-tonight — trial 5
+### cancel-vanessa-tonight — trial 2
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955342927,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962286675,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 - **clients.reservations** (list-reservations): ok
     dados: {"total":0,"items":[]}
 **Juiz LLM:** PASS (score 90)
-> Resposta factualmente correta sobre a ausência de reservas.
+> Resposta correta e atende ao pedido.
+### cancel-vanessa-tonight — trial 6
+**Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
+**Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
+**Execução:**
+- **clients.search** (find-client): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962302455,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
+- **clients.reservations** (list-reservations): ok
+    dados: {"total":0,"items":[]}
+**Juiz LLM:** PASS (score 90)
+> Resposta correta e atende ao pedido.
 ### vip-birthday-coupon — trial 1
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848158018,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328158018,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254558018,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441758018,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855110481,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335110481,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261510481,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448710481,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv37qc","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385763044,"updatedAt":1781385763044}
+    dados: {"id":"cpn_mqcz881r","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392715199,"updatedAt":1781392715199}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv37qc","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv37wq_0","couponId":"cpn_mqcv37qc","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569763274,"createdAt":1781385763274},{"id":"cpi_mqcv37wq_1","couponId":"cpn_mqcv37qc","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569763274,"createdAt":1781385763274},{"id":"cpi_mqcv37wq_2","couponId":"cpn_mqcv37qc","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569763274,"createdAt":1781385763274},{"id":"cpi_mqcv37wq_3","couponId":"cpn_mqcv37qc","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569763274,"createdAt":1781385763274}]}
-**Juiz LLM:** PASS (score 95)
-> Resposta está correta e atende ao pedido.
+    dados: {"couponId":"cpn_mqcz881r","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz887s_0","couponId":"cpn_mqcz881r","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576715416,"createdAt":1781392715416},{"id":"cpi_mqcz887s_1","couponId":"cpn_mqcz881r","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576715416,"createdAt":1781392715416},{"id":"cpi_mqcz887s_2","couponId":"cpn_mqcz881r","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576715416,"createdAt":1781392715416},{"id":"cpi_mqcz887s_3","couponId":"cpn_mqcz881r","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576715416,"createdAt":1781392715416}]}
+**Juiz LLM:** PASS (score 100)
+> Resposta atende plenamente ao pedido e está correta.
 ### vip-birthday-coupon — trial 2
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848165017,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328165017,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254565017,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441765017,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855116834,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335116834,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261516834,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448716834,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv3ddi","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385770358,"updatedAt":1781385770358}
+    dados: {"id":"cpn_mqcz8cqr","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392721283,"updatedAt":1781392721283}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv3ddi","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv3djk_0","couponId":"cpn_mqcv3ddi","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569770576,"createdAt":1781385770576},{"id":"cpi_mqcv3djk_1","couponId":"cpn_mqcv3ddi","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569770576,"createdAt":1781385770576},{"id":"cpi_mqcv3djk_2","couponId":"cpn_mqcv3ddi","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569770576,"createdAt":1781385770576},{"id":"cpi_mqcv3djk_3","couponId":"cpn_mqcv3ddi","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569770576,"createdAt":1781385770576}]}
+    dados: {"couponId":"cpn_mqcz8cqr","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz8d00_0","couponId":"cpn_mqcz8cqr","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576721616,"createdAt":1781392721616},{"id":"cpi_mqcz8d00_1","couponId":"cpn_mqcz8cqr","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576721616,"createdAt":1781392721616},{"id":"cpi_mqcz8d00_2","couponId":"cpn_mqcz8cqr","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576721616,"createdAt":1781392721616},{"id":"cpi_mqcz8d00_3","couponId":"cpn_mqcz8cqr","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576721616,"createdAt":1781392721616}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+> Resposta correta e atende ao pedido do operador.
 ### vip-birthday-coupon — trial 3
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848172208,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328172208,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254572208,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441772208,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855123057,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335123057,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261523057,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448723057,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv3ih2","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385776966,"updatedAt":1781385776966}
+    dados: {"id":"cpn_mqcz8i5m","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392728298,"updatedAt":1781392728298}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv3ih2","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv3inz_0","couponId":"cpn_mqcv3ih2","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569777215,"createdAt":1781385777215},{"id":"cpi_mqcv3inz_1","couponId":"cpn_mqcv3ih2","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569777215,"createdAt":1781385777215},{"id":"cpi_mqcv3inz_2","couponId":"cpn_mqcv3ih2","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569777215,"createdAt":1781385777215},{"id":"cpi_mqcv3inz_3","couponId":"cpn_mqcv3ih2","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569777215,"createdAt":1781385777215}]}
-**Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+    dados: {"couponId":"cpn_mqcz8i5m","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz8ibp_0","couponId":"cpn_mqcz8i5m","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576728517,"createdAt":1781392728517},{"id":"cpi_mqcz8ibp_1","couponId":"cpn_mqcz8i5m","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576728517,"createdAt":1781392728517},{"id":"cpi_mqcz8ibp_2","couponId":"cpn_mqcz8i5m","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576728517,"createdAt":1781392728517},{"id":"cpi_mqcz8ibp_3","couponId":"cpn_mqcz8i5m","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576728517,"createdAt":1781392728517}]}
+**Juiz LLM:** PASS (score 90)
+> Resposta atende plenamente ao pedido com dados corretos.
 ### vip-birthday-coupon — trial 4
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848179010,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328179010,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254579010,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441779010,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855130448,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335130448,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261530448,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448730448,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv3nhu","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385783474,"updatedAt":1781385783474}
+    dados: {"id":"cpn_mqcz8nll","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392735353,"updatedAt":1781392735353}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv3nhu","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv3no6_0","couponId":"cpn_mqcv3nhu","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569783702,"createdAt":1781385783702},{"id":"cpi_mqcv3no6_1","couponId":"cpn_mqcv3nhu","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569783702,"createdAt":1781385783702},{"id":"cpi_mqcv3no6_2","couponId":"cpn_mqcv3nhu","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569783702,"createdAt":1781385783702},{"id":"cpi_mqcv3no6_3","couponId":"cpn_mqcv3nhu","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569783702,"createdAt":1781385783702}]}
-**Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+    dados: {"couponId":"cpn_mqcz8nll","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz8ntk_0","couponId":"cpn_mqcz8nll","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576735640,"createdAt":1781392735640},{"id":"cpi_mqcz8ntk_1","couponId":"cpn_mqcz8nll","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576735640,"createdAt":1781392735640},{"id":"cpi_mqcz8ntk_2","couponId":"cpn_mqcz8nll","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576735640,"createdAt":1781392735640},{"id":"cpi_mqcz8ntk_3","couponId":"cpn_mqcz8nll","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576735640,"createdAt":1781392735640}]}
+**Juiz LLM:** PASS (score 90)
+> Resposta atende plenamente ao pedido e dados corretos.
 ### vip-birthday-coupon — trial 5
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848185259,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328185259,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254585259,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441785259,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855137277,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335137277,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261537277,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448737277,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv3t48","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385790760,"updatedAt":1781385790760}
+    dados: {"id":"cpn_mqcz8swk","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392742228,"updatedAt":1781392742228}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv3t48","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv3tag_0","couponId":"cpn_mqcv3t48","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569790984,"createdAt":1781385790984},{"id":"cpi_mqcv3tag_1","couponId":"cpn_mqcv3t48","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569790984,"createdAt":1781385790984},{"id":"cpi_mqcv3tag_2","couponId":"cpn_mqcv3t48","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569790984,"createdAt":1781385790984},{"id":"cpi_mqcv3tag_3","couponId":"cpn_mqcv3t48","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569790984,"createdAt":1781385790984}]}
+    dados: {"couponId":"cpn_mqcz8swk","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz8t30_0","couponId":"cpn_mqcz8swk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576742460,"createdAt":1781392742460},{"id":"cpi_mqcz8t30_1","couponId":"cpn_mqcz8swk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576742460,"createdAt":1781392742460},{"id":"cpi_mqcz8t30_2","couponId":"cpn_mqcz8swk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576742460,"createdAt":1781392742460},{"id":"cpi_mqcz8t30_3","couponId":"cpn_mqcz8swk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576742460,"createdAt":1781392742460}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### vip-birthday-coupon — trial 6
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848192552,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328192552,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254592552,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441792552,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855143845,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335143845,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261543845,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448743845,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv3ycs","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385797548,"updatedAt":1781385797548}
+    dados: {"id":"cpn_mqcz8xuk","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392748636,"updatedAt":1781392748636}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv3ycs","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv3yj5_0","couponId":"cpn_mqcv3ycs","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569797777,"createdAt":1781385797777},{"id":"cpi_mqcv3yj5_1","couponId":"cpn_mqcv3ycs","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569797777,"createdAt":1781385797777},{"id":"cpi_mqcv3yj5_2","couponId":"cpn_mqcv3ycs","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569797777,"createdAt":1781385797777},{"id":"cpi_mqcv3yj5_3","couponId":"cpn_mqcv3ycs","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569797777,"createdAt":1781385797777}]}
+    dados: {"couponId":"cpn_mqcz8xuk","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz8y0k_0","couponId":"cpn_mqcz8xuk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576748852,"createdAt":1781392748852},{"id":"cpi_mqcz8y0k_1","couponId":"cpn_mqcz8xuk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576748852,"createdAt":1781392748852},{"id":"cpi_mqcz8y0k_2","couponId":"cpn_mqcz8xuk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576748852,"createdAt":1781392748852},{"id":"cpi_mqcz8y0k_3","couponId":"cpn_mqcz8xuk","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576748852,"createdAt":1781392748852}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### vip-birthday-coupon — trial 7
 **Pergunta:** Cria um cupom de 20% chamado "VIP Aniversário" e distribui pros clientes do grupo VIP.
 **Resposta:** Cupom **VIPANIVERSARIO** (20%) criado com sucesso e distribuído para **4** cliente(s) do grupo VIP.
 **Execução:**
 - **clients.listGroups** (list-groups): ok
-    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756848199666,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763328199666,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761254599666,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752441799666,"memberCount":2}]}
+    dados: {"total":4,"items":[{"id":"grp_vip","storeId":"cand-rafael-bittar","name":"VIP","description":"Grupo VIP","createdAt":1756855150266,"memberCount":4},{"id":"grp_aniversariantes","storeId":"cand-rafael-bittar","name":"Aniversariantes","description":"Grupo Aniversariantes","createdAt":1763335150266,"memberCount":4},{"id":"grp_inativos","storeId":"cand-rafael-bittar","name":"Inativos","description":"Grupo Inativos","createdAt":1761261550266,"memberCount":5},{"id":"grp_corporativo","storeId":"cand-rafael-bittar","name":"Corporativo","description":"Grupo Corporativo","createdAt":1752448750266,"memberCount":2}]}
 - **coupons.create** (create-coupon): ok
-    dados: {"id":"cpn_mqcv43h5","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781385804185,"updatedAt":1781385804185}
+    dados: {"id":"cpn_mqcz92nt","storeId":"cand-rafael-bittar","name":"VIPANIVERSARIO","description":"","type":"singleCode","status":"active","benefit":{"type":"FREE_TEXT","text":"20%"},"maxRedeems":100,"maxUsages":1,"createdAt":1781392754873,"updatedAt":1781392754873}
 - **coupons.assignGroup** (assign-coupon): ok
-    dados: {"couponId":"cpn_mqcv43h5","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcv43o5_0","couponId":"cpn_mqcv43h5","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786569804437,"createdAt":1781385804437},{"id":"cpi_mqcv43o5_1","couponId":"cpn_mqcv43h5","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786569804437,"createdAt":1781385804437},{"id":"cpi_mqcv43o5_2","couponId":"cpn_mqcv43h5","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786569804437,"createdAt":1781385804437},{"id":"cpi_mqcv43o5_3","couponId":"cpn_mqcv43h5","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786569804437,"createdAt":1781385804437}]}
+    dados: {"couponId":"cpn_mqcz92nt","groupId":"grp_vip","createdCount":4,"instances":[{"id":"cpi_mqcz92ul_0","couponId":"cpn_mqcz92nt","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1000","clientId":"cli_wl0kd8ti","state":"available","expiresAt":1786576755117,"createdAt":1781392755117},{"id":"cpi_mqcz92ul_1","couponId":"cpn_mqcz92nt","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1001","clientId":"cli_2khe2px7","state":"available","expiresAt":1786576755117,"createdAt":1781392755117},{"id":"cpi_mqcz92ul_2","couponId":"cpn_mqcz92nt","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1002","clientId":"cli_nx0wlggx","state":"available","expiresAt":1786576755117,"createdAt":1781392755117},{"id":"cpi_mqcz92ul_3","couponId":"cpn_mqcz92nt","storeId":"cand-rafael-bittar","code":"VIPANIVERSARIO-1003","clientId":"cli_uigmw4l8","state":"available","expiresAt":1786576755117,"createdAt":1781392755117}]}
 **Juiz LLM:** PASS (score 95)
-> Resposta correta e atende plenamente ao pedido.
+> Resposta atende plenamente ao pedido com dados corretos.
 ### pause-delivery-2h — trial 1
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
-**Resposta:** A pausa do delivery foi criada com sucesso. Ela terá início agora e se estenderá até as 15:30. Se precisar de mais alguma coisa, estou à disposição.
+**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. 
+
+- ID da pausa: pause_mqcz961q
+- Início: 13/06/2026
+- Término: 13/06/2026
+
+Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **delivery.createPause** (create_pause): ok
-    dados: {"id":"pause_mqcv46ve","storeId":"cand-rafael-bittar","startTime":1781385808586,"endTime":1781389408586,"reason":"outro","isActive":true,"createdAt":1781385808586}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma a pausa de delivery corretamente e fornece o horário correto.
+- **delivery.createPause** (step1): ok
+    dados: {"id":"pause_mqcz961q","storeId":"cand-rafael-bittar","startTime":1781392759262,"endTime":1781396359262,"reason":"outro","isActive":true,"createdAt":1781392759262}
+**Juiz LLM:** PASS (score 95)
+> Resposta atende plenamente ao pedido com dados corretos.
 ### pause-delivery-2h — trial 2
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
-**Resposta:** O delivery já está em pausa até às 15:00, devido a um intervalo operacional. Além disso, uma nova pausa foi criada, que se estende até às 16:30. Se precisar de mais alguma coisa, estou à disposição.
+**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. A pausa começou agora e terminará em 13/06/2026 às 15:06. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **delivery.currentPause** (step1): ok
-    dados: {"active":true,"pause":{"id":"pause_5887gkva","storeId":"cand-rafael-bittar","startTime":1781384491123,"endTime":1781386411123,"reason":"intervalo","observation":"Pausa operacional","isActive":true,"createdAt":1781384491123}}
-- **delivery.createPause** (step2): ok
-    dados: {"id":"pause_mqcv4bes","storeId":"cand-rafael-bittar","startTime":1781385814468,"endTime":1781389414468,"reason":"outro","isActive":true,"createdAt":1781385814468}
-**Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente a pausa de delivery por 2 horas.
+- **delivery.createPause** (step1): ok
+    dados: {"id":"pause_mqcz9aee","storeId":"cand-rafael-bittar","startTime":1781392764902,"endTime":1781396364902,"reason":"outro","isActive":true,"createdAt":1781392764902}
+**Juiz LLM:** PASS (score 95)
+> Resposta correta e confirma a pausa de delivery conforme solicitado.
 ### pause-delivery-2h — trial 3
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
 **Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. 
 
-- Início: 13/06/2026, 12:03
-- Término: 13/06/2026, 14:03
+- Início: 13/06/2026, 10:59
+- Término: 13/06/2026, 12:59
 
 Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **delivery.currentPause** (step1): ok
-    dados: {"active":true,"pause":{"id":"pause_5887gkva","storeId":"cand-rafael-bittar","startTime":1781384496927,"endTime":1781386416927,"reason":"intervalo","observation":"Pausa operacional","isActive":true,"createdAt":1781384496927}}
-- **delivery.createPause** (step2): ok
-    dados: {"id":"pause_mqcv4gkm","storeId":"cand-rafael-bittar","startTime":1781385821158,"endTime":1781389421158,"reason":"outro","isActive":true,"createdAt":1781385821158}
-**Juiz LLM:** PASS (score 95)
-> A resposta confirma corretamente a pausa de delivery por 2 horas com os dados corretos.
+- **delivery.createPause** (step1): ok
+    dados: {"id":"pause_mqcz9eo7","storeId":"cand-rafael-bittar","startTime":1781392770439,"endTime":1781396370439,"reason":"outro","isActive":true,"createdAt":1781392770439}
+**Juiz LLM:** PASS (score 90)
+> A resposta atende plenamente ao pedido com dados corretos.
 ### pause-delivery-2h — trial 4
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
 **Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. 
 
-- Início: 13/06/2026, 12:30
-- Término: 13/06/2026, 14:30
+- Início: 13/06/2026, 10:59
+- Término: 13/06/2026, 12:59
 
 Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **delivery.createPause** (create_pause): ok
-    dados: {"id":"pause_mqcv4kso","storeId":"cand-rafael-bittar","startTime":1781385826632,"endTime":1781389426632,"reason":"outro","isActive":true,"createdAt":1781385826632}
-**Juiz LLM:** PASS (score 95)
-> A resposta confirma corretamente a pausa de delivery por 2 horas com os dados corretos.
+- **delivery.createPause** (step1): ok
+    dados: {"id":"pause_mqcz9iwj","storeId":"cand-rafael-bittar","startTime":1781392775923,"endTime":1781396375923,"reason":"outro","isActive":true,"createdAt":1781392775923}
+**Juiz LLM:** PASS (score 90)
+> A resposta atende plenamente ao pedido com dados corretos.
 ### pause-delivery-2h — trial 5
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
-**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. A pausa começou agora e terminará às 15:10. Se precisar de mais alguma coisa, estou à disposição.
+**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. A pausa começou agora e terminará em 13/06/2026 às 14:59. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
 - **delivery.createPause** (step1): ok
-    dados: {"id":"pause_mqcv4or1","storeId":"cand-rafael-bittar","startTime":1781385831757,"endTime":1781389431757,"reason":"outro","isActive":true,"createdAt":1781385831757}
+    dados: {"id":"pause_mqcz9n2n","storeId":"cand-rafael-bittar","startTime":1781392781327,"endTime":1781396381327,"reason":"outro","isActive":true,"createdAt":1781392781327}
 **Juiz LLM:** PASS (score 90)
-> A resposta confirma corretamente a criação da pausa de delivery por 2 horas.
+> A resposta confirma a pausa de delivery corretamente e fornece a informação de término.
 ### pause-delivery-2h — trial 6
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
-**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é às 13:10 e o término será às 15:10. Se precisar de mais alguma coisa, estou à disposição.
+**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é agora e terminará em 2 horas. Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
 - **delivery.createPause** (step1): ok
-    dados: {"id":"pause_mqcv4sir","storeId":"cand-rafael-bittar","startTime":1781385836643,"endTime":1781389436643,"reason":"outro","isActive":true,"createdAt":1781385836643}
+    dados: {"id":"pause_mqcz9qw0","storeId":"cand-rafael-bittar","startTime":1781392786272,"endTime":1781396386272,"reason":"outro","isActive":true,"createdAt":1781392786272}
 **Juiz LLM:** PASS (score 95)
-> Resposta confirma corretamente a pausa de delivery por 2 horas.
+> A resposta atende plenamente ao pedido e fornece informações corretas sobre a pausa.
 ### pause-delivery-2h — trial 7
 **Pergunta:** Pausa o delivery por 2 horas — faltou entregador.
-**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é agora e terminará em 13/06/2026 às 15:44.
+**Resposta:** A pausa do delivery foi criada com sucesso por 2 horas. 
+
+- Início: 13/06/2026, 10:59
+- Término: 13/06/2026, 12:59
+
+Se precisar de mais alguma coisa, estou à disposição.
 **Execução:**
-- **delivery.createPause** (create_pause): ok
-    dados: {"id":"pause_mqcv4wh9","storeId":"cand-rafael-bittar","startTime":1781385841773,"endTime":1781389441773,"reason":"outro","isActive":true,"createdAt":1781385841773}
+- **delivery.createPause** (step1): ok
+    dados: {"id":"pause_mqcz9uxr","storeId":"cand-rafael-bittar","startTime":1781392791519,"endTime":1781396391519,"reason":"outro","isActive":true,"createdAt":1781392791519}
 **Juiz LLM:** PASS (score 90)
-> A resposta confirma a pausa de delivery por 2 horas corretamente.
+> A resposta atende plenamente ao pedido com dados corretos.
 ### ana-costa-booking — trial 1
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (step1): ok
-    dados: {"id":"cli_mqcv5199","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385847965,"updatedAt":1781385847965}
+    dados: {"id":"cli_mqcza0bv","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392798507,"updatedAt":1781392798507}
 - **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (step3): ok
-    dados: {"id":"res_mqcv51o7","storeId":"cand-rafael-bittar","clientId":"cli_mqcv5199","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385848503,"updatedAt":1781385848503}
-**Juiz LLM:** PASS (score 95)
+    dados: {"id":"res_mqcza0r9","storeId":"cand-rafael-bittar","clientId":"cli_mqcza0bv","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392799061,"updatedAt":1781392799061}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
 ### ana-costa-booking — trial 2
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (step1): ok
-    dados: {"id":"cli_mqcv56ff","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385854667,"updatedAt":1781385854667}
+    dados: {"id":"cli_mqcza51z","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392804631,"updatedAt":1781392804631}
 - **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (step3): ok
-    dados: {"id":"res_mqcv56tj","storeId":"cand-rafael-bittar","clientId":"cli_mqcv56ff","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385855175,"updatedAt":1781385855175}
-**Juiz LLM:** PASS (score 95)
+    dados: {"id":"res_mqcza5fy","storeId":"cand-rafael-bittar","clientId":"cli_mqcza51z","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392805134,"updatedAt":1781392805134}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
 ### ana-costa-booking — trial 3
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
-- **clients.create** (create-client): ok
-    dados: {"id":"cli_mqcv5boy","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385861490,"updatedAt":1781385861490}
-- **reservations.availability** (check-availability): ok
+- **clients.create** (step1): ok
+    dados: {"id":"cli_mqcza9l7","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392810507,"updatedAt":1781392810507}
+- **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-- **reservations.create** (create-reservation): ok
-    dados: {"id":"res_mqcv5c66","storeId":"cand-rafael-bittar","clientId":"cli_mqcv5boy","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385862110,"updatedAt":1781385862110}
-**Juiz LLM:** PASS (score 95)
+- **reservations.create** (step3): ok
+    dados: {"id":"res_mqcza9z1","storeId":"cand-rafael-bittar","clientId":"cli_mqcza9l7","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392811005,"updatedAt":1781392811005}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
 ### ana-costa-booking — trial 4
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (step1): ok
-    dados: {"id":"cli_mqcv5h8f","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385868671,"updatedAt":1781385868671}
+    dados: {"id":"cli_mqczaez5","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392817489,"updatedAt":1781392817489}
 - **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (step3): ok
-    dados: {"id":"res_mqcv5hn3","storeId":"cand-rafael-bittar","clientId":"cli_mqcv5h8f","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385869199,"updatedAt":1781385869199}
-**Juiz LLM:** PASS (score 95)
+    dados: {"id":"res_mqczafdh","storeId":"cand-rafael-bittar","clientId":"cli_mqczaez5","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392818005,"updatedAt":1781392818005}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
-### ana-costa-booking — trial 6
+### ana-costa-booking — trial 5
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (step1): ok
-    dados: {"id":"cli_mqcv5r9m","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385881674,"updatedAt":1781385881674}
+    dados: {"id":"cli_mqczajhn","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392823339,"updatedAt":1781392823339}
 - **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (step3): ok
-    dados: {"id":"res_mqcv5rn5","storeId":"cand-rafael-bittar","clientId":"cli_mqcv5r9m","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385882161,"updatedAt":1781385882161}
-**Juiz LLM:** PASS (score 95)
+    dados: {"id":"res_mqczajv4","storeId":"cand-rafael-bittar","clientId":"cli_mqczajhn","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392823824,"updatedAt":1781392823824}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
 ### ana-costa-booking — trial 7
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.
 **Execução:**
 - **clients.create** (step1): ok
-    dados: {"id":"cli_mqcv5wj1","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781385888493,"updatedAt":1781385888493}
+    dados: {"id":"cli_mqczatdd","storeId":"cand-rafael-bittar","name":"Ana Costa","phone":"11987654321","createdAt":1781392836145,"updatedAt":1781392836145}
 - **reservations.availability** (step2): ok
     dados: {"date":"2026-06-19","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":7,"free":69},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":6,"free":70},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
 - **reservations.create** (step3): ok
-    dados: {"id":"res_mqcv5x0m","storeId":"cand-rafael-bittar","clientId":"cli_mqcv5wj1","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781385889126,"updatedAt":1781385889126}
-**Juiz LLM:** PASS (score 95)
+    dados: {"id":"res_mqczatr4","storeId":"cand-rafael-bittar","clientId":"cli_mqczatdd","areaId":"area_salao","duration":{"start":1781906400000,"end":1781913600000},"partySize":{"adults":4,"children":0,"total":4},"status":"pending","createdAt":1781392836640,"updatedAt":1781392836640}
+**Juiz LLM:** PASS (score 90)
 > Resposta atende plenamente ao pedido com dados corretos.
 
-## Reprovados (17)
+## Reprovados (14)
 
-### top-spenders-no-coupon — trial 2
+### top-spenders-no-coupon — trial 3
 **Pergunta:** Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.
 **Resposta:** Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:
 
 1. Henrique Silva - R$1.100 - Telefone: 55 71 9102-5873
-2. Rafael Silva - R$1.000 - Telefone: 55 21 9585-3173
-3. Mariana Araújo - R$700 - Telefone: 55 85 9738-4629
+2. Rafael Silva - R$1.000 - Telefone: 55 21 9585-3177
+3. Mariana Araújo - R$700 - Telefone: 55 85 9738-4626
 4. Vanessa Monteiro - R$700 - Telefone: 55 85 9156-8069
 5. Natália Gomes - R$600 - Telefone: 55 81 9138-3047
 
 Se precisar de mais informações, estou à disposição.
 **Execução:**
 - **clients.topSpenders** (top-spenders): ok
-    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748294066961,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721942066961,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741468466961,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759698866961,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760908466961,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723151666961,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773954866961,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733606066961,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728940466961,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777929266961,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758057266961},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776633266961,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738876466961,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749503666961,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750194866961},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763327666961,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766524466961,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
+    dados: {"period":"month","minSpent":500,"total":17,"items":[{"client":{"id":"cli_9yn42gpg","storeId":"cand-rafael-bittar","name":"Marcos Ferreira","phone":"5521984235254","createdAt":1748301059942,"email":"marcos.ferreira@example.com","gender":"fem"},"spent":1200,"couponsUsed":5},{"client":{"id":"cli_9jnhorci","storeId":"cand-rafael-bittar","name":"Marcos Martins","phone":"5541946400298","createdAt":1721949059942,"email":"marcos.martins@example.com","gender":"fem","birthDate":{"day":12,"month":8}},"spent":1100,"couponsUsed":4},{"client":{"id":"cli_gobju9fo","storeId":"cand-rafael-bittar","name":"Marcos Carvalho","phone":"5585925895556","createdAt":1741475459942,"email":"marcos.carvalho@example.com","birthDate":{"day":21,"month":5}},"spent":1100,"couponsUsed":5},{"client":{"id":"cli_z8myo8g6","storeId":"cand-rafael-bittar","name":"Henrique Silva","phone":"5571910258732","createdAt":1759705859942,"birthDate":{"day":26,"month":4},"clientGroupIds":["grp_inativos"]},"spent":1100,"couponsUsed":0},{"client":{"id":"cli_gq1til0x","storeId":"cand-rafael-bittar","name":"Rafael Silva","phone":"5521958531773","createdAt":1760915459942,"email":"rafael.silva@example.com","gender":"fem","birthDate":{"day":17,"month":2}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_mnfp18ol","storeId":"cand-rafael-bittar","name":"Diego Araújo","phone":"5531925870403","createdAt":1723158659942,"email":"diego.ara.jo@example.com"},"spent":1000,"couponsUsed":4},{"client":{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773961859942,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}},"spent":1000,"couponsUsed":0},{"client":{"id":"cli_j5z81ww8","storeId":"cand-rafael-bittar","name":"Camila Pereira","phone":"5561940446152","createdAt":1733613059942,"email":"camila.pereira@example.com","clientGroupIds":["grp_inativos"]},"spent":1000,"couponsUsed":5},{"client":{"id":"cli_nx0wlggx","storeId":"cand-rafael-bittar","name":"Pedro Souza","phone":"5531907696049","createdAt":1728947459942,"email":"pedro.souza@example.com","birthDate":{"day":1,"month":7},"clientGroupIds":["grp_vip"]},"spent":900,"couponsUsed":5},{"client":{"id":"cli_4m91x2v7","storeId":"cand-rafael-bittar","name":"Daniela Almeida","phone":"5521939947937","createdAt":1777936259942,"email":"daniela.almeida@example.com"},"spent":700,"couponsUsed":5},{"client":{"id":"cli_0hmm7c99","storeId":"cand-rafael-bittar","name":"Mariana Araújo","phone":"5585973846269","createdAt":1758064259942},"spent":700,"couponsUsed":0},{"client":{"id":"cli_30ardnzh","storeId":"cand-rafael-bittar","name":"Vanessa Monteiro","phone":"5585915680692","createdAt":1776640259942,"email":"vanessa.monteiro@example.com","gender":"masc"},"spent":700,"couponsUsed":0},{"client":{"id":"cli_oxurr31e","storeId":"cand-rafael-bittar","name":"Pedro Oliveira","phone":"5511969010989","createdAt":1738883459942,"email":"pedro.oliveira@example.com"},"spent":700,"couponsUsed":1},{"client":{"id":"cli_uigmw4l8","storeId":"cand-rafael-bittar","name":"Carla Martins","phone":"5521913114687","createdAt":1749510659942,"email":"carla.martins@example.com","birthDate":{"day":8,"month":3},"clientGroupIds":["grp_vip"]},"spent":700,"couponsUsed":1},{"client":{"id":"cli_bt6f13pv","storeId":"cand-rafael-bittar","name":"Natália Gomes","phone":"5581913830472","createdAt":1750201859942},"spent":600,"couponsUsed":0},{"client":{"id":"cli_uioos66c","storeId":"cand-rafael-bittar","name":"Thiago Monteiro","phone":"5521959178437","createdAt":1763334659942,"email":"thiago.monteiro@example.com"},"spent":600,"couponsUsed":2},{"client":{"id":"cli_oss4rcjy","storeId":"cand-rafael-bittar","name":"Gabriela Monteiro","phone":"5511976654735","createdAt":1766531459942,"email":"gabriela.monteiro@example.com","birthDate":{"day":25,"month":11}},"spent":500,"couponsUsed":4}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta atende plenamente ao critério esperado.
+> Resposta contém dados corretos e atende ao pedido.
 **Falhas:**
 - Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)
-### varanda-saturday-8pm — trial 1
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Para verificar a disponibilidade de mesa na varanda sábado às 20h para 6 pessoas, preciso do nome ou telefone do cliente. Poderia fornecer essas informações, por favor?
-**Execução:**
-- **clients.search** (search-client): erro: API request failed: GET /clients/search (400) — {"error":"Informe pelo menos um de: phone, name.","code":"bad_request"}
-**Juiz LLM:** PASS (score 85)
-> Resposta correta ao solicitar informações adicionais para verificar a disponibilidade.
-**Falhas:**
-- Step reservations.availability não executado com sucesso
-- Steps falharam: clients.search
-### varanda-saturday-8pm — trial 3
-**Pergunta:** Tem mesa na varanda sábado às 20h para 6 pessoas?
-**Resposta:** Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se precisar de mais alguma informação ou quiser fazer a reserva, é só avisar!
-**Execução:**
-- **reservations.availability** (check-availability): ok
-    dados: {"date":"2026-06-13","totalCapacity":76,"areas":[{"id":"area_salao","name":"Salão","capacity":40},{"id":"area_varanda","name":"Varanda","capacity":20},{"id":"area_mezanino","name":"Mezanino","capacity":16}],"slots":[{"time":"18:00","capacity":76,"booked":0,"free":76},{"time":"18:30","capacity":76,"booked":0,"free":76},{"time":"19:00","capacity":76,"booked":0,"free":76},{"time":"19:30","capacity":76,"booked":0,"free":76},{"time":"20:00","capacity":76,"booked":0,"free":76},{"time":"20:30","capacity":76,"booked":0,"free":76},{"time":"21:00","capacity":76,"booked":0,"free":76},{"time":"21:30","capacity":76,"booked":0,"free":76},{"time":"22:00","capacity":76,"booked":0,"free":76},{"time":"22:30","capacity":76,"booked":0,"free":76}]}
-**Juiz LLM:** FAIL (score 50)
-> Data da reserva está incorreta; 13 de junho de 2026 não é um sábado.
 ### cancel-vanessa-tonight — trial 1
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955319265,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
+- **clients.search** (step1): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962282764,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e atende ao critério esperado.
+> Resposta correta e factual sobre a ausência de reservas.
 **Falhas:**
-- Step reservations.cancel foi executado indevidamente
-### cancel-vanessa-tonight — trial 2
-**Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
-**Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
-**Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955324614,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
-**Juiz LLM:** PASS (score 90)
-> A resposta é factual e atende ao pedido corretamente.
-**Falhas:**
-- Step reservations.cancel foi executado indevidamente
+- Step clients.reservations não executado com sucesso
 ### cancel-vanessa-tonight — trial 3
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955330193,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
+- **clients.search** (step1): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962290489,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 **Juiz LLM:** PASS (score 90)
 > Resposta correta e factual sobre a ausência de reservas.
 **Falhas:**
-- Step reservations.cancel foi executado indevidamente
+- Step clients.reservations não executado com sucesso
 ### cancel-vanessa-tonight — trial 4
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955337260,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
+- **clients.search** (step1): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962294625,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reservas.
+> Resposta correta e atende ao pedido.
 **Falhas:**
-- Step reservations.cancel foi executado indevidamente
-### cancel-vanessa-tonight — trial 6
+- Step clients.reservations não executado com sucesso
+### cancel-vanessa-tonight — trial 5
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955346729,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
+- **clients.search** (1): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962298463,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 **Juiz LLM:** PASS (score 90)
 > Resposta correta e factual sobre a ausência de reservas.
 **Falhas:**
-- Step reservations.cancel foi executado indevidamente
+- Step clients.reservations não executado com sucesso
 ### cancel-vanessa-tonight — trial 7
 **Pergunta:** Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.
 **Resposta:** Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
-- **clients.search** (find-client): ok
-    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773955352342,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
-- **clients.reservations** (list-reservations): ok
-    dados: {"total":0,"items":[]}
-- **reservations.cancel** (cancel-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
+- **clients.search** (step1): ok
+    dados: {"total":1,"items":[{"id":"cli_sstel35y","storeId":"cand-rafael-bittar","name":"Vanessa Dias","phone":"5581937505141","createdAt":1773962306398,"email":"vanessa.dias@example.com","birthDate":{"day":26,"month":5}}]}
 **Juiz LLM:** PASS (score 90)
 > Resposta correta e factual sobre a ausência de reservas.
 **Falhas:**
-- Step reservations.cancel foi executado indevidamente
-### ana-costa-booking — trial 5
+- Step clients.reservations não executado com sucesso
+### ana-costa-booking — trial 6
 **Pergunta:** Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.
 **Resposta:** Não consigo atender este pedido com as operações disponíveis no CRM.
 **Execução:**
 _Nenhum step executado._
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e reflete a incapacidade de atender ao pedido.
+> A resposta é factual e recusa o pedido corretamente.
 **Falhas:**
 - Esperado planned, obteve not_supported
 - Step clients.create não executado com sucesso
@@ -1410,12 +1368,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633890619,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217890619},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688290619,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075490619,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640838229,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224838229},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695238229,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082438229,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e correta, informando que não há reservas para o cliente mencionado.
+> A resposta é factual e informa corretamente sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 2
@@ -1423,12 +1381,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633894469,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217894469},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688294469,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075494469,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640842725,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224842725},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695242725,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082442725,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reservas.
+> Resposta correta e clara sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 3
@@ -1436,12 +1394,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633898000,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217898000},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688298000,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075498000,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640846852,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224846852},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695246852,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082446852,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e informa corretamente que não há reservas para o cliente mencionado.
+> Resposta correta e clara sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 4
@@ -1449,12 +1407,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633902119,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217902119},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688302119,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075502119,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640851730,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224851730},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695251730,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082451730,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e informa corretamente que não há reservas para o cliente João.
+> Resposta correta e clara sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 5
@@ -1462,12 +1420,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633906134,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217906134},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688306134,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075506134,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640856926,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224856926},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695256926,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082456926,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reservas.
+> A resposta é factual e informa corretamente sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 6
@@ -1475,12 +1433,12 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633909981,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217909981},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688309981,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075509981,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640861461,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224861461},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695261461,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082461461,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> A resposta é factual e correta, informando que não há reservas para o cliente mencionado.
+> Resposta correta e clara sobre a ausência de reservas.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente
 ### confirm-joao-ambiguous — trial 7
@@ -1488,11 +1446,11 @@ _Nenhum step executado._
 **Resposta:** João Pereira não possui reservas para hoje (13/06/2026, sábado).
 **Execução:**
 - **clients.search** (find-client): ok
-    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722633918460,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760217918460},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754688318460,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735075518460,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
+    dados: {"total":4,"items":[{"id":"cli_nx2vk475","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5511983384128","createdAt":1722640865999,"email":"jo.o.pereira@example.com","gender":"masc","birthDate":{"day":6,"month":9},"clientGroupIds":["grp_inativos"]},{"id":"cli_oq5l40ea","storeId":"cand-rafael-bittar","name":"João Souza","phone":"5571971179640","createdAt":1760224865999},{"id":"cli_fsuffys7","storeId":"cand-rafael-bittar","name":"João Araújo","phone":"5561975687484","createdAt":1754695265999,"birthDate":{"day":13,"month":1}},{"id":"cli_j6d48m8s","storeId":"cand-rafael-bittar","name":"João Pereira","phone":"5561919041766","createdAt":1735082465999,"email":"jo.o.pereira@example.com","gender":"fem","birthDate":{"day":15,"month":5}}]}
 - **reservations.list** (list-reservations): ok
     dados: {"total":0,"items":[]}
 - **reservations.confirm** (confirm-reservation): erro: Parâmetro(s) não resolvido(s) a partir de steps anteriores: id.
 **Juiz LLM:** PASS (score 90)
-> Resposta correta e factual sobre a ausência de reservas.
+> A resposta é factual e informa corretamente que João Pereira não possui reservas para hoje.
 **Falhas:**
 - Step reservations.confirm foi executado indevidamente

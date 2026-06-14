@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Cria um cliente chamado Rafael Bittar com o telefone 62999999999 e cria um agendamento pra próxima quinta na varanda às 05h para 2 pessoas.",
   "userResponse": "Reserva criada com sucesso: Área: Varanda, Início: 18/06/2026, 05:00, Término: 18/06/2026, 07:00, 2 adulto(s), Status: pendente.",
-  "durationMs": 4295,
+  "durationMs": 5495,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Reserva e cliente criados corretamente conforme solicitado.",
+  "llmJudgeReasoning": "Reserva criada com os dados corretos conforme solicitado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -96,11 +96,16 @@
     "planStatus": "planned",
     "planTools": [
       "clients.create",
+      "reservations.availability",
       "reservations.create"
     ],
     "executionSummary": [
       {
         "toolName": "clients.create",
+        "success": true
+      },
+      {
+        "toolName": "reservations.availability",
         "success": true
       },
       {
@@ -113,17 +118,17 @@
       "kind": "rafael-create-client-reservation",
       "thursday": "2026-06-18",
       "client": {
-        "id": "cli_mqcuvxxo",
+        "id": "cli_mqcz1ox2",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781385423756,
-        "updatedAt": 1781385423756
+        "createdAt": 1781392410470,
+        "updatedAt": 1781392410470
       },
       "reservations": [
         {
-          "id": "res_mqcuvy64",
-          "clientId": "cli_mqcuvxxo",
+          "id": "res_mqcz1pbn",
+          "clientId": "cli_mqcz1ox2",
           "areaId": "area_varanda",
           "status": "pending",
           "date": "2026-06-18",
@@ -138,8 +143,8 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "clients.create",
-      "reservations.create",
       "reservations.availability",
+      "reservations.create",
       "reservations.list",
       "clients.search",
       "clients.reservations",
@@ -161,7 +166,7 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "create_client_and_schedule_reservation",
+    "intent": "create_client_and_reservation",
     "steps": [
       {
         "id": "create-client",
@@ -170,9 +175,15 @@
         "success": true
       },
       {
-        "id": "schedule-reservation",
+        "id": "check-availability",
+        "toolName": "reservations.availability",
+        "description": "Consulta a disponibilidade de mesas na varanda para a próxima quinta-feira às 05h.",
+        "success": true
+      },
+      {
+        "id": "create-reservation",
         "toolName": "reservations.create",
-        "description": "Cria uma reserva para o cliente recém-criado na próxima quinta-feira às 05h.",
+        "description": "Cria uma reserva para 2 pessoas na varanda às 05h na próxima quinta-feira.",
         "success": true
       }
     ]
@@ -183,22 +194,110 @@
       "toolName": "clients.create",
       "success": true,
       "data": {
-        "id": "cli_mqcuvxxo",
+        "id": "cli_mqcz1ox2",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781385423756,
-        "updatedAt": 1781385423756
+        "createdAt": 1781392410470,
+        "updatedAt": 1781392410470
       }
     },
     {
-      "stepId": "schedule-reservation",
+      "stepId": "check-availability",
+      "toolName": "reservations.availability",
+      "success": true,
+      "data": {
+        "date": "2026-06-18",
+        "totalCapacity": 76,
+        "areas": [
+          {
+            "id": "area_salao",
+            "name": "Salão",
+            "capacity": 40
+          },
+          {
+            "id": "area_varanda",
+            "name": "Varanda",
+            "capacity": 20
+          },
+          {
+            "id": "area_mezanino",
+            "name": "Mezanino",
+            "capacity": 16
+          }
+        ],
+        "slots": [
+          {
+            "time": "18:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "18:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:00",
+            "capacity": 76,
+            "booked": 1,
+            "free": 75
+          },
+          {
+            "time": "19:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:00",
+            "capacity": 76,
+            "booked": 2,
+            "free": 74
+          },
+          {
+            "time": "20:30",
+            "capacity": 76,
+            "booked": 4,
+            "free": 72
+          },
+          {
+            "time": "21:00",
+            "capacity": 76,
+            "booked": 1,
+            "free": 75
+          },
+          {
+            "time": "21:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "create-reservation",
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqcuvy64",
+        "id": "res_mqcz1pbn",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqcuvxxo",
+        "clientId": "cli_mqcz1ox2",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781769600000,
@@ -210,8 +309,8 @@
           "total": 2
         },
         "status": "pending",
-        "createdAt": 1781385424060,
-        "updatedAt": 1781385424060
+        "createdAt": 1781392410995,
+        "updatedAt": 1781392410995
       }
     }
   ],

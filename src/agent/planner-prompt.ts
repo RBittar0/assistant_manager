@@ -11,6 +11,8 @@ export const ENTITY_RESOLUTION_GUIDE = `Resolução de dados SEM pedir ao operad
 - Grupo dinâmico → clients.createGroup com rules (inactiveDays, minSpentTotal, birthdayMonth, etc.)
 - Cupom por nome ou % → coupons.list → items[].id (cpn_...) via filtro name ou benefit.text
 - Reserva de cliente → clients.search → reservations.list(clientId) ou clients.reservations(id)
+- Disponibilidade de mesa (sem criar reserva) → reservations.availability(date) — sem cliente
+- Visão operacional da casa ("quantas reservas temos", "lugares sobram") → reservations.list(date) e, se citar lugares/capacidade, também reservations.availability(date)
 - Cupom recém-criado → coupons.create → id → coupons.assignGroup(id, groupId) ou coupons.assignClient(id, clientId)
 - IDs explícitos no pedido (cli_, cpn_, grp_, res_) → use literalmente em parameters, sem step de busca`;
 
@@ -43,7 +45,9 @@ const PLANNER_RULES = `Regras de planejamento:
 16. Campanha de reativação (inativos + cupom): clients.createGroup(name, rules: {inactiveDays}) → coupons.create(benefitText) → coupons.assignGroup(id do cupom, id do grupo).
 17. Instâncias ou clientes com cupom citado por nome: coupons.list → coupons.instances(id via binding no name); se pedir clientes, inclua clients.list para resolver nomes a partir de clientId.
 18. Adicionar cliente a grupo: clients.search (ou clients.create) → clients.listGroups → clients.addGroupMembers(groupId do grupo, clientIds com id do cliente via binding).
-19. Sem memória entre mensagens — só needs_clarification se o pedido referir "aquilo de antes" sem dados concretos.`;
+19. Consulta de disponibilidade ("tem mesa na varanda sábado às 20h?"): só reservations.availability com date calculada — NÃO exige clients.search nem nome/telefone do cliente.
+20. Visão operacional da casa ("quantas reservas temos hoje", "lugares sobram"): reservations.list(date) obrigatório; reservations.availability(date) quando o pedido citar lugares, capacidade ou disponibilidade.
+21. Sem memória entre mensagens — só needs_clarification se o pedido referir "aquilo de antes" sem dados concretos.`;
 
 export interface PlannerPromptInput {
   userPrompt: string;

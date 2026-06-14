@@ -11,8 +11,11 @@ import {
 import {
   extractAreaIdFromPrompt,
   extractPartySizeFromPrompt,
+  promptAsksAvailabilityCheck,
   promptAsksCreateReservation,
   promptAsksRescheduleReservation,
+  promptAsksStoreWideReservations,
+  promptAsksReservationCapacity,
   promptKeepsOriginalReservationTime,
 } from "../utils/reservation-reference.js";
 import type { ToolExecutionResult } from "../types/tool.js";
@@ -51,6 +54,124 @@ export function pickNextReservationListData(
   if (picked.length === 0) return data;
 
   return { ...record, items: picked, total: picked.length };
+}
+
+/**
+ * Consulta de disponibilidade sem cliente (ex.: "tem mesa na varanda sábado às 20h?").
+ * Apenas reservations.availability — não exige clients.search.
+ */
+export function applyAvailabilityCheckPlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksAvailabilityCheck(userPrompt)) {
+    return result;
+  }
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  if (!toolNames.has("reservations.availability")) {
+    return result;
+  }
+
+  const targetDate = resolveRelativeDateFromPrompt(userPrompt);
+  const areaId = extractAreaIdFromPrompt(userPrompt);
+  const areaLabel = areaId?.replace(/^area_/, "") ?? "restaurante";
+
+  const plan: Plan = {
+    intent: `Consultar disponibilidade de mesa na ${areaLabel}`,
+    steps: [
+      {
+        id: "check-availability",
+        toolName: "reservations.availability",
+        description: `Consultar disponibilidade de mesas na ${areaLabel}`,
+        parameters: targetDate ? { date: targetDate } : {},
+        dependsOn: [],
+        requiresConfirmation: false,
+      },
+    ],
+    risks: [],
+    confirmationsRequired: [],
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+    clarificationQuestion: undefined,
+  };
+}
+
+/**
+ * Consulta operacional da casa (ex.: "quantas reservas temos hoje?").
+ * Sempre lista reservas; inclui availability quando o pedido cita lugares/capacidade.
+ */
+export function applyStoreWideReservationsPlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksStoreWideReservations(userPrompt)) {
+    return result;
+  }
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  const hasList = toolNames.has("reservations.list");
+  const hasAvailability = toolNames.has("reservations.availability");
+
+  if (!hasList && !hasAvailability) {
+    return result;
+  }
+
+  const targetDate = resolveRelativeDateFromPrompt(userPrompt);
+  const asksCapacity = promptAsksReservationCapacity(userPrompt);
+  const periodLabel = targetDate ?? "o período solicitado";
+
+  const steps: Plan["steps"] = [];
+
+  if (hasList) {
+    steps.push({
+      id: "list-reservations",
+      toolName: "reservations.list",
+      description: `Listar reservas para ${periodLabel}`,
+      parameters: targetDate ? { date: targetDate } : {},
+      dependsOn: [],
+      requiresConfirmation: false,
+    });
+  }
+
+  if (hasAvailability && asksCapacity) {
+    steps.push({
+      id: "check-availability",
+      toolName: "reservations.availability",
+      description: `Consultar lugares disponíveis para ${periodLabel}`,
+      parameters: targetDate ? { date: targetDate } : {},
+      dependsOn: hasList ? ["list-reservations"] : [],
+      requiresConfirmation: false,
+    });
+  }
+
+  if (steps.length === 0) {
+    return result;
+  }
+
+  const plan: Plan = {
+    intent: `Consulta operacional de reservas — ${periodLabel}`,
+    steps,
+    risks: [],
+    confirmationsRequired: [],
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+    clarificationQuestion: undefined,
+  };
 }
 
 /**

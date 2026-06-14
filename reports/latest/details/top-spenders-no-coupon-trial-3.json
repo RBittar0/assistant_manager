@@ -1,16 +1,18 @@
 {
   "caseId": "top-spenders-no-coupon",
   "trial": 3,
-  "passed": true,
+  "passed": false,
   "prompt": "Lista os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom.",
-  "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n1. **Henrique Silva**\n   - Telefone: 55 71 9102-5873\n   - Gasto: R$1100\n\n2. **Rafael Silva**\n   - Telefone: 55 21 9583-1773\n   - Gasto: R$1000\n\n3. **Vanessa Dias**\n   - Telefone: 55 81 9375-0514\n   - Gasto: R$1000\n\n4. **Mariana Araújo**\n   - Telefone: 55 85 9738-4626\n   - Gasto: R$700\n\n5. **Vanessa Monteiro**\n   - Telefone: 55 85 9156-8069\n   - Gasto: R$700\n\n6. **Natália Gomes**\n   - Telefone: 55 81 9138-3047\n   - Gasto: R$600\n\nSe precisar de mais informações, estou à disposição.",
-  "durationMs": 6686,
-  "failures": [],
-  "structuralPassed": true,
-  "dataCoherencePassed": true,
+  "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n1. Henrique Silva - R$1.100 - Telefone: 55 71 9102-5873\n2. Rafael Silva - R$1.000 - Telefone: 55 21 9585-3177\n3. Mariana Araújo - R$700 - Telefone: 55 85 9738-4626\n4. Vanessa Monteiro - R$700 - Telefone: 55 85 9156-8069\n5. Natália Gomes - R$600 - Telefone: 55 81 9138-3047\n\nSe precisar de mais informações, estou à disposição.",
+  "durationMs": 6526,
+  "failures": [
+    "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)"
+  ],
+  "structuralPassed": false,
+  "dataCoherencePassed": false,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta lista corretamente os clientes que atendem aos critérios.",
+  "llmJudgeReasoning": "Resposta contém dados corretos e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -54,7 +56,8 @@
     },
     {
       "name": "responseListsAllDbClients",
-      "passed": true
+      "passed": false,
+      "detail": "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)"
     },
     {
       "name": "responseHasNoExtraClients",
@@ -80,7 +83,8 @@
     },
     {
       "name": "responseListsAllDbClients",
-      "passed": true
+      "passed": false,
+      "detail": "Resposta cita 5/6 clientes do banco (faltam: Vanessa Dias)"
     },
     {
       "name": "responseHasNoExtraClients",
@@ -99,7 +103,7 @@
         "success": true
       }
     ],
-    "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n1. **Henrique Silva**\n   - Telefone: 55 71 9102-5873\n   - Gasto: R$1100\n\n2. **Rafael Silva**\n   - Telefone: 55 21 9583-1773\n   - Gasto: R$1000\n\n3. **Vanessa Dias**\n   - Telefone: 55 81 9375-0514\n   - Gasto: R$1000\n\n4. **Mariana Araújo**\n   - Telefone: 55 85 9738-4626\n   - Gasto: R$700\n\n5. **Vanessa Monteiro**\n   - Telefone: 55 85 9156-8069\n   - Gasto: R$700\n\n6. **Natália Gomes**\n   - Telefone: 55 81 9138-3047\n   - Gasto: R$600\n\nSe precisar de mais informações, estou à disposição.",
+    "userResponse": "Os clientes que gastaram mais de R$500 no último mês e nunca usaram cupom são:\n\n1. Henrique Silva - R$1.100 - Telefone: 55 71 9102-5873\n2. Rafael Silva - R$1.000 - Telefone: 55 21 9585-3177\n3. Mariana Araújo - R$700 - Telefone: 55 85 9738-4626\n4. Vanessa Monteiro - R$700 - Telefone: 55 85 9156-8069\n5. Natália Gomes - R$600 - Telefone: 55 81 9138-3047\n\nSe precisar de mais informações, estou à disposição.",
     "groundTruth": {
       "kind": "top-spenders-no-coupon",
       "expectedCount": 6,
@@ -199,7 +203,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Ferreira",
               "phone": "5521984235254",
-              "createdAt": 1748294074720,
+              "createdAt": 1748301059942,
               "email": "marcos.ferreira@example.com",
               "gender": "fem"
             },
@@ -212,7 +216,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Martins",
               "phone": "5541946400298",
-              "createdAt": 1721942074720,
+              "createdAt": 1721949059942,
               "email": "marcos.martins@example.com",
               "gender": "fem",
               "birthDate": {
@@ -229,7 +233,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Carvalho",
               "phone": "5585925895556",
-              "createdAt": 1741468474720,
+              "createdAt": 1741475459942,
               "email": "marcos.carvalho@example.com",
               "birthDate": {
                 "day": 21,
@@ -245,7 +249,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Henrique Silva",
               "phone": "5571910258732",
-              "createdAt": 1759698874720,
+              "createdAt": 1759705859942,
               "birthDate": {
                 "day": 26,
                 "month": 4
@@ -263,7 +267,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Rafael Silva",
               "phone": "5521958531773",
-              "createdAt": 1760908474720,
+              "createdAt": 1760915459942,
               "email": "rafael.silva@example.com",
               "gender": "fem",
               "birthDate": {
@@ -280,7 +284,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Diego Araújo",
               "phone": "5531925870403",
-              "createdAt": 1723151674720,
+              "createdAt": 1723158659942,
               "email": "diego.ara.jo@example.com"
             },
             "spent": 1000,
@@ -292,7 +296,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Vanessa Dias",
               "phone": "5581937505141",
-              "createdAt": 1773954874720,
+              "createdAt": 1773961859942,
               "email": "vanessa.dias@example.com",
               "birthDate": {
                 "day": 26,
@@ -308,7 +312,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Camila Pereira",
               "phone": "5561940446152",
-              "createdAt": 1733606074720,
+              "createdAt": 1733613059942,
               "email": "camila.pereira@example.com",
               "clientGroupIds": [
                 "grp_inativos"
@@ -323,7 +327,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Pedro Souza",
               "phone": "5531907696049",
-              "createdAt": 1728940474720,
+              "createdAt": 1728947459942,
               "email": "pedro.souza@example.com",
               "birthDate": {
                 "day": 1,
@@ -342,7 +346,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Daniela Almeida",
               "phone": "5521939947937",
-              "createdAt": 1777929274720,
+              "createdAt": 1777936259942,
               "email": "daniela.almeida@example.com"
             },
             "spent": 700,
@@ -354,7 +358,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Mariana Araújo",
               "phone": "5585973846269",
-              "createdAt": 1758057274720
+              "createdAt": 1758064259942
             },
             "spent": 700,
             "couponsUsed": 0
@@ -365,7 +369,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Vanessa Monteiro",
               "phone": "5585915680692",
-              "createdAt": 1776633274720,
+              "createdAt": 1776640259942,
               "email": "vanessa.monteiro@example.com",
               "gender": "masc"
             },
@@ -378,7 +382,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Pedro Oliveira",
               "phone": "5511969010989",
-              "createdAt": 1738876474720,
+              "createdAt": 1738883459942,
               "email": "pedro.oliveira@example.com"
             },
             "spent": 700,
@@ -390,7 +394,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Carla Martins",
               "phone": "5521913114687",
-              "createdAt": 1749503674720,
+              "createdAt": 1749510659942,
               "email": "carla.martins@example.com",
               "birthDate": {
                 "day": 8,
@@ -409,7 +413,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Natália Gomes",
               "phone": "5581913830472",
-              "createdAt": 1750194874720
+              "createdAt": 1750201859942
             },
             "spent": 600,
             "couponsUsed": 0
@@ -420,7 +424,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Thiago Monteiro",
               "phone": "5521959178437",
-              "createdAt": 1763327674720,
+              "createdAt": 1763334659942,
               "email": "thiago.monteiro@example.com"
             },
             "spent": 600,
@@ -432,7 +436,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Gabriela Monteiro",
               "phone": "5511976654735",
-              "createdAt": 1766524474720,
+              "createdAt": 1766531459942,
               "email": "gabriela.monteiro@example.com",
               "birthDate": {
                 "day": 25,

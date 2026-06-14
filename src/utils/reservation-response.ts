@@ -1,17 +1,23 @@
 import type { ExecutionResult } from "../agent/executor.js";
 import {
+  describeIsoDate,
   extractRequestedWeekdayIndex,
   extractRescheduleDatesFromPrompt,
+  extractTimeFromPrompt,
   getDateContext,
   getWeekdayIndexFromTimestamp,
   getWeekdayNameFromTimestamp,
   isoDateFromTimestamp,
   promptMentionsToday,
   resolveNextWeekdayDate,
+  resolveRelativeDateFromPrompt,
   WEEKDAYS_PT,
 } from "./date-context.js";
 import { formatReservationForUser, formatTimestampMs } from "./format-reservation.js";
 import {
+  extractAreaIdFromPrompt,
+  extractPartySizeFromPrompt,
+  promptAsksAvailabilityCheck,
   promptAsksRescheduleReservation,
   promptAsksStoreWideReservations,
   promptMentionsTonight,
@@ -166,6 +172,72 @@ function countReservedSeats(reservations: unknown[]): number {
   }
 
   return seats;
+}
+
+function formatTimeLabel(hours: number, minutes: number): string {
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+/** Resposta determinística para consulta de disponibilidade (sem criar reserva). */
+export function tryBuildAvailabilityCheckResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksAvailabilityCheck(userPrompt)) {
+    return null;
+  }
+
+  const availability = findAvailability(execution);
+  if (!availability) return null;
+
+  const isoDate =
+    typeof availability.date === "string"
+      ? availability.date
+      : resolveRelativeDateFromPrompt(userPrompt);
+  const time = extractTimeFromPrompt(userPrompt);
+  const partySize = extractPartySizeFromPrompt(userPrompt);
+  const areaId = extractAreaIdFromPrompt(userPrompt);
+
+  const areas = asArray(availability.areas);
+  const area = areaId
+    ? areas.find((item) => asRecord(item)?.id === areaId)
+    : null;
+  const areaLabel = areaId?.replace(/^area_/, "") ?? "área solicitada";
+  const areaCapacity =
+    typeof asRecord(area)?.capacity === "number"
+      ? (asRecord(area)!.capacity as number)
+      : null;
+
+  const slots = asArray(availability.slots);
+  const timeLabel = time ? formatTimeLabel(time.hours, time.minutes) : null;
+  const slot = timeLabel
+    ? asRecord(slots.find((item) => asRecord(item)?.time === timeLabel))
+    : null;
+  const free = typeof slot?.free === "number" ? slot.free : null;
+
+  const dateLabel = isoDate ? describeIsoDate(isoDate) : "a data solicitada";
+  const partyLabel = partySize ? ` para ${partySize} pessoas` : "";
+  const timePart = timeLabel ? ` às ${timeLabel}` : "";
+
+  const hasSpace =
+    partySize !== null &&
+    free !== null &&
+    free >= partySize &&
+    (areaCapacity === null || areaCapacity >= partySize);
+
+  if (hasSpace) {
+    return `Sim, há mesa disponível na ${areaLabel} no ${dateLabel}${timePart}${partyLabel}.`;
+  }
+
+  if (free !== null && partySize !== null && free < partySize) {
+    return `Não há lugares suficientes na ${areaLabel} no ${dateLabel}${timePart} para ${partySize} pessoas (${free} lugares livres no horário).`;
+  }
+
+  if (free !== null && free > 0) {
+    return `Há ${free} lugares livres no ${dateLabel}${timePart} na ${areaLabel}${partyLabel}.`;
+  }
+
+  return `Não há disponibilidade na ${areaLabel} no ${dateLabel}${timePart}${partyLabel}.`;
 }
 
 /** Visão geral da casa: quantas reservas e lugares disponíveis. */

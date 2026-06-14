@@ -3,13 +3,13 @@
   "trial": 5,
   "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
-  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso proceder com a reserva.",
-  "durationMs": 5723,
+  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.",
+  "durationMs": 3060,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e atende ao pedido.",
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta correta e atende plenamente ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -52,15 +52,15 @@
         "success": true
       }
     ],
-    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se desejar, posso proceder com a reserva."
+    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.availability",
-      "reservations.list",
       "reservations.create",
+      "reservations.list",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -70,19 +70,19 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "check availability for reservation",
+    "intent": "Consultar disponibilidade de mesa na varanda",
     "steps": [
       {
-        "id": "check_availability",
+        "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consulta a disponibilidade de mesas na varanda para o horário solicitado.",
+        "description": "Consultar disponibilidade de mesas na varanda",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "check_availability",
+      "stepId": "check-availability",
       "toolName": "reservations.availability",
       "success": true,
       "data": {

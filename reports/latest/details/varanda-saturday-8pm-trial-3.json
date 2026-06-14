@@ -1,15 +1,15 @@
 {
   "caseId": "varanda-saturday-8pm",
   "trial": 3,
-  "passed": false,
+  "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
-  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se precisar de mais alguma informação ou quiser fazer a reserva, é só avisar!",
-  "durationMs": 5632,
+  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.",
+  "durationMs": 3279,
   "failures": [],
   "structuralPassed": true,
-  "llmJudgePassed": false,
-  "llmJudgeScore": 50,
-  "llmJudgeReasoning": "Data da reserva está incorreta; 13 de junho de 2026 não é um sábado.",
+  "llmJudgePassed": true,
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -52,15 +52,15 @@
         "success": true
       }
     ],
-    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13 de junho de 2026, às 20h para 6 pessoas. Se precisar de mais alguma informação ou quiser fazer a reserva, é só avisar!"
+    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.availability",
-      "reservations.list",
       "reservations.create",
+      "reservations.list",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -70,12 +70,12 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "check availability for reservation",
+    "intent": "Consultar disponibilidade de mesa na varanda",
     "steps": [
       {
         "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consulta disponibilidade de mesas na varanda para o horário solicitado.",
+        "description": "Consultar disponibilidade de mesas na varanda",
         "success": true
       }
     ]

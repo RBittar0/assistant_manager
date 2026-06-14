@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Quantas reservas temos pra hoje à noite e quantos lugares ainda sobram?",
   "userResponse": "Para hoje à noite (sábado, 13/06/2026) não temos reservas. Ainda há 76 lugares livres no turno da noite (capacidade de 76 por horário).",
-  "durationMs": 3578,
+  "durationMs": 4175,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta fornece informações corretas sobre reservas e disponibilidade.",
+  "llmJudgeScore": 100,
+  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -52,10 +52,10 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.list",
-      "reservations.availability",
       "clients.search",
       "clients.reservations",
       "reservations.create",
+      "reservations.availability",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -65,25 +65,25 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "reservas",
+    "intent": "Consulta operacional de reservas — 2026-06-13",
     "steps": [
       {
-        "id": "step1",
+        "id": "list-reservations",
         "toolName": "reservations.list",
-        "description": "Listar reservas para hoje à noite.",
+        "description": "Listar reservas para 2026-06-13",
         "success": true
       },
       {
-        "id": "step2",
+        "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Consultar disponibilidade de mesas para hoje à noite.",
+        "description": "Consultar lugares disponíveis para 2026-06-13",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "step1",
+      "stepId": "list-reservations",
       "toolName": "reservations.list",
       "success": true,
       "data": {
@@ -92,7 +92,7 @@
       }
     },
     {
-      "stepId": "step2",
+      "stepId": "check-availability",
       "toolName": "reservations.availability",
       "success": true,
       "data": {

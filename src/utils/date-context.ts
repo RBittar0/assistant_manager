@@ -333,6 +333,17 @@ export function resolveReservationStartFromPrompt(
   return timestampMsFromIsoDateAndTime(isoDate, time.hours, time.minutes);
 }
 
+/** Rótulo legível para uma data ISO (ex.: "sábado, 13/06/2026 (2026-06-13)"). */
+export function describeIsoDate(isoDate: string): string {
+  const ms = timestampMsFromIsoDateAndTime(isoDate, 12, 0);
+  const weekday = getWeekdayNameFromTimestamp(ms);
+  const displayDate = new Date(ms).toLocaleDateString("pt-BR", {
+    timeZone: TIMEZONE,
+  });
+
+  return `${weekday}, ${displayDate} (${isoDate})`;
+}
+
 /** Bloco de contexto temporal para prompts do LLM (planner, resposta, etc.). */
 export function formatDateContextForPrompt(now: Date = new Date()): string {
   const ctx = getDateContext(now);

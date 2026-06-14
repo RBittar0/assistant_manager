@@ -3,14 +3,14 @@
   "trial": 1,
   "passed": true,
   "prompt": "Pausa o delivery por 2 horas — faltou entregador.",
-  "userResponse": "A pausa do delivery foi criada com sucesso. Ela terá início agora e se estenderá até as 15:30. Se precisar de mais alguma coisa, estou à disposição.",
-  "durationMs": 3853,
+  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- ID da pausa: pause_mqcz961q\n- Início: 13/06/2026\n- Término: 13/06/2026\n\nSe precisar de mais alguma coisa, estou à disposição.",
+  "durationMs": 4338,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta confirma a pausa de delivery corretamente e fornece o horário correto.",
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -67,7 +67,7 @@
         "success": true
       }
     ],
-    "userResponse": "A pausa do delivery foi criada com sucesso. Ela terá início agora e se estenderá até as 15:30. Se precisar de mais alguma coisa, estou à disposição.",
+    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- ID da pausa: pause_mqcz961q\n- Início: 13/06/2026\n- Término: 13/06/2026\n\nSe precisar de mais alguma coisa, estou à disposição.",
     "groundTruth": {
       "kind": "pause-delivery-2h",
       "pause": {
@@ -75,12 +75,12 @@
         "pause": {
           "id": "pause_5887gkva",
           "storeId": "cand-rafael-bittar",
-          "startTime": 1781384486004,
-          "endTime": 1781386406004,
+          "startTime": 1781391436612,
+          "endTime": 1781393356612,
           "reason": "intervalo",
           "observation": "Pausa operacional",
           "isActive": true,
-          "createdAt": 1781384486004
+          "createdAt": 1781391436612
         }
       }
     }
@@ -99,10 +99,10 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "pause_delivery",
+    "intent": "pause delivery",
     "steps": [
       {
-        "id": "create_pause",
+        "id": "step1",
         "toolName": "delivery.createPause",
         "description": "Criar uma pausa de delivery por 2 horas.",
         "success": true
@@ -111,17 +111,17 @@
   },
   "execution": [
     {
-      "stepId": "create_pause",
+      "stepId": "step1",
       "toolName": "delivery.createPause",
       "success": true,
       "data": {
-        "id": "pause_mqcv46ve",
+        "id": "pause_mqcz961q",
         "storeId": "cand-rafael-bittar",
-        "startTime": 1781385808586,
-        "endTime": 1781389408586,
+        "startTime": 1781392759262,
+        "endTime": 1781396359262,
         "reason": "outro",
         "isActive": true,
-        "createdAt": 1781385808586
+        "createdAt": 1781392759262
       }
     }
   ]

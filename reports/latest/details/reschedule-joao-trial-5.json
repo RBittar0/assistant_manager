@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Remarca a reserva do João de quinta pra sábado no mesmo horário e confirma se tem mesa.",
   "userResponse": "João Pereira não possui reserva em 18/06/2026. Não foi possível reagendar.",
-  "durationMs": 3688,
+  "durationMs": 3667,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta é factual e informa corretamente a ausência de reserva.",
+  "llmJudgeReasoning": "Resposta correta e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -128,7 +128,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722633242808,
+            "createdAt": 1722640230881,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -144,14 +144,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760217242808
+            "createdAt": 1760224230881
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754687642808,
+            "createdAt": 1754694630881,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -162,7 +162,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735074842808,
+            "createdAt": 1735081830881,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

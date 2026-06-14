@@ -1,18 +1,15 @@
 {
   "caseId": "varanda-saturday-8pm",
   "trial": 1,
-  "passed": false,
+  "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
-  "userResponse": "Para verificar a disponibilidade de mesa na varanda sábado às 20h para 6 pessoas, preciso do nome ou telefone do cliente. Poderia fornecer essas informações, por favor?",
-  "durationMs": 7101,
-  "failures": [
-    "Step reservations.availability não executado com sucesso",
-    "Steps falharam: clients.search"
-  ],
-  "structuralPassed": false,
+  "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas.",
+  "durationMs": 3400,
+  "failures": [],
+  "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 85,
-  "llmJudgeReasoning": "Resposta correta ao solicitar informações adicionais para verificar a disponibilidade.",
+  "llmJudgeScore": 95,
+  "llmJudgeReasoning": "Resposta correta e atende plenamente ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -24,8 +21,7 @@
     },
     {
       "name": "requiredExecutedTool:reservations.availability",
-      "passed": false,
-      "detail": "Step reservations.availability não executado com sucesso"
+      "passed": true
     },
     {
       "name": "forbiddenExecutedTool:reservations.create",
@@ -33,8 +29,7 @@
     },
     {
       "name": "allStepsMustSucceed",
-      "passed": false,
-      "detail": "Steps falharam: clients.search"
+      "passed": true
     },
     {
       "name": "responseMustContain:varanda",
@@ -49,24 +44,23 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "clients.search"
+      "reservations.availability"
     ],
     "executionSummary": [
       {
-        "toolName": "clients.search",
-        "success": false,
-        "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+        "toolName": "reservations.availability",
+        "success": true
       }
     ],
-    "userResponse": "Para verificar a disponibilidade de mesa na varanda sábado às 20h para 6 pessoas, preciso do nome ou telefone do cliente. Poderia fornecer essas informações, por favor?"
+    "userResponse": "Sim, há mesa disponível na varanda no sábado, 13/06/2026 (2026-06-13) às 20:00 para 6 pessoas."
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.availability",
-      "reservations.create",
       "reservations.list",
+      "reservations.create",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
@@ -76,23 +70,104 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "check availability for reservation",
+    "intent": "Consultar disponibilidade de mesa na varanda",
     "steps": [
       {
-        "id": "search-client",
-        "toolName": "clients.search",
-        "description": "Buscar cliente pelo nome ou telefone fornecido.",
-        "success": false,
-        "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+        "id": "check-availability",
+        "toolName": "reservations.availability",
+        "description": "Consultar disponibilidade de mesas na varanda",
+        "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "search-client",
-      "toolName": "clients.search",
-      "success": false,
-      "error": "API request failed: GET /clients/search (400) — {\"error\":\"Informe pelo menos um de: phone, name.\",\"code\":\"bad_request\"}"
+      "stepId": "check-availability",
+      "toolName": "reservations.availability",
+      "success": true,
+      "data": {
+        "date": "2026-06-13",
+        "totalCapacity": 76,
+        "areas": [
+          {
+            "id": "area_salao",
+            "name": "Salão",
+            "capacity": 40
+          },
+          {
+            "id": "area_varanda",
+            "name": "Varanda",
+            "capacity": 20
+          },
+          {
+            "id": "area_mezanino",
+            "name": "Mezanino",
+            "capacity": 16
+          }
+        ],
+        "slots": [
+          {
+            "time": "18:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "18:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "21:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          }
+        ]
+      }
     }
   ]
 }

@@ -12,7 +12,7 @@ import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
-import { tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
+import { tryBuildAvailabilityCheckResponse, tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
 import { logger } from "../utils/logger.js";
 
 export interface UserResponseInput {
@@ -433,6 +433,15 @@ export async function buildUserResponse(
   if (storeReservationsResponse) {
     logger.info("Resposta ao usuário gerada (regras — visão geral de reservas)");
     return storeReservationsResponse;
+  }
+
+  const availabilityCheckResponse = tryBuildAvailabilityCheckResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (availabilityCheckResponse) {
+    logger.info("Resposta ao usuário gerada (regras — disponibilidade de mesa)");
+    return availabilityCheckResponse;
   }
 
   const ordersStatsResponse = tryBuildOrdersStatsResponse(

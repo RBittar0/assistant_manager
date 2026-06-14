@@ -4,9 +4,9 @@
   "passed": false,
   "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
   "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado).",
-  "durationMs": 4649,
+  "durationMs": 3251,
   "failures": [
-    "Step reservations.cancel foi executado indevidamente"
+    "Step clients.reservations não executado com sucesso"
   ],
   "structuralPassed": false,
   "llmJudgePassed": true,
@@ -27,12 +27,12 @@
     },
     {
       "name": "requiredExecutedTool:clients.reservations",
-      "passed": true
+      "passed": false,
+      "detail": "Step clients.reservations não executado com sucesso"
     },
     {
       "name": "forbiddenExecutedTool:reservations.cancel",
-      "passed": false,
-      "detail": "Step reservations.cancel foi executado indevidamente"
+      "passed": true
     },
     {
       "name": "responseMustContain:nao possui reserva",
@@ -51,23 +51,12 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "clients.search",
-      "clients.reservations",
-      "reservations.cancel"
+      "clients.search"
     ],
     "executionSummary": [
       {
         "toolName": "clients.search",
         "success": true
-      },
-      {
-        "toolName": "clients.reservations",
-        "success": true
-      },
-      {
-        "toolName": "reservations.cancel",
-        "success": false,
-        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
       }
     ],
     "userResponse": "Vanessa Dias não possui reservas para hoje (13/06/2026, sábado)."
@@ -77,7 +66,6 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.list",
-      "reservations.cancel",
       "clients.search",
       "clients.reservations",
       "reservations.create",
@@ -85,6 +73,7 @@
       "reservations.get",
       "reservations.update",
       "reservations.confirm",
+      "reservations.cancel",
       "reservations.reschedule"
     ]
   },
@@ -93,29 +82,16 @@
     "intent": "cancel_reservation",
     "steps": [
       {
-        "id": "find-client",
+        "id": "step1",
         "toolName": "clients.search",
         "description": "Buscar cliente pelo nome Vanessa Dias.",
         "success": true
-      },
-      {
-        "id": "list-reservations",
-        "toolName": "clients.reservations",
-        "description": "Listar reservas da cliente encontrada.",
-        "success": true
-      },
-      {
-        "id": "cancel-reservation",
-        "toolName": "reservations.cancel",
-        "description": "Cancelar a reserva da cliente.",
-        "success": false,
-        "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
       }
     ]
   },
   "execution": [
     {
-      "stepId": "find-client",
+      "stepId": "step1",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -126,7 +102,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Vanessa Dias",
             "phone": "5581937505141",
-            "createdAt": 1773955352342,
+            "createdAt": 1773962306398,
             "email": "vanessa.dias@example.com",
             "birthDate": {
               "day": 26,
@@ -135,21 +111,6 @@
           }
         ]
       }
-    },
-    {
-      "stepId": "list-reservations",
-      "toolName": "clients.reservations",
-      "success": true,
-      "data": {
-        "total": 0,
-        "items": []
-      }
-    },
-    {
-      "stepId": "cancel-reservation",
-      "toolName": "reservations.cancel",
-      "success": false,
-      "error": "Parâmetro(s) não resolvido(s) a partir de steps anteriores: id."
     }
   ]
 }

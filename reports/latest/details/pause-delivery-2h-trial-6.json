@@ -3,14 +3,14 @@
   "trial": 6,
   "passed": true,
   "prompt": "Pausa o delivery por 2 horas — faltou entregador.",
-  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é às 13:10 e o término será às 15:10. Se precisar de mais alguma coisa, estou à disposição.",
-  "durationMs": 3766,
+  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é agora e terminará em 2 horas. Se precisar de mais alguma coisa, estou à disposição.",
+  "durationMs": 3816,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 95,
-  "llmJudgeReasoning": "Resposta confirma corretamente a pausa de delivery por 2 horas.",
+  "llmJudgeReasoning": "A resposta atende plenamente ao pedido e fornece informações corretas sobre a pausa.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -67,7 +67,7 @@
         "success": true
       }
     ],
-    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é às 13:10 e o término será às 15:10. Se precisar de mais alguma coisa, estou à disposição.",
+    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. O início da pausa é agora e terminará em 2 horas. Se precisar de mais alguma coisa, estou à disposição.",
     "groundTruth": {
       "kind": "pause-delivery-2h",
       "pause": {
@@ -75,12 +75,12 @@
         "pause": {
           "id": "pause_5887gkva",
           "storeId": "cand-rafael-bittar",
-          "startTime": 1781384514142,
-          "endTime": 1781386434142,
+          "startTime": 1781391463659,
+          "endTime": 1781393383659,
           "reason": "intervalo",
           "observation": "Pausa operacional",
           "isActive": true,
-          "createdAt": 1781384514142
+          "createdAt": 1781391463659
         }
       }
     }
@@ -115,13 +115,13 @@
       "toolName": "delivery.createPause",
       "success": true,
       "data": {
-        "id": "pause_mqcv4sir",
+        "id": "pause_mqcz9qw0",
         "storeId": "cand-rafael-bittar",
-        "startTime": 1781385836643,
-        "endTime": 1781389436643,
+        "startTime": 1781392786272,
+        "endTime": 1781396386272,
         "reason": "outro",
         "isActive": true,
-        "createdAt": 1781385836643
+        "createdAt": 1781392786272
       }
     }
   ]
