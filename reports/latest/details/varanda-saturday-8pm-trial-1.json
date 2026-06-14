@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
   "userResponse": "Sim, há mesa disponível na varanda no sábado, 20/06/2026 (2026-06-20) às 20:00 para 6 pessoas.",
-  "durationMs": 3037,
+  "durationMs": 3107,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e factual sobre a disponibilidade.",
+  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",

@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Quantos pedidos do iFood estão aguardando confirmação agora?",
   "userResponse": "No momento, há 4 pedidos do iFood aguardando confirmação.",
-  "durationMs": 3698,
+  "durationMs": 3854,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 100,
-  "llmJudgeReasoning": "A resposta é factual e atende ao critério esperado.",
+  "llmJudgeReasoning": "Resposta factualmente correta e atende ao pedido.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -81,6 +81,7 @@
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
+      "ifood.list",
       "orders.list",
       "orders.create",
       "orders.stats",
@@ -88,7 +89,6 @@
       "orders.updateStatus",
       "orders.cancel",
       "ifood.merchants",
-      "ifood.list",
       "ifood.get",
       "ifood.confirm",
       "ifood.dispatch",
@@ -138,8 +138,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781441967809,
-            "lastEventAt": 1781448327809
+            "createdAt": 1781444124594,
+            "lastEventAt": 1781450484594
           },
           {
             "id": "ifo_peuuh8hh",
@@ -179,8 +179,8 @@
             "subTotal": 15500,
             "deliveryFee": 0,
             "totalPrice": 15500,
-            "createdAt": 1781348367809,
-            "lastEventAt": 1781355087809
+            "createdAt": 1781350524594,
+            "lastEventAt": 1781357244594
           },
           {
             "id": "ifo_khb27rik",
@@ -205,8 +205,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781441967809,
-            "lastEventAt": 1781448327809
+            "createdAt": 1781444124594,
+            "lastEventAt": 1781450484594
           },
           {
             "id": "ifo_peuuh8hh",
@@ -246,8 +246,8 @@
             "subTotal": 15500,
             "deliveryFee": 0,
             "totalPrice": 15500,
-            "createdAt": 1781348367809,
-            "lastEventAt": 1781355087809
+            "createdAt": 1781350524594,
+            "lastEventAt": 1781357244594
           }
         ],
         "pendingCount": 4

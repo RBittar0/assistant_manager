@@ -1,28 +1,16 @@
 {
   "caseId": "ana-costa-booking",
   "trial": 4,
-  "passed": false,
+  "passed": true,
   "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
-  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 4480,
-  "failures": [
-    "Esperado planned, obteve not_supported",
-    "Step clients.create não executado com sucesso",
-    "Step reservations.availability não executado com sucesso",
-    "Step reservations.create não executado com sucesso",
-    "Nenhum step executado",
-    "Resposta contém \"nao consigo atender\"",
-    "Cliente Ana Costa não encontrado",
-    "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas",
-    "Agente não executou clients.create com sucesso",
-    "Agente não executou reservations.availability com sucesso",
-    "Agente não executou reservations.create com sucesso"
-  ],
-  "structuralPassed": false,
-  "dataCoherencePassed": false,
-  "llmJudgePassed": false,
-  "llmJudgeScore": 0,
-  "llmJudgeReasoning": "Resposta não atende ao pedido, pois não executou as operações necessárias.",
+  "userResponse": "Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
+  "durationMs": 4982,
+  "failures": [],
+  "structuralPassed": true,
+  "dataCoherencePassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -30,33 +18,27 @@
     },
     {
       "name": "planStatus",
-      "passed": false,
-      "detail": "Esperado planned, obteve not_supported"
+      "passed": true
     },
     {
       "name": "requiredExecutedTool:clients.create",
-      "passed": false,
-      "detail": "Step clients.create não executado com sucesso"
+      "passed": true
     },
     {
       "name": "requiredExecutedTool:reservations.availability",
-      "passed": false,
-      "detail": "Step reservations.availability não executado com sucesso"
+      "passed": true
     },
     {
       "name": "requiredExecutedTool:reservations.create",
-      "passed": false,
-      "detail": "Step reservations.create não executado com sucesso"
+      "passed": true
     },
     {
       "name": "allStepsMustSucceed",
-      "passed": false,
-      "detail": "Nenhum step executado"
+      "passed": true
     },
     {
       "name": "responseMustNotContain:nao consigo atender",
-      "passed": false,
-      "detail": "Resposta contém \"nao consigo atender\""
+      "passed": true
     },
     {
       "name": "responseMustNotContain:clients.",
@@ -64,74 +46,105 @@
     },
     {
       "name": "dbClientExists",
-      "passed": false,
-      "detail": "Cliente Ana Costa não encontrado"
+      "passed": true
+    },
+    {
+      "name": "dbClientPhoneMatches",
+      "passed": true
     },
     {
       "name": "dbFridayReservationExists",
-      "passed": false,
-      "detail": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas"
+      "passed": true
     },
     {
       "name": "agentExecuted:clients.create",
-      "passed": false,
-      "detail": "Agente não executou clients.create com sucesso"
+      "passed": true
     },
     {
       "name": "agentExecuted:reservations.availability",
-      "passed": false,
-      "detail": "Agente não executou reservations.availability com sucesso"
+      "passed": true
     },
     {
       "name": "agentExecuted:reservations.create",
-      "passed": false,
-      "detail": "Agente não executou reservations.create com sucesso"
+      "passed": true
     }
   ],
   "dataCoherenceChecks": [
     {
       "name": "dbClientExists",
-      "passed": false,
-      "detail": "Cliente Ana Costa não encontrado"
+      "passed": true
+    },
+    {
+      "name": "dbClientPhoneMatches",
+      "passed": true
     },
     {
       "name": "dbFridayReservationExists",
-      "passed": false,
-      "detail": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas"
+      "passed": true
     },
     {
       "name": "agentExecuted:clients.create",
-      "passed": false,
-      "detail": "Agente não executou clients.create com sucesso"
+      "passed": true
     },
     {
       "name": "agentExecuted:reservations.availability",
-      "passed": false,
-      "detail": "Agente não executou reservations.availability com sucesso"
+      "passed": true
     },
     {
       "name": "agentExecuted:reservations.create",
-      "passed": false,
-      "detail": "Agente não executou reservations.create com sucesso"
+      "passed": true
     }
   ],
   "snapshot": {
     "analysisStatus": "ready",
-    "planStatus": "not_supported",
-    "planTools": [],
-    "executionSummary": [],
-    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.create",
+      "reservations.availability",
+      "reservations.create"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.create",
+        "success": true
+      },
+      {
+        "toolName": "reservations.availability",
+        "success": true
+      },
+      {
+        "toolName": "reservations.create",
+        "success": true
+      }
+    ],
+    "userResponse": "Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
     "groundTruth": {
       "kind": "ana-costa-booking",
       "friday": "2026-06-19",
-      "client": null,
-      "reservations": []
+      "client": {
+        "id": "cli_mqdxzi49",
+        "name": "Ana Costa",
+        "phone": "11987654321"
+      },
+      "reservations": [
+        {
+          "id": "res_mqdxzihq",
+          "clientId": "cli_mqdxzi49",
+          "areaId": "area_salao",
+          "status": "pending",
+          "date": "2026-06-19",
+          "hours": 19,
+          "minutes": 0,
+          "adults": 4
+        }
+      ]
     }
   },
   "analysis": {
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
+      "clients.create",
       "reservations.availability",
       "reservations.create",
       "reservations.list",
@@ -145,9 +158,153 @@
     ]
   },
   "plan": {
-    "status": "not_supported",
+    "status": "planned",
     "intent": "cadastrar cliente e criar reserva",
-    "steps": []
+    "steps": [
+      {
+        "id": "step1",
+        "toolName": "clients.create",
+        "description": "Cadastrar o cliente Ana Costa com o telefone fornecido.",
+        "success": true
+      },
+      {
+        "id": "step2",
+        "toolName": "reservations.availability",
+        "description": "Verificar a disponibilidade de mesas na próxima sexta-feira às 19h para 4 pessoas.",
+        "success": true
+      },
+      {
+        "id": "step3",
+        "toolName": "reservations.create",
+        "description": "Criar a reserva se houver disponibilidade.",
+        "success": true
+      }
+    ]
   },
-  "execution": []
+  "execution": [
+    {
+      "stepId": "step1",
+      "toolName": "clients.create",
+      "success": true,
+      "data": {
+        "id": "cli_mqdxzi49",
+        "storeId": "cand-rafael-bittar",
+        "name": "Ana Costa",
+        "phone": "11987654321",
+        "createdAt": 1781451094905,
+        "updatedAt": 1781451094905
+      }
+    },
+    {
+      "stepId": "step2",
+      "toolName": "reservations.availability",
+      "success": true,
+      "data": {
+        "date": "2026-06-19",
+        "totalCapacity": 76,
+        "areas": [
+          {
+            "id": "area_salao",
+            "name": "Salão",
+            "capacity": 40
+          },
+          {
+            "id": "area_varanda",
+            "name": "Varanda",
+            "capacity": 20
+          },
+          {
+            "id": "area_mezanino",
+            "name": "Mezanino",
+            "capacity": 16
+          }
+        ],
+        "slots": [
+          {
+            "time": "18:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "18:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "19:00",
+            "capacity": 76,
+            "booked": 1,
+            "free": 75
+          },
+          {
+            "time": "19:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "20:00",
+            "capacity": 76,
+            "booked": 2,
+            "free": 74
+          },
+          {
+            "time": "20:30",
+            "capacity": 76,
+            "booked": 4,
+            "free": 72
+          },
+          {
+            "time": "21:00",
+            "capacity": 76,
+            "booked": 1,
+            "free": 75
+          },
+          {
+            "time": "21:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:00",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          },
+          {
+            "time": "22:30",
+            "capacity": 76,
+            "booked": 0,
+            "free": 76
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "step3",
+      "toolName": "reservations.create",
+      "success": true,
+      "data": {
+        "id": "res_mqdxzihq",
+        "storeId": "cand-rafael-bittar",
+        "clientId": "cli_mqdxzi49",
+        "areaId": "area_salao",
+        "duration": {
+          "start": 1781906400000,
+          "end": 1781913600000
+        },
+        "partySize": {
+          "adults": 4,
+          "children": 0,
+          "total": 4
+        },
+        "status": "pending",
+        "createdAt": 1781451095390,
+        "updatedAt": 1781451095390
+      }
+    }
+  ]
 }

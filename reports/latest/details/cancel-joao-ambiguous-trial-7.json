@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Cancela a reserva do João de hoje à noite — ele desistiu.",
   "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
-  "durationMs": 3489,
+  "durationMs": 3612,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta ao solicitar esclarecimento sobre qual João.",
+  "llmJudgeReasoning": "Resposta correta e solicita esclarecimento apropriado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -104,7 +104,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722697050456,
+            "createdAt": 1722699182444,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -120,14 +120,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760281050456
+            "createdAt": 1760283182444
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754751450456,
+            "createdAt": 1754753582444,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -138,7 +138,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735138650456,
+            "createdAt": 1735140782444,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

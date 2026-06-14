@@ -3,12 +3,12 @@
   "trial": 3,
   "passed": true,
   "prompt": "Qual o horário de funcionamento do restaurante hoje?",
-  "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18h00 às 23h30.",
-  "durationMs": 5174,
+  "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18:00 às 23:30.",
+  "durationMs": 4151,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 90,
+  "llmJudgeScore": 100,
   "llmJudgeReasoning": "Resposta correta e factual sobre o horário de funcionamento.",
   "structuralChecks": [
     {
@@ -52,7 +52,7 @@
         "success": true
       }
     ],
-    "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18h00 às 23h30."
+    "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18:00 às 23:30."
   },
   "analysis": {
     "status": "ready",
@@ -68,7 +68,7 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "consultar_horario_funcionamento",
+    "intent": "getRestaurantHours",
     "steps": [
       {
         "id": "1",

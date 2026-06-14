@@ -10,7 +10,7 @@
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta fornece a taxa de no-show correta e atende ao pedido do operador.",
+  "llmJudgeReasoning": "Resposta correta e coerente com os dados da execução.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -76,8 +76,8 @@
       "kind": "analytics-no-show-rate",
       "noShowRate": 17,
       "analytics": {
-        "periodStart": 1778857245709,
-        "periodEnd": 1781449245709,
+        "periodStart": 1778859400591,
+        "periodEnd": 1781451400591,
         "totalReservations": 67,
         "byStatus": {
           "completed": 53,
@@ -129,8 +129,8 @@
       "toolName": "analytics.reservations",
       "success": true,
       "data": {
-        "periodStart": 1778857245426,
-        "periodEnd": 1781449245426,
+        "periodStart": 1778859400342,
+        "periodEnd": 1781451400342,
         "totalReservations": 67,
         "byStatus": {
           "completed": 53,

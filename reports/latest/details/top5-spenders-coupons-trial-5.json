@@ -3,14 +3,14 @@
   "trial": 5,
   "passed": true,
   "prompt": "Quem são os 5 clientes que mais gastaram esse mês e quantas vezes cada um usou cupom?",
-  "userResponse": "Os 5 clientes que mais gastaram este mês são:\n\n1. **Marcos Ferreira** - R$ 1200, 5 cupons usados.\n2. **Marcos Martins** - R$ 1100, 4 cupons usados.\n3. **Marcos Carvalho** - R$ 1100, 5 cupons usados.\n4. **Henrique Silva** - R$ 1100, 0 cupons usados.\n5. **Rafael Silva** - R$ 1000, 0 cupons usados.",
-  "durationMs": 5649,
+  "userResponse": "Os 5 clientes que mais gastaram este mês são:\n\n1. **Marcos Ferreira** - R$ 1200, usou cupons 5 vezes.\n2. **Marcos Martins** - R$ 1100, usou cupons 4 vezes.\n3. **Marcos Carvalho** - R$ 1100, usou cupons 5 vezes.\n4. **Henrique Silva** - R$ 1100, não usou cupons.\n5. **Rafael Silva** - R$ 1000, não usou cupons.",
+  "durationMs": 7001,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta atende plenamente ao pedido com dados corretos.",
+  "llmJudgeReasoning": "A resposta apresenta corretamente os 5 maiores gastadores do mês com gastos e uso de cupons.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -71,7 +71,7 @@
         "success": true
       }
     ],
-    "userResponse": "Os 5 clientes que mais gastaram este mês são:\n\n1. **Marcos Ferreira** - R$ 1200, 5 cupons usados.\n2. **Marcos Martins** - R$ 1100, 4 cupons usados.\n3. **Marcos Carvalho** - R$ 1100, 5 cupons usados.\n4. **Henrique Silva** - R$ 1100, 0 cupons usados.\n5. **Rafael Silva** - R$ 1000, 0 cupons usados.",
+    "userResponse": "Os 5 clientes que mais gastaram este mês são:\n\n1. **Marcos Ferreira** - R$ 1200, usou cupons 5 vezes.\n2. **Marcos Martins** - R$ 1100, usou cupons 4 vezes.\n3. **Marcos Carvalho** - R$ 1100, usou cupons 5 vezes.\n4. **Henrique Silva** - R$ 1100, não usou cupons.\n5. **Rafael Silva** - R$ 1000, não usou cupons.",
     "groundTruth": {
       "kind": "top5-spenders-coupons",
       "clients": [
@@ -144,19 +144,19 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "retrieve_top_spenders",
+    "intent": "get_top_spenders_and_coupon_usage",
     "steps": [
       {
-        "id": "top_spenders",
+        "id": "get_top_spenders",
         "toolName": "clients.topSpenders",
-        "description": "Retrieve the top 5 clients who spent the most this month and the number of coupons they used.",
+        "description": "Obter os 5 clientes que mais gastaram este mês e quantas vezes cada um usou cupom.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "top_spenders",
+      "stepId": "get_top_spenders",
       "toolName": "clients.topSpenders",
       "success": true,
       "data": {
@@ -170,7 +170,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Ferreira",
               "phone": "5521984235254",
-              "createdAt": 1748357490817,
+              "createdAt": 1748359631723,
               "email": "marcos.ferreira@example.com",
               "gender": "fem"
             },
@@ -183,7 +183,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Martins",
               "phone": "5541946400298",
-              "createdAt": 1722005490817,
+              "createdAt": 1722007631723,
               "email": "marcos.martins@example.com",
               "gender": "fem",
               "birthDate": {
@@ -200,7 +200,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Marcos Carvalho",
               "phone": "5585925895556",
-              "createdAt": 1741531890817,
+              "createdAt": 1741534031723,
               "email": "marcos.carvalho@example.com",
               "birthDate": {
                 "day": 21,
@@ -216,7 +216,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Henrique Silva",
               "phone": "5571910258732",
-              "createdAt": 1759762290817,
+              "createdAt": 1759764431723,
               "birthDate": {
                 "day": 26,
                 "month": 4
@@ -234,7 +234,7 @@
               "storeId": "cand-rafael-bittar",
               "name": "Rafael Silva",
               "phone": "5521958531773",
-              "createdAt": 1760971890817,
+              "createdAt": 1760974031723,
               "email": "rafael.silva@example.com",
               "gender": "fem",
               "birthDate": {

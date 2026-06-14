@@ -1,15 +1,17 @@
 {
   "caseId": "store-hours-today",
   "trial": 4,
-  "passed": true,
+  "passed": false,
   "prompt": "Qual o horário de funcionamento do restaurante hoje?",
-  "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18:00 às 23:30.",
-  "durationMs": 3883,
-  "failures": [],
-  "structuralPassed": true,
-  "llmJudgePassed": true,
-  "llmJudgeScore": 100,
-  "llmJudgeReasoning": "Resposta factual e correta sobre o horário de funcionamento.",
+  "userResponse": "O horário de funcionamento do restaurante Cantina Rodrigues hoje, domingo, é das 18h00 às 21h30.",
+  "durationMs": 6123,
+  "failures": [
+    "Resposta não contém \"23\""
+  ],
+  "structuralPassed": false,
+  "llmJudgePassed": false,
+  "llmJudgeScore": 50,
+  "llmJudgeReasoning": "O horário informado está incorreto, deveria ser até 23h30.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -33,7 +35,8 @@
     },
     {
       "name": "responseMustContain:23",
-      "passed": true
+      "passed": false,
+      "detail": "Resposta não contém \"23\""
     },
     {
       "name": "responseMustNotContain:nao consigo atender",
@@ -44,15 +47,20 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
+      "store.get",
       "store.getHours"
     ],
     "executionSummary": [
+      {
+        "toolName": "store.get",
+        "success": true
+      },
       {
         "toolName": "store.getHours",
         "success": true
       }
     ],
-    "userResponse": "O horário de funcionamento do restaurante hoje, domingo, é das 18:00 às 23:30."
+    "userResponse": "O horário de funcionamento do restaurante Cantina Rodrigues hoje, domingo, é das 18h00 às 21h30."
   },
   "analysis": {
     "status": "ready",
@@ -68,19 +76,96 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "consultar_horario_funcionamento",
+    "intent": "get_store_hours",
     "steps": [
       {
-        "id": "1",
+        "id": "get-store",
+        "toolName": "store.get",
+        "description": "Obter dados da loja para verificar os horários de funcionamento.",
+        "success": true
+      },
+      {
+        "id": "get-store-hours",
         "toolName": "store.getHours",
-        "description": "Consultar os horários de funcionamento do restaurante.",
+        "description": "Consultar os horários de funcionamento da loja.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "1",
+      "stepId": "get-store",
+      "toolName": "store.get",
+      "success": true,
+      "data": {
+        "storeId": "cand-rafael-bittar",
+        "name": "Cantina Rodrigues",
+        "description": "Estabelecimento de teste do case mock",
+        "type": "restaurant",
+        "plan": "free",
+        "cnpj": "52.730.492/0001-63",
+        "contactPhone": "5531945203060",
+        "menuSlug": "cand-rafael-bittar",
+        "timezone": "America/Sao_Paulo",
+        "averageTicket": 4600,
+        "acceptedPaymentMethods": [
+          "CREDIT",
+          "DEBIT",
+          "PIX",
+          "CASH"
+        ],
+        "address": {
+          "city": "São Paulo",
+          "street": "Rua Carvalho",
+          "number": "757",
+          "neighborhood": "Boa Vista",
+          "state": "SP",
+          "zipcode": "01401-667"
+        },
+        "workingHours": {
+          "sun": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ],
+          "mon": [],
+          "tue": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ],
+          "wed": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ],
+          "thu": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ],
+          "fri": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ],
+          "sat": [
+            {
+              "start": 1080,
+              "end": 1410
+            }
+          ]
+        },
+        "updatedAt": 1774884318091
+      }
+    },
+    {
+      "stepId": "get-store-hours",
       "toolName": "store.getHours",
       "success": true,
       "data": {

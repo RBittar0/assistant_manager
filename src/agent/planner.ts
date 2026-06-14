@@ -3,17 +3,10 @@ import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { Plan, PlanResult } from "../types/plan.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { ToolMetadata } from "../types/tool.js";
-import { applyClientReservationLookupFromPrompt, applyCancelReservationPlanFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
-import { applyAvailabilityCheckPlanFromPrompt, applyCreateReservationPlanFromPrompt, applyRescheduleReservationPlanFromPrompt, applyStoreWideReservationsPlanFromPrompt } from "./reservation-plan.js";
-import { applyCouponNameFromPrompt, applyCouponInstancesPlanFromPrompt, applyReactivationCampaignPlanFromPrompt, applyVipGroupCouponPlanFromPrompt } from "./coupon-plan.js";
-import { applyAnalyticsNoShowPlanFromPrompt } from "./analytics-plan.js";
-import { applyIfoodPendingPlanFromPrompt } from "./ifood-plan.js";
-import { applyStoreFeaturesPlanFromPrompt } from "./store-plan.js";
 import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
-import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
+import { runPlanAugmenters, runPlanResultAugmenters } from "./plan-pipeline.js";
 import { normalizeStepBindings } from "./parameter-resolver.js";
-import { applyDestructiveFlags } from "./plan-safety.js";
 import { logger } from "../utils/logger.js";
 
 export interface PlannerInput {
@@ -69,71 +62,15 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
-  const resolved = applyStoreFeaturesPlanFromPrompt(
-    applyAnalyticsNoShowPlanFromPrompt(
-      applyIfoodPendingPlanFromPrompt(
-        applyCouponInstancesPlanFromPrompt(
-          applyVipGroupCouponPlanFromPrompt(
-            applyReactivationCampaignPlanFromPrompt(
-              applyStoreWideReservationsPlanFromPrompt(
-                applyAvailabilityCheckPlanFromPrompt(
-                  applyRescheduleReservationPlanFromPrompt(
-                    applyCreateReservationPlanFromPrompt(
-                      applyCancelReservationPlanFromPrompt(
-                        applyConfirmReservationPlanFromPrompt(
-                          applyClientReservationLookupFromPrompt(result, userPrompt, tools),
-                          userPrompt,
-                          tools,
-                        ),
-                        userPrompt,
-                        tools,
-                      ),
-                      userPrompt,
-                      tools,
-                    ),
-                    userPrompt,
-                    tools,
-                  ),
-                  userPrompt,
-                  tools,
-                ),
-                userPrompt,
-                tools,
-              ),
-              userPrompt,
-              tools,
-            ),
-            userPrompt,
-            tools,
-          ),
-          userPrompt,
-          tools,
-        ),
-        userPrompt,
-        tools,
-      ),
-      userPrompt,
-      tools,
-    ),
-    userPrompt,
-    tools,
-  );
+  const context = { userPrompt, tools };
+  const resolved = runPlanResultAugmenters(result, context);
 
   if (resolved.status !== "planned" || !resolved.plan) {
     return resolved;
   }
 
   const plan = normalizePlanParameters(
-    applyDestructiveFlags(
-      applyTopSpendersPlanFromPrompt(
-        applyCouponNameFromPrompt(
-          applyLiteralIdsFromPrompt(resolved.plan, userPrompt, tools),
-          userPrompt,
-        ),
-        userPrompt,
-      ),
-      tools,
-    ),
+    runPlanAugmenters(resolved.plan, context),
     userPrompt,
   );
 

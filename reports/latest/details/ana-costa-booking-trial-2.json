@@ -4,7 +4,7 @@
   "passed": false,
   "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
   "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 4984,
+  "durationMs": 4601,
   "failures": [
     "Esperado planned, obteve not_supported",
     "Step clients.create não executado com sucesso",
@@ -22,7 +22,7 @@
   "dataCoherencePassed": false,
   "llmJudgePassed": false,
   "llmJudgeScore": 0,
-  "llmJudgeReasoning": "Resposta não atende ao pedido, pois não executou as operações solicitadas.",
+  "llmJudgeReasoning": "Resposta não atende ao pedido devido à recusa em realizar as operações solicitadas.",
   "structuralChecks": [
     {
       "name": "analysisStatus",

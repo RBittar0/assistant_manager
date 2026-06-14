@@ -3,14 +3,14 @@
   "trial": 4,
   "passed": true,
   "prompt": "Pausa o delivery por 2 horas — faltou entregador.",
-  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. A pausa começou agora e terminará em 14/06/2026 às 15:28.",
-  "durationMs": 4241,
+  "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 14/06/2026, 10:30\n- Término: 14/06/2026, 12:30\n\nSe precisar de mais alguma coisa, estou à disposição.",
+  "durationMs": 5927,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta atende ao pedido com dados corretos.",
+  "llmJudgeReasoning": "A resposta atende ao pedido com dados corretos e confirma a pausa de delivery.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -67,7 +67,7 @@
         "success": true
       }
     ],
-    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. A pausa começou agora e terminará em 14/06/2026 às 15:28.",
+    "userResponse": "A pausa do delivery foi criada com sucesso por 2 horas. \n\n- Início: 14/06/2026, 10:30\n- Término: 14/06/2026, 12:30\n\nSe precisar de mais alguma coisa, estou à disposição.",
     "groundTruth": {
       "kind": "pause-delivery-2h",
       "pause": {
@@ -75,12 +75,12 @@
         "pause": {
           "id": "pause_5887gkva",
           "storeId": "cand-rafael-bittar",
-          "startTime": 1781447594172,
-          "endTime": 1781449514172,
+          "startTime": 1781449724287,
+          "endTime": 1781451644287,
           "reason": "intervalo",
           "observation": "Pausa operacional",
           "isActive": true,
-          "createdAt": 1781447594172
+          "createdAt": 1781449724287
         }
       }
     }
@@ -115,13 +115,13 @@
       "toolName": "delivery.createPause",
       "success": true,
       "data": {
-        "id": "pause_mqdwotmx",
+        "id": "pause_mqdxyhgr",
         "storeId": "cand-rafael-bittar",
-        "startTime": 1781448917001,
-        "endTime": 1781452517001,
+        "startTime": 1781451047403,
+        "endTime": 1781454647403,
         "reason": "outro",
         "isActive": true,
-        "createdAt": 1781448917001
+        "createdAt": 1781451047403
       }
     }
   ]

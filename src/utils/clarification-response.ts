@@ -3,7 +3,6 @@ import type { RequestAnalysisResult } from "../types/request-analysis.js";
 import type { PlanResult } from "../types/plan.js";
 import { extractClientNameFromPrompt } from "./client-reference.js";
 import { NO_MEMORY_OPERATOR_REMINDER } from "./agent-context.js";
-import { extractClientNameFromPrompt } from "./client-reference.js";
 import { toOperatorRefusalMessage } from "./operator-refusal.js";
 
 const FIELD_LABELS: Record<string, string> = {

@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Altera o agendamento do Rafael Bittar da próxima quinta para a próxima sexta-feira no mesmo horário, confirmando disponibilidade e depois confirmando o agendamento.",
   "userResponse": "A reserva de Rafael Bittar foi reagendada: Área: Varanda, Início: 19/06/2026, 05:00, Término: 19/06/2026, 07:00, 2 adulto(s), Status: confirmada. A reserva está confirmada.",
-  "durationMs": 3897,
+  "durationMs": 5244,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta confirma corretamente a remarcação e disponibilidade conforme solicitado.",
+  "llmJudgeReasoning": "A resposta confirma corretamente a remarcação e a disponibilidade.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -157,17 +157,17 @@
       "thursday": "2026-06-18",
       "friday": "2026-06-19",
       "client": {
-        "id": "cli_mqdwgzuj",
+        "id": "cli_mqdxqw5l",
         "storeId": "cand-rafael-bittar",
         "name": "Rafael Bittar",
         "phone": "62999999999",
-        "createdAt": 1781448551803,
-        "updatedAt": 1781448551803
+        "createdAt": 1781450693193,
+        "updatedAt": 1781450693193
       },
       "reservations": [
         {
-          "id": "res_mqdwh097",
-          "clientId": "cli_mqdwgzuj",
+          "id": "res_mqdxqwih",
+          "clientId": "cli_mqdxqw5l",
           "areaId": "area_varanda",
           "status": "confirmed",
           "date": "2026-06-19",
@@ -238,12 +238,12 @@
         "total": 1,
         "items": [
           {
-            "id": "cli_mqdwgzuj",
+            "id": "cli_mqdxqw5l",
             "storeId": "cand-rafael-bittar",
             "name": "Rafael Bittar",
             "phone": "62999999999",
-            "createdAt": 1781448551803,
-            "updatedAt": 1781448551803
+            "createdAt": 1781450693193,
+            "updatedAt": 1781450693193
           }
         ]
       }
@@ -256,9 +256,9 @@
         "total": 1,
         "items": [
           {
-            "id": "res_mqdwh097",
+            "id": "res_mqdxqwih",
             "storeId": "cand-rafael-bittar",
-            "clientId": "cli_mqdwgzuj",
+            "clientId": "cli_mqdxqw5l",
             "areaId": "area_varanda",
             "duration": {
               "start": 1781769600000,
@@ -270,8 +270,8 @@
               "total": 2
             },
             "status": "pending",
-            "createdAt": 1781448552331,
-            "updatedAt": 1781448552331
+            "createdAt": 1781450693657,
+            "updatedAt": 1781450693657
           }
         ]
       }
@@ -369,9 +369,9 @@
       "toolName": "reservations.reschedule",
       "success": true,
       "data": {
-        "id": "res_mqdwh097",
+        "id": "res_mqdxqwih",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqdwgzuj",
+        "clientId": "cli_mqdxqw5l",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781856000000,
@@ -383,8 +383,8 @@
           "total": 2
         },
         "status": "pending",
-        "createdAt": 1781448552331,
-        "updatedAt": 1781448557807
+        "createdAt": 1781450693657,
+        "updatedAt": 1781450699992
       }
     },
     {
@@ -392,9 +392,9 @@
       "toolName": "reservations.confirm",
       "success": true,
       "data": {
-        "id": "res_mqdwh097",
+        "id": "res_mqdxqwih",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqdwgzuj",
+        "clientId": "cli_mqdxqw5l",
         "areaId": "area_varanda",
         "duration": {
           "start": 1781856000000,
@@ -406,8 +406,8 @@
           "total": 2
         },
         "status": "confirmed",
-        "createdAt": 1781448552331,
-        "updatedAt": 1781448558020
+        "createdAt": 1781450693657,
+        "updatedAt": 1781450700407
       }
     }
   ],

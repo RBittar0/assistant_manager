@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Atualiza o email do cliente João para joao.novo@email.com.",
   "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem. Exemplo: \"crie um cliente chamado João para joao com telefone 11999999999\"",
-  "durationMs": 12156,
+  "durationMs": 6190,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta está correta ao solicitar informações adicionais para identificar o cliente.",
+  "llmJudgeReasoning": "A resposta está correta e segue o critério esperado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -76,7 +76,7 @@
         "success": true
       },
       {
-        "id": "update-email",
+        "id": "update-client-email",
         "toolName": "clients.update",
         "description": "Atualizar o email do cliente João."
       }
@@ -95,7 +95,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722697054621,
+            "createdAt": 1722699186850,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -111,14 +111,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760281054621
+            "createdAt": 1760283186850
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754751454621,
+            "createdAt": 1754753586850,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -129,7 +129,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735138654621,
+            "createdAt": 1735140786850,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {
