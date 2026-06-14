@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Cadastra Ana Costa com telefone 11987654321, verifica se tem mesa no salão na próxima sexta às 19h pra 4 pessoas e, se tiver, cria a reserva.",
   "userResponse": "Reserva criada com sucesso: Área: Salão, Início: 19/06/2026, 19:00, Término: 19/06/2026, 21:00, 4 adulto(s), Status: pendente.",
-  "durationMs": 4982,
+  "durationMs": 10503,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
@@ -99,17 +99,22 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "clients.create",
+      "clients.search",
       "reservations.availability",
+      "clients.create",
       "reservations.create"
     ],
     "executionSummary": [
       {
-        "toolName": "clients.create",
+        "toolName": "clients.search",
         "success": true
       },
       {
         "toolName": "reservations.availability",
+        "success": true
+      },
+      {
+        "toolName": "clients.create",
         "success": true
       },
       {
@@ -122,14 +127,14 @@
       "kind": "ana-costa-booking",
       "friday": "2026-06-19",
       "client": {
-        "id": "cli_mqdxzi49",
+        "id": "cli_mqe22jid",
         "name": "Ana Costa",
         "phone": "11987654321"
       },
       "reservations": [
         {
-          "id": "res_mqdxzihq",
-          "clientId": "cli_mqdxzi49",
+          "id": "res_mqe22jod",
+          "clientId": "cli_mqe22jid",
           "areaId": "area_salao",
           "status": "pending",
           "date": "2026-06-19",
@@ -159,44 +164,46 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "cadastrar cliente e criar reserva",
+    "intent": "create_reservation",
     "steps": [
       {
-        "id": "step1",
-        "toolName": "clients.create",
-        "description": "Cadastrar o cliente Ana Costa com o telefone fornecido.",
+        "id": "search-client",
+        "toolName": "clients.search",
+        "description": "Busca o cliente Ana Costa pelo nome.",
         "success": true
       },
       {
-        "id": "step2",
+        "id": "check-availability",
         "toolName": "reservations.availability",
-        "description": "Verificar a disponibilidade de mesas na próxima sexta-feira às 19h para 4 pessoas.",
+        "description": "Consulta a disponibilidade de mesas na próxima sexta-feira às 19h.",
         "success": true
       },
       {
-        "id": "step3",
+        "id": "create-client",
+        "toolName": "clients.create",
+        "description": "Cria um novo cliente Ana Costa com o telefone fornecido.",
+        "success": true
+      },
+      {
+        "id": "create-reservation",
         "toolName": "reservations.create",
-        "description": "Criar a reserva se houver disponibilidade.",
+        "description": "Cria uma reserva para 4 pessoas na próxima sexta-feira às 19h.",
         "success": true
       }
     ]
   },
   "execution": [
     {
-      "stepId": "step1",
-      "toolName": "clients.create",
+      "stepId": "search-client",
+      "toolName": "clients.search",
       "success": true,
       "data": {
-        "id": "cli_mqdxzi49",
-        "storeId": "cand-rafael-bittar",
-        "name": "Ana Costa",
-        "phone": "11987654321",
-        "createdAt": 1781451094905,
-        "updatedAt": 1781451094905
+        "total": 0,
+        "items": []
       }
     },
     {
-      "stepId": "step2",
+      "stepId": "check-availability",
       "toolName": "reservations.availability",
       "success": true,
       "data": {
@@ -284,13 +291,26 @@
       }
     },
     {
-      "stepId": "step3",
+      "stepId": "create-client",
+      "toolName": "clients.create",
+      "success": true,
+      "data": {
+        "id": "cli_mqe22jid",
+        "storeId": "cand-rafael-bittar",
+        "name": "Ana Costa",
+        "phone": "11987654321",
+        "createdAt": 1781457955141,
+        "updatedAt": 1781457955141
+      }
+    },
+    {
+      "stepId": "create-reservation",
       "toolName": "reservations.create",
       "success": true,
       "data": {
-        "id": "res_mqdxzihq",
+        "id": "res_mqe22jod",
         "storeId": "cand-rafael-bittar",
-        "clientId": "cli_mqdxzi49",
+        "clientId": "cli_mqe22jid",
         "areaId": "area_salao",
         "duration": {
           "start": 1781906400000,
@@ -302,8 +322,8 @@
           "total": 4
         },
         "status": "pending",
-        "createdAt": 1781451095390,
-        "updatedAt": 1781451095390
+        "createdAt": 1781457955357,
+        "updatedAt": 1781457955357
       }
     }
   ]

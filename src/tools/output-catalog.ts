@@ -175,6 +175,37 @@ const OVERRIDES: Record<string, ToolOutputSpec> = {
     ],
   },
   "coupons.deactivate": ENTITY_OUTPUT,
+  "ifood.list": {
+    summary: "Pedidos iFood paginados (mais recentes primeiro)",
+    fields: [
+      { name: "total", type: "number", required: false },
+      {
+        name: "items",
+        type: "array<object>",
+        required: false,
+        description:
+          "Pedidos com id (ifo_...), displayId, status, customer{name,phone}, items[], totalPrice, createdAt",
+      },
+    ],
+  },
+  "ifood.get": {
+    summary: "Detalhe de um pedido iFood",
+    fields: [
+      { name: "id", type: "string", required: true, description: "ifo_..." },
+      { name: "displayId", type: "string", required: false },
+      { name: "status", type: "string", required: false },
+      { name: "orderType", type: "string", required: false },
+      {
+        name: "customer",
+        type: "object",
+        required: false,
+        description: "name, phone",
+      },
+      { name: "items", type: "array<object>", required: false },
+      { name: "totalPrice", type: "number", required: false },
+      { name: "createdAt", type: "number", required: false },
+    ],
+  },
 };
 
 const DESCRIPTION_OVERRIDES: Record<string, string> = {
@@ -202,6 +233,16 @@ const DESCRIPTION_OVERRIDES: Record<string, string> = {
     "Remarca reserva para novo horário (start em timestamp ms). Operação destrutiva — exige confirmação.",
   "reservations.get":
     "Detalhe de uma reserva por id, incluindo start (timestamp ms) e clientId.",
+  "ifood.list":
+    "Lista pedidos iFood (filtros: date, status, limit, offset). items[] traz id (ifo_...), displayId, status, customer{name,phone}, items[], totalPrice, createdAt — ordenados do mais recente ao mais antigo.",
+  "ifood.get":
+    "Detalhe completo de um pedido iFood por id (ifo_...). Use após ifood.list para obter o id do pedido citado ou do mais recente (items[0].id).",
+  "ifood.confirm":
+    "Confirma pedido iFood PENDING → CONFIRMED. Não confundir com reservations.confirm.",
+  "ifood.dispatch":
+    "Despacha pedido iFood para entrega. Requer id do pedido (ifo_...).",
+  "ifood.cancel":
+    "Cancela pedido iFood irreversivelmente. Operação destrutiva — exige confirmação.",
   "coupons.list":
     "Lista cupons (filtro opcional: status). Retorna id, name e benefit.text — pagina automaticamente. Use name ou benefit.text para localizar cupom citado pelo operador.",
   "coupons.create":

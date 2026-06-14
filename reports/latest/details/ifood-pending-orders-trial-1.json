@@ -3,13 +3,13 @@
   "trial": 1,
   "passed": true,
   "prompt": "Quantos pedidos do iFood estão aguardando confirmação agora?",
-  "userResponse": "No momento, há 4 pedidos do iFood aguardando confirmação.",
-  "durationMs": 3232,
+  "userResponse": "No momento, há 2 pedidos do iFood aguardando confirmação.",
+  "durationMs": 4621,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
-  "llmJudgeScore": 100,
+  "llmJudgeScore": 90,
   "llmJudgeReasoning": "Resposta correta e coerente com os dados.",
   "structuralChecks": [
     {
@@ -71,10 +71,10 @@
         "success": true
       }
     ],
-    "userResponse": "No momento, há 4 pedidos do iFood aguardando confirmação.",
+    "userResponse": "No momento, há 2 pedidos do iFood aguardando confirmação.",
     "groundTruth": {
       "kind": "ifood-pending-orders",
-      "pendingCount": 4
+      "pendingCount": 2
     }
   },
   "analysis": {
@@ -113,7 +113,7 @@
       "toolName": "ifood.list",
       "success": true,
       "data": {
-        "total": 4,
+        "total": 2,
         "items": [
           {
             "id": "ifo_khb27rik",
@@ -138,8 +138,8 @@
             "subTotal": 6600,
             "deliveryFee": 0,
             "totalPrice": 6600,
-            "createdAt": 1781444108508,
-            "lastEventAt": 1781450468508
+            "createdAt": 1781450967599,
+            "lastEventAt": 1781457327599
           },
           {
             "id": "ifo_peuuh8hh",
@@ -179,78 +179,11 @@
             "subTotal": 15500,
             "deliveryFee": 0,
             "totalPrice": 15500,
-            "createdAt": 1781350508508,
-            "lastEventAt": 1781357228508
-          },
-          {
-            "id": "ifo_khb27rik",
-            "storeId": "cand-rafael-bittar",
-            "clientId": "cli_gq1til0x",
-            "merchantId": "merch_ypoxznht",
-            "orderType": "DELIVERY",
-            "status": "PENDING",
-            "displayId": "IF2032",
-            "shortReference": "6355",
-            "customer": {
-              "name": "Rafael Silva",
-              "phone": "5521958531773"
-            },
-            "items": [
-              {
-                "name": "Petit Gateau",
-                "quantity": 3,
-                "unitPrice": 2200
-              }
-            ],
-            "subTotal": 6600,
-            "deliveryFee": 0,
-            "totalPrice": 6600,
-            "createdAt": 1781444108508,
-            "lastEventAt": 1781450468508
-          },
-          {
-            "id": "ifo_peuuh8hh",
-            "storeId": "cand-rafael-bittar",
-            "clientId": "cli_qtag1q26",
-            "merchantId": "merch_ypoxznht",
-            "orderType": "DINE_IN",
-            "status": "PENDING",
-            "displayId": "IF2047",
-            "shortReference": "2057",
-            "customer": {
-              "name": "Sofia Monteiro",
-              "phone": "5531992388092"
-            },
-            "items": [
-              {
-                "name": "Refrigerante",
-                "quantity": 1,
-                "unitPrice": 900
-              },
-              {
-                "name": "Penne ao Pesto",
-                "quantity": 1,
-                "unitPrice": 3900
-              },
-              {
-                "name": "Hambúrguer Vegetariano",
-                "quantity": 2,
-                "unitPrice": 3400
-              },
-              {
-                "name": "Penne ao Pesto",
-                "quantity": 1,
-                "unitPrice": 3900
-              }
-            ],
-            "subTotal": 15500,
-            "deliveryFee": 0,
-            "totalPrice": 15500,
-            "createdAt": 1781350508508,
-            "lastEventAt": 1781357228508
+            "createdAt": 1781357367599,
+            "lastEventAt": 1781364087599
           }
         ],
-        "pendingCount": 4
+        "pendingCount": 2
       }
     }
   ]

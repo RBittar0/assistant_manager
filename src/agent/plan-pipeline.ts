@@ -3,6 +3,7 @@ import type { ToolMetadata } from "../types/tool.js";
 import { applyAnalyticsNoShowPlanFromPrompt } from "./analytics-plan.js";
 import {
   applyCancelReservationPlanFromPrompt,
+  applyClientEmailUpdatePlanFromPrompt,
   applyClientReservationLookupFromPrompt,
   applyConfirmReservationPlanFromPrompt,
   applyTopSpendersPlanFromPrompt,
@@ -57,6 +58,7 @@ function bindPlanResultAugmenter(
  */
 const PLAN_RESULT_AUGMENTERS: PlanResultAugmenter[] = [
   bindPlanResultAugmenter(applyClientReservationLookupFromPrompt),
+  bindPlanResultAugmenter(applyClientEmailUpdatePlanFromPrompt),
   bindPlanResultAugmenter(applyConfirmReservationPlanFromPrompt),
   bindPlanResultAugmenter(applyCancelReservationPlanFromPrompt),
   bindPlanResultAugmenter(applyCreateReservationPlanFromPrompt),

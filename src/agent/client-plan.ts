@@ -2,8 +2,11 @@ import type { Plan, PlanResult, PlanStep } from "../types/plan.js";
 import type { ToolMetadata } from "../types/tool.js";
 import {
   extractClientNameFromPrompt,
+  extractEmailFromPrompt,
   extractMinSpentFromPrompt,
+  extractPhoneFromPrompt,
   extractSpendingPeriod,
+  promptAsksClientEmailUpdate,
   promptAsksClientReservations,
   promptAsksConfirmReservation,
   promptAsksTopSpendersWithoutCoupons,
@@ -354,6 +357,68 @@ export function applyClientReservationLookupFromPrompt(
         parameters: {},
         parameterBindings: {
           [bindingKey]: "{{steps.find-client.data.items[0].id}}",
+        },
+        dependsOn: ["find-client"],
+        requiresConfirmation: false,
+      },
+    ],
+    risks: [],
+    confirmationsRequired: [],
+  };
+
+  return {
+    status: "planned",
+    intent: plan.intent,
+    plan,
+    ambiguityReasons: [],
+    missingInformation: [],
+  };
+}
+
+/**
+ * Atualizar e-mail (ou outro campo) de cliente por telefone/nome:
+ * clients.search → clients.update. O operador já autorizou no pedido — não pedir confirmação.
+ */
+export function applyClientEmailUpdatePlanFromPrompt(
+  result: PlanResult,
+  userPrompt: string,
+  tools: ToolMetadata[],
+): PlanResult {
+  if (!promptAsksClientEmailUpdate(userPrompt)) return result;
+
+  const phone = extractPhoneFromPrompt(userPrompt);
+  const clientName = extractClientNameFromPrompt(userPrompt);
+  const newEmail = extractEmailFromPrompt(userPrompt);
+  if (!newEmail || (!phone && !clientName)) return result;
+
+  const toolNames = new Set(tools.map((tool) => tool.name));
+  if (!toolNames.has("clients.search") || !toolNames.has("clients.update")) {
+    return result;
+  }
+
+  const searchParameters = phone ? { phone } : { name: clientName! };
+  const searchLabel = phone ?? clientName!;
+
+  const plan: Plan = {
+    intent: `Atualizar e-mail do cliente (${searchLabel}) para ${newEmail}`,
+    steps: [
+      {
+        id: "find-client",
+        toolName: "clients.search",
+        description: phone
+          ? `Buscar cliente pelo telefone ${phone}`
+          : `Buscar cliente "${clientName}"`,
+        parameters: searchParameters,
+        dependsOn: [],
+        requiresConfirmation: false,
+      },
+      {
+        id: "update-client-email",
+        toolName: "clients.update",
+        description: `Atualizar e-mail para ${newEmail}`,
+        parameters: { email: newEmail },
+        parameterBindings: {
+          id: "{{steps.find-client.data.items[0].id}}",
         },
         dependsOn: ["find-client"],
         requiresConfirmation: false,

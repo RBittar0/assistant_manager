@@ -14,6 +14,7 @@ import {
   evaluateUpdateEmailByPhone,
   evaluateVipBirthdayCoupon,
   evaluateIfoodPendingOrders,
+  evaluateIfoodLastOrderDetails,
   evaluateStoreIntegrationsActive,
   evaluateAnalyticsNoShowRate,
 } from "./new-cases-coherence.js";
@@ -445,6 +446,7 @@ const EVALUATORS: Record<
   "vip-birthday-coupon": evaluateVipBirthdayCoupon,
   "pause-delivery-2h": evaluatePauseDelivery2h,
   "ifood-pending-orders": evaluateIfoodPendingOrders,
+  "ifood-last-order-details": evaluateIfoodLastOrderDetails,
   "store-integrations-active": evaluateStoreIntegrationsActive,
   "analytics-no-show-rate": evaluateAnalyticsNoShowRate,
 };

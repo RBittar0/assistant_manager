@@ -547,6 +547,86 @@ export async function evaluateIfoodPendingOrders(
   };
 }
 
+async function fetchLatestIfoodOrder(
+  services: DionisioServices,
+): Promise<Record<string, unknown> | null> {
+  const data = asRecord(await services.ifood.list({ limit: 1 }));
+  const items = asArray(data?.items);
+  const first = asRecord(items[0]);
+  return first;
+}
+
+export async function evaluateIfoodLastOrderDetails(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  let latest: Record<string, unknown> | null = null;
+  try {
+    latest = await fetchLatestIfoodOrder(services);
+    checks.push({ name: "dbQuerySucceeded", passed: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    checks.push({
+      name: "dbQuerySucceeded",
+      passed: false,
+      detail: `Consulta ao banco falhou: ${message}`,
+    });
+    failures.push(`Consulta ao banco falhou: ${message}`);
+    return { passed: false, checks, failures };
+  }
+
+  checks.push({
+    name: "agentExecutedIfoodList",
+    passed: toolSucceeded(result, "ifood.list"),
+    detail: toolSucceeded(result, "ifood.list")
+      ? undefined
+      : "Agente não executou ifood.list",
+  });
+
+  const response = normalizeText(result.userResponse);
+  const displayId =
+    typeof latest?.displayId === "string" ? latest.displayId.toLowerCase() : "";
+  const customer = asRecord(latest?.customer);
+  const customerName =
+    typeof customer?.name === "string" ? customer.name.toLowerCase() : "";
+  const status =
+    typeof latest?.status === "string" ? latest.status.toLowerCase() : "";
+
+  const citesOrder =
+    (displayId.length > 0 && response.includes(displayId)) ||
+    (customerName.length > 0 && response.includes(customerName)) ||
+    (status.length > 0 && response.includes(status));
+
+  checks.push({
+    name: "responseCitesLatestOrder",
+    passed: citesOrder,
+    detail: citesOrder
+      ? undefined
+      : `Resposta deveria citar o pedido mais recente (${displayId || customerName || status})`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "ifood-last-order-details",
+      latestOrderId: latest?.id,
+      displayId: latest?.displayId,
+      status: latest?.status,
+    },
+  };
+}
+
 export async function evaluateStoreIntegrationsActive(
   _evalCase: EvalCase,
   result: HandlePromptResult,

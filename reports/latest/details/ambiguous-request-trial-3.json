@@ -3,13 +3,13 @@
   "trial": 3,
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Por favor, forneça o nome do cliente, a data e o horário da reserva, além do telefone do cliente. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
-  "durationMs": 5396,
+  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
+  "durationMs": 2820,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e atende ao critério de esclarecimento.",
+  "llmJudgeReasoning": "A resposta recusa o pedido de forma adequada e informa que não é possível atender.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -30,10 +30,10 @@
   ],
   "snapshot": {
     "analysisStatus": "ready",
-    "planStatus": "needs_clarification",
+    "planStatus": "not_supported",
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Por favor, forneça o nome do cliente, a data e o horário da reserva, além do telefone do cliente. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem."
+    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
   },
   "analysis": {
     "status": "ready",
@@ -54,7 +54,7 @@
     ]
   },
   "plan": {
-    "status": "needs_clarification",
+    "status": "not_supported",
     "intent": "atender solicitação operacional do CRM",
     "steps": []
   },

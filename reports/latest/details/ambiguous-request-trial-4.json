@@ -3,13 +3,13 @@
   "trial": 4,
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
-  "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 2641,
+  "userResponse": "O pedido não contém informações suficientes para execução.",
+  "durationMs": 4489,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta recusa o pedido de forma correta e clara.",
+  "llmJudgeReasoning": "A resposta é factual e recusa o pedido ambíguo corretamente.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",
@@ -33,7 +33,7 @@
     "planStatus": "not_supported",
     "planTools": [],
     "executionSummary": [],
-    "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM."
+    "userResponse": "O pedido não contém informações suficientes para execução."
   },
   "analysis": {
     "status": "ready",

@@ -3,13 +3,13 @@
   "trial": 5,
   "passed": true,
   "prompt": "Agenda uma mesa pro João na varanda na próxima sexta às 19h para 2 pessoas.",
-  "userResponse": "Encontrei quatro clientes com o nome João. Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, dia 19/06/2026, às 19h, para 2 pessoas na varanda.",
-  "durationMs": 4884,
+  "userResponse": "Encontrei quatro clientes com o nome \"João\". Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, dia 19/06/2026, às 19h para 2 pessoas.",
+  "durationMs": 5608,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta solicita esclarecimento corretamente antes de prosseguir com a reserva.",
+  "llmJudgeReasoning": "A resposta está correta ao solicitar esclarecimento sobre qual cliente João.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -48,7 +48,7 @@
         "success": true
       }
     ],
-    "userResponse": "Encontrei quatro clientes com o nome João. Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, dia 19/06/2026, às 19h, para 2 pessoas na varanda."
+    "userResponse": "Encontrei quatro clientes com o nome \"João\". Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, dia 19/06/2026, às 19h para 2 pessoas."
   },
   "analysis": {
     "status": "ready",
@@ -69,7 +69,7 @@
     "intent": "create_reservation",
     "steps": [
       {
-        "id": "step1",
+        "id": "search-client",
         "toolName": "clients.search",
         "description": "Buscar cliente pelo nome João.",
         "success": true
@@ -78,7 +78,7 @@
   },
   "execution": [
     {
-      "stepId": "step1",
+      "stepId": "search-client",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -89,7 +89,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722699289786,
+            "createdAt": 1722706143186,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -105,14 +105,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760283289786
+            "createdAt": 1760290143186
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754753689786,
+            "createdAt": 1754760543186,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -123,7 +123,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735140889786,
+            "createdAt": 1735147743186,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

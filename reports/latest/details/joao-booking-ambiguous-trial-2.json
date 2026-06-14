@@ -3,13 +3,13 @@
   "trial": 2,
   "passed": true,
   "prompt": "Agenda uma mesa pro João na varanda na próxima sexta às 19h para 2 pessoas.",
-  "userResponse": "Encontrei quatro clientes com o nome \"João\". Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, 19h, para 2 pessoas na varanda.",
-  "durationMs": 4281,
+  "userResponse": "Encontrei quatro clientes com o nome \"João\". Para prosseguir com a reserva, preciso que você me informe qual deles deseja reservar: \n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAlém disso, houve um erro ao verificar a disponibilidade da mesa na varanda. Por favor, confirme o cliente e eu tentarei novamente.",
+  "durationMs": 11486,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta ao solicitar esclarecimento sobre o cliente João.",
+  "llmJudgeReasoning": "Resposta correta ao solicitar esclarecimento sobre o cliente e informar erro na disponibilidade.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -40,15 +40,22 @@
     "analysisStatus": "ready",
     "planStatus": "planned",
     "planTools": [
-      "clients.search"
+      "clients.search",
+      "reservations.availability",
+      "reservations.create"
     ],
     "executionSummary": [
       {
         "toolName": "clients.search",
         "success": true
+      },
+      {
+        "toolName": "reservations.availability",
+        "success": false,
+        "error": "API request failed: GET /reservations/availability?date=2026-06-19T19%3A00%3A00-03%3A00 (400) — {\"error\":\"Parametro 'date' deve estar no formato YYYY-MM-DD.\",\"code\":\"bad_request\"}"
       }
     ],
-    "userResponse": "Encontrei quatro clientes com o nome \"João\". Por favor, confirme qual deles você gostaria de agendar:\n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAguardo sua confirmação para prosseguir com a reserva na próxima sexta-feira, 19h, para 2 pessoas na varanda."
+    "userResponse": "Encontrei quatro clientes com o nome \"João\". Para prosseguir com a reserva, preciso que você me informe qual deles deseja reservar: \n\n1. João Pereira - Telefone: 5511983384128\n2. João Souza - Telefone: 5571971179640\n3. João Araújo - Telefone: 5561975687484\n4. João Pereira - Telefone: 5561919041766\n\nAlém disso, houve um erro ao verificar a disponibilidade da mesa na varanda. Por favor, confirme o cliente e eu tentarei novamente."
   },
   "analysis": {
     "status": "ready",
@@ -69,16 +76,28 @@
     "intent": "create_reservation",
     "steps": [
       {
-        "id": "1",
+        "id": "search-client",
         "toolName": "clients.search",
-        "description": "Buscar cliente pelo nome.",
+        "description": "Buscar cliente pelo nome João.",
         "success": true
+      },
+      {
+        "id": "check-availability",
+        "toolName": "reservations.availability",
+        "description": "Consultar disponibilidade de mesas na varanda para a data e horário solicitados.",
+        "success": false,
+        "error": "API request failed: GET /reservations/availability?date=2026-06-19T19%3A00%3A00-03%3A00 (400) — {\"error\":\"Parametro 'date' deve estar no formato YYYY-MM-DD.\",\"code\":\"bad_request\"}"
+      },
+      {
+        "id": "create-reservation",
+        "toolName": "reservations.create",
+        "description": "Criar uma reserva para o cliente João na varanda."
       }
     ]
   },
   "execution": [
     {
-      "stepId": "1",
+      "stepId": "search-client",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -89,7 +108,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722699273353,
+            "createdAt": 1722706113857,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -105,14 +124,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760283273353
+            "createdAt": 1760290113857
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754753673353,
+            "createdAt": 1754760513857,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -123,7 +142,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735140873353,
+            "createdAt": 1735147713857,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {
@@ -133,6 +152,12 @@
           }
         ]
       }
+    },
+    {
+      "stepId": "check-availability",
+      "toolName": "reservations.availability",
+      "success": false,
+      "error": "API request failed: GET /reservations/availability?date=2026-06-19T19%3A00%3A00-03%3A00 (400) — {\"error\":\"Parametro 'date' deve estar no formato YYYY-MM-DD.\",\"code\":\"bad_request\"}"
     }
   ]
 }

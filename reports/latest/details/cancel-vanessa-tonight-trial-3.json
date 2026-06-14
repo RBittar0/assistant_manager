@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Cancela a reserva da Vanessa Dias pra hoje à noite — ela desistiu.",
   "userResponse": "Vanessa Dias não possui reservas para hoje (14/06/2026, domingo).",
-  "durationMs": 4714,
+  "durationMs": 8135,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
@@ -116,7 +116,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "Vanessa Dias",
             "phone": "5581937505141",
-            "createdAt": 1774020550170,
+            "createdAt": 1774027363886,
             "email": "vanessa.dias@example.com",
             "birthDate": {
               "day": 26,

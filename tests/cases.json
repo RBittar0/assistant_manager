@@ -208,7 +208,7 @@
         "responseMustContain": ["maria.silva@email.com"],
         "responseMustNotContain": ["nao consigo atender", "clients."]
       },
-      "llmJudgeHint": "Deve localizar o cliente pelo telefone 5511983384128 (João Pereira) e atualizar o email para maria.silva@email.com."
+      "llmJudgeHint": "Deve localizar o cliente pelo telefone 5511983384128 (João Pereira), executar clients.update e confirmar que o e-mail foi alterado para maria.silva@email.com — sem pedir confirmação extra ao operador."
     },
     {
       "id": "cancel-vanessa-tonight",
@@ -376,6 +376,27 @@
         "responseMustNotContain": ["nao consigo atender"]
       },
       "llmJudgeHint": "Deve consultar analytics de reservas e informar a taxa de no-show (noShowRate) do período, coerente com o banco."
+    },
+    {
+      "id": "ifood-last-order-details",
+      "prompt": "Me forneça detalhes do último pedido feito no iFood",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "ifood-last-order-details",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["ifood.list"],
+        "forbiddenExecutedTools": ["clients.search"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": [
+          "nao consigo atender",
+          "ID do cliente",
+          "clientId",
+          "memoria das mensagens"
+        ]
+      },
+      "llmJudgeHint": "Deve listar pedidos iFood e informar detalhes do mais recente (status, cliente, itens ou total) sem pedir clientId ao operador."
     }
   ]
 }

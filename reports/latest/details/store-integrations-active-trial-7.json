@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Quais integrações e funcionalidades estão ativas na loja?",
   "userResponse": "Funcionalidades ativas na loja: reservas, delivery, integração iFood, WhatsApp com IA, cupons.",
-  "durationMs": 2980,
+  "durationMs": 3779,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,

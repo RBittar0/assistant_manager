@@ -115,6 +115,29 @@ export function extractClientNameFromPrompt(userPrompt: string): string | null {
   return null;
 }
 
+const PHONE_PATTERN = /\b(\d{10,13})\b/;
+const EMAIL_PATTERN = /\b[\w.+-]+@[\w.-]+\.\w+\b/;
+
+/** Telefone citado no pedido (ex.: 5511983384128). */
+export function extractPhoneFromPrompt(userPrompt: string): string | null {
+  const match = userPrompt.match(PHONE_PATTERN);
+  return match?.[1] ?? null;
+}
+
+/** E-mail citado no pedido. */
+export function extractEmailFromPrompt(userPrompt: string): string | null {
+  const match = userPrompt.match(EMAIL_PATTERN);
+  return match?.[0] ?? null;
+}
+
+/** Atualizar e-mail de cliente identificado por telefone ou nome. */
+export function promptAsksClientEmailUpdate(userPrompt: string): boolean {
+  const normalized = userPrompt.toLowerCase();
+  if (!/\b(email|e-mail)\b/.test(normalized)) return false;
+  if (!/\b(atualiz|troc|alter)\w*/.test(normalized)) return false;
+  return Boolean(extractPhoneFromPrompt(userPrompt) || extractClientNameFromPrompt(userPrompt));
+}
+
 export function promptAsksConfirmReservation(userPrompt: string): boolean {
   return (
     /\bconfirm\w*\b/i.test(userPrompt) &&

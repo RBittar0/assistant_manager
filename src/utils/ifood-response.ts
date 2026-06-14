@@ -1,5 +1,8 @@
 import type { ExecutionResult } from "../agent/executor.js";
-import { promptAsksIfoodPendingOrders } from "./ifood-reference.js";
+import {
+  promptAsksIfoodLastOrderDetails,
+  promptAsksIfoodPendingOrders,
+} from "./ifood-reference.js";
 
 function asRecord(data: unknown): Record<string, unknown> | null {
   return data !== null && typeof data === "object" && !Array.isArray(data)
@@ -42,4 +45,78 @@ export function tryBuildIfoodPendingResponse(
       ? "1 pedido do iFood aguardando confirmação"
       : `${aggregateCount} pedidos do iFood aguardando confirmação`;
   return `No momento, há ${label}.`;
+}
+
+function formatMoney(cents: number): string {
+  return (cents / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+function formatIfoodOrderDetails(data: unknown): string | null {
+  const record = asRecord(data);
+  if (!record) return null;
+
+  const displayId =
+    typeof record.displayId === "string" ? record.displayId : record.id;
+  const status = typeof record.status === "string" ? record.status : "—";
+  const customer = asRecord(record.customer);
+  const customerName =
+    typeof customer?.name === "string" ? customer.name : "cliente não informado";
+  const totalPrice =
+    typeof record.totalPrice === "number"
+      ? formatMoney(record.totalPrice)
+      : null;
+
+  const dishItems = asArray(record.items)
+    .map((item) => {
+      const row = asRecord(item);
+      if (!row || typeof row.name !== "string") return null;
+      const qty = typeof row.quantity === "number" ? row.quantity : 1;
+      return `${qty}x ${row.name}`;
+    })
+    .filter((line): line is string => Boolean(line));
+
+  const lines = [
+    `Último pedido iFood (${displayId}): status ${status}, cliente ${customerName}.`,
+  ];
+  if (dishItems.length > 0) {
+    lines.push(`Itens: ${dishItems.join(", ")}.`);
+  }
+  if (totalPrice) {
+    lines.push(`Total: ${totalPrice}.`);
+  }
+  return lines.join(" ");
+}
+
+/** Resposta determinística para detalhes do último pedido iFood. */
+export function tryBuildIfoodLastOrderResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptAsksIfoodLastOrderDetails(userPrompt)) {
+    return null;
+  }
+
+  const getStep = execution.find(
+    (entry) => entry.toolName === "ifood.get" && entry.result.success,
+  );
+  if (getStep) {
+    const message = formatIfoodOrderDetails(getStep.result.data);
+    if (message) return message;
+  }
+
+  const listStep = execution.find(
+    (entry) => entry.toolName === "ifood.list" && entry.result.success,
+  );
+  if (!listStep) return null;
+
+  const data = asRecord(listStep.result.data);
+  const items = asArray(data?.items);
+  if (items.length === 0) {
+    return "Não há pedidos iFood registrados no momento.";
+  }
+
+  return formatIfoodOrderDetails(items[0]);
 }

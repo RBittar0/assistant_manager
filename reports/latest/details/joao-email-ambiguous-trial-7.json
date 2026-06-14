@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Atualiza o email do cliente João para joao.novo@email.com.",
   "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem. Exemplo: \"crie um cliente chamado João para joao com telefone 11999999999\"",
-  "durationMs": 14545,
+  "durationMs": 5234,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e atende ao critério esperado.",
+  "llmJudgeReasoning": "A resposta solicita informações adicionais para identificar o cliente corretamente, conforme o critério esperado.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -51,9 +51,9 @@
     "status": "ready",
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
-      "clients.create",
       "clients.search",
       "clients.update",
+      "clients.create",
       "clients.list",
       "clients.topSpenders",
       "clients.inactive",
@@ -67,24 +67,24 @@
   },
   "plan": {
     "status": "planned",
-    "intent": "update_client_email",
+    "intent": "Atualizar e-mail do cliente (João) para joao.novo@email.com",
     "steps": [
       {
-        "id": "step1",
+        "id": "find-client",
         "toolName": "clients.search",
-        "description": "Buscar o cliente João para obter seu ID.",
+        "description": "Buscar cliente \"João\"",
         "success": true
       },
       {
-        "id": "step2",
+        "id": "update-client-email",
         "toolName": "clients.update",
-        "description": "Atualizar o email do cliente João."
+        "description": "Atualizar e-mail para joao.novo@email.com"
       }
     ]
   },
   "execution": [
     {
-      "stepId": "step1",
+      "stepId": "find-client",
       "toolName": "clients.search",
       "success": true,
       "data": {
@@ -95,7 +95,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722699249858,
+            "createdAt": 1722706101160,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -111,14 +111,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760283249858
+            "createdAt": 1760290101160
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754753649858,
+            "createdAt": 1754760501160,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -129,7 +129,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735140849858,
+            "createdAt": 1735147701160,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

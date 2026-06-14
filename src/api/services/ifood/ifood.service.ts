@@ -23,7 +23,7 @@ export class IfoodService {
     const { path, query } = splitInput(
       input as Record<string, unknown>,
       [],
-      [],
+      ["date", "status", "limit", "offset"],
     );
     return this.client.get(buildUrl("/ifood/orders", { path, query }));
   }
@@ -31,7 +31,7 @@ export class IfoodService {
   async get(input: getInput): Promise<unknown> {
     const { path, query } = splitInput(
       input as Record<string, unknown>,
-      [],
+      ["id"],
       [],
     );
     return this.client.get(buildUrl("/ifood/orders/{id}", { path, query }));
@@ -40,7 +40,7 @@ export class IfoodService {
   async confirm(input: confirmInput): Promise<unknown> {
     const { path, query, body } = splitInput(
       input as Record<string, unknown>,
-      [],
+      ["id"],
       [],
     );
     return this.client.post(buildUrl("/ifood/orders/{id}/confirm", { path, query }), Object.keys(body).length ? body : undefined);
@@ -49,7 +49,7 @@ export class IfoodService {
   async dispatch(input: dispatchInput): Promise<unknown> {
     const { path, query, body } = splitInput(
       input as Record<string, unknown>,
-      [],
+      ["id"],
       [],
     );
     return this.client.post(buildUrl("/ifood/orders/{id}/dispatch", { path, query }), Object.keys(body).length ? body : undefined);
@@ -58,7 +58,7 @@ export class IfoodService {
   async cancel(input: cancelInput): Promise<unknown> {
     const { path, query, body } = splitInput(
       input as Record<string, unknown>,
-      [],
+      ["id"],
       [],
     );
     return this.client.post(buildUrl("/ifood/orders/{id}/cancel", { path, query }), Object.keys(body).length ? body : undefined);

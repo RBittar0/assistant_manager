@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Tem mesa na varanda sábado às 20h para 6 pessoas?",
   "userResponse": "Sim, há mesa disponível na varanda no sábado, 20/06/2026 (2026-06-20) às 20:00 para 6 pessoas.",
-  "durationMs": 3580,
+  "durationMs": 3674,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
@@ -59,8 +59,8 @@
     "intent": "atender solicitação operacional do CRM",
     "relevantTools": [
       "reservations.availability",
-      "reservations.create",
       "reservations.list",
+      "reservations.create",
       "reservations.get",
       "reservations.update",
       "reservations.confirm",

@@ -12,7 +12,8 @@ import { tryBuildClarificationResponse, tryBuildAmbiguousClientSearchResponse, t
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
 import { tryBuildAnalyticsNoShowResponse } from "../utils/analytics-response.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
-import { tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
+import { tryBuildClientEmailUpdateResponse } from "../utils/client-response.js";
+import { tryBuildIfoodLastOrderResponse, tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildAvailabilityCheckResponse, tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
 import { tryBuildStoreFeaturesResponse } from "../utils/store-response.js";
@@ -465,6 +466,15 @@ export async function buildUserResponse(
     return ifoodPendingResponse;
   }
 
+  const ifoodLastOrderResponse = tryBuildIfoodLastOrderResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (ifoodLastOrderResponse) {
+    logger.info("Resposta ao usuário gerada (regras — último pedido iFood)");
+    return ifoodLastOrderResponse;
+  }
+
   const storeFeaturesResponse = tryBuildStoreFeaturesResponse(
     input.userPrompt,
     input.execution,
@@ -481,6 +491,15 @@ export async function buildUserResponse(
   if (analyticsNoShowResponse) {
     logger.info("Resposta ao usuário gerada (regras — taxa de no-show)");
     return analyticsNoShowResponse;
+  }
+
+  const clientEmailUpdateResponse = tryBuildClientEmailUpdateResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (clientEmailUpdateResponse) {
+    logger.info("Resposta ao usuário gerada (regras — atualização de e-mail)");
+    return clientEmailUpdateResponse;
   }
 
   const ambiguousClientResponse = tryBuildAmbiguousClientSearchResponse(

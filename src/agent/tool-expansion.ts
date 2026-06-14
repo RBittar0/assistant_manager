@@ -63,5 +63,22 @@ export function expandRelatedTools(toolNames: string[]): string[] {
     expanded.add("clients.search");
   }
 
+  if (expanded.has("clients.update")) {
+    expanded.add("clients.search");
+  }
+
+  if (expanded.has("ifood.get")) {
+    expanded.add("ifood.list");
+  }
+
+  if (
+    expanded.has("ifood.confirm") ||
+    expanded.has("ifood.dispatch") ||
+    expanded.has("ifood.cancel")
+  ) {
+    expanded.add("ifood.list");
+    expanded.add("ifood.get");
+  }
+
   return [...expanded];
 }

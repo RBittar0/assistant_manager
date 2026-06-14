@@ -158,6 +158,8 @@ Regras:
 - Exemplo: "crie um cliente chamado João" → ready (telefone no planejamento se faltar).
 - Exemplo: "campanha de reativação para inativos há 60 dias com cupom 15%" → ready com clients.createGroup + coupons.create + coupons.assignGroup.
 - Exemplo: "desative o cupom teste" → ready com coupons.list + coupons.deactivate.
+- Exemplo: "detalhes do último pedido iFood" → ready com ifood.list + ifood.get (sem clients.search).
+- Exemplo: "trocar o email do cliente que ligou no 5511... para maria@..." → ready com clients.search + clients.update.
 - Nomes citados no pedido NÃO são informação faltante nesta etapa.
 - Nunca retorne requires_confirmation nesta etapa.
 - relevantTools: liste todas as tools necessárias para o encadeamento.`;

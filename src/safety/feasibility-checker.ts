@@ -161,6 +161,29 @@ export function refineRelevantTools(
     ensure("clients.update");
   }
 
+  if (/\bifood\b/.test(normalized) || /\bi-food\b/.test(normalized)) {
+    if (
+      /\b(pendent\w*|aguardando|confirm\w*|quantos?|quantidade)\b/.test(
+        normalized,
+      )
+    ) {
+      ensure("ifood.list");
+    }
+    if (
+      /\b(ultim\w*|mais\s+recente|detalh\w*|informa\w*|mostr\w*|consult\w*)\b/.test(
+        normalized,
+      ) &&
+      /\bpedid\w*/.test(normalized)
+    ) {
+      ensure("ifood.list");
+      ensure("ifood.get");
+    }
+    if (/\b(cancel\w*|despach\w*|envi\w*)\b/.test(normalized)) {
+      ensure("ifood.list");
+      ensure("ifood.get");
+    }
+  }
+
   return [...refined];
 }
 
@@ -210,6 +233,18 @@ export function shouldDeferClarificationToPlanner(userPrompt: string): boolean {
     /\bcliente?s?\b/.test(normalized) &&
     /\bcupo[nm]s?\b/.test(normalized) &&
     /\b(?:possuem?|tem|com|quais|listar?|mostr\w*)\b/.test(normalized)
+  ) {
+    return true;
+  }
+
+  if (/\bifood\b/.test(normalized) && /\bpedid\w*/.test(normalized)) {
+    return true;
+  }
+
+  if (
+    /\b(atualiz|troc|alter)\w*/.test(normalized) &&
+    /\b(email|e-mail)\b/.test(normalized) &&
+    (/\b\d{10,13}\b/.test(normalized) || /\bcliente\b/.test(normalized))
   ) {
     return true;
   }

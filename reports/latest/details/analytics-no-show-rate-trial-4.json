@@ -4,13 +4,13 @@
   "passed": true,
   "prompt": "Qual a taxa de no-show nas reservas do último mês?",
   "userResponse": "A taxa de no-show nas reservas do último mês é de 17% (11 de 67 reservas).",
-  "durationMs": 2887,
+  "durationMs": 3573,
   "failures": [],
   "structuralPassed": true,
   "dataCoherencePassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "A resposta fornece a taxa de no-show correta com base nos dados disponíveis.",
+  "llmJudgeReasoning": "A resposta fornece a taxa de no-show correta e está de acordo com os dados disponíveis.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -76,8 +76,8 @@
       "kind": "analytics-no-show-rate",
       "noShowRate": 17,
       "analytics": {
-        "periodStart": 1778859396278,
-        "periodEnd": 1781451396278,
+        "periodStart": 1778866264102,
+        "periodEnd": 1781458264102,
         "totalReservations": 67,
         "byStatus": {
           "completed": 53,
@@ -129,8 +129,8 @@
       "toolName": "analytics.reservations",
       "success": true,
       "data": {
-        "periodStart": 1778859396055,
-        "periodEnd": 1781451396055,
+        "periodStart": 1778866263853,
+        "periodEnd": 1781458263853,
         "totalReservations": 67,
         "byStatus": {
           "completed": 53,
