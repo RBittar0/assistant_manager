@@ -417,33 +417,21 @@ Cria uma campanha de reativação para clientes inativos há 60 dias, com um cup
 
 ### Validar mudanças no banco (terminal B)
 
+Instâncias do cupom `REATIVACAO15`:
 
 ```bash
-curl -s -H "$AUTH" "$API/clients/groups" | node -e "
+ID=$(curl -s -H "$AUTH" "$API/coupons" | node -e "
 let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{
-  const j=JSON.parse(d);
-  console.log('Grupos depois:', j.total);
-  (j.items??[]).filter(g=>/reativ/i.test(g.name)).forEach(g=>console.log(' ->', g.id, g.name));
-});"
-
-curl -s -H "$AUTH" "$API/coupons" | node -e "
+  const c=(JSON.parse(d).items??[]).find(x=>x.name==='REATIVACAO15');
+  process.stdout.write(c?.id??'');
+});")
+curl -s -H "$AUTH" "$API/coupons/$ID/instances" | node -e "
 let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{
-  const j=JSON.parse(d);
-  console.log('Cupons depois:', j.total);
-  (j.items??[]).filter(c=>/reativ/i.test(c.name??''))
-    .forEach(c=>console.log(' ->', c.id, c.name, '| desconto:', c.benefit?.text??'?'));
-});"
-
-curl -s -H "$AUTH" "$API/coupons/cpn_mqe4ohp2/instances" | node -e "
-let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{
-  const j=JSON.parse(d);
-  console.log('Instancias do cupom:', j.total??(j.items?.length??0));
+  (JSON.parse(d).items??[]).forEach(i=>console.log(i.code, i.clientId, i.state));
 });"
 ```
 
-> Troque `cpn_mqe4ohp2` pelo id exibido na linha do cupom REATIVACAO15.
-
-</details>
+Saída esperada: **15** linhas (`REATIVACAO15-1000 cli_... available`, etc.).
 
 **Checklist pós-execução:**
 
