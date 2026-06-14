@@ -1,5 +1,7 @@
-import type { PlanResult } from "../types/plan.js";
+import type { ExecutionResult } from "../agent/executor.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
+import type { PlanResult } from "../types/plan.js";
+import { extractClientNameFromPrompt } from "./client-reference.js";
 import { NO_MEMORY_OPERATOR_REMINDER } from "./agent-context.js";
 import { extractClientNameFromPrompt } from "./client-reference.js";
 import { toOperatorRefusalMessage } from "./operator-refusal.js";
@@ -277,4 +279,63 @@ export function tryBuildRefusalResponse(
   }
 
   return null;
+}
+
+function asRecord(data: unknown): Record<string, unknown> | null {
+  return data !== null && typeof data === "object" && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : null;
+}
+
+function asArray(data: unknown): unknown[] {
+  return Array.isArray(data) ? data : [];
+}
+
+function promptImpliesClientMutation(userPrompt: string): boolean {
+  const normalized = userPrompt.toLowerCase();
+  return /\b(atualiz|troc|alter|cancel|confirm|agend|cadastr|distribu|manda)\w*/.test(
+    normalized,
+  );
+}
+
+/** Esclarecimento quando a busca por nome retorna homônimos e há mutação pendente. */
+export function tryBuildAmbiguousClientSearchResponse(
+  userPrompt: string,
+  execution: ExecutionResult[] | null,
+): string | null {
+  if (!execution?.length || !promptImpliesClientMutation(userPrompt)) return null;
+
+  const clientName = extractClientNameFromPrompt(userPrompt);
+  if (!clientName) return null;
+
+  const searchStep = execution.find(
+    (entry) => entry.toolName === "clients.search" && entry.result.success,
+  );
+  if (!searchStep) return null;
+
+  const data = asRecord(searchStep.result.data);
+  const total =
+    typeof data?.total === "number"
+      ? data.total
+      : asArray(data?.items).length;
+  if (total <= 1) return null;
+
+  if (
+    execution.some(
+      (entry) =>
+        (entry.toolName === "clients.update" ||
+          entry.toolName === "reservations.create" ||
+          entry.toolName === "reservations.cancel" ||
+          entry.toolName === "reservations.confirm") &&
+        entry.result.success,
+    )
+  ) {
+    return null;
+  }
+
+  const example = inferClarificationExample(userPrompt) ?? undefined;
+  return withFullCommandReminder(
+    `Encontrei ${total} clientes com o nome "${clientName}". Informe o telefone ou o nome completo para eu continuar.`,
+    example,
+  );
 }

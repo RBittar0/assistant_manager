@@ -4,7 +4,7 @@
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
   "userResponse": "Não consigo atender este pedido com as operações disponíveis no CRM.",
-  "durationMs": 2927,
+  "durationMs": 2907,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,

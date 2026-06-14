@@ -13,6 +13,9 @@ import {
   evaluateTop5SpendersCoupons,
   evaluateUpdateEmailByPhone,
   evaluateVipBirthdayCoupon,
+  evaluateIfoodPendingOrders,
+  evaluateStoreIntegrationsActive,
+  evaluateAnalyticsNoShowRate,
 } from "./new-cases-coherence.js";
 import {
   createServices,
@@ -441,6 +444,9 @@ const EVALUATORS: Record<
   "delivery-orders-yesterday": evaluateDeliveryOrdersYesterday,
   "vip-birthday-coupon": evaluateVipBirthdayCoupon,
   "pause-delivery-2h": evaluatePauseDelivery2h,
+  "ifood-pending-orders": evaluateIfoodPendingOrders,
+  "store-integrations-active": evaluateStoreIntegrationsActive,
+  "analytics-no-show-rate": evaluateAnalyticsNoShowRate,
 };
 
 export async function evaluateDataCoherence(

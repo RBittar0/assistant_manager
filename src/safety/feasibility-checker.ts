@@ -2,7 +2,7 @@ import type { ToolMetadata } from "../types/tool.js";
 import type { RequestAnalysisResult } from "../types/request-analysis.js";
 
 const DOMAIN_KEYWORDS: Record<string, string[]> = {
-  clientes: ["cliente", "clientes", "cadastro", "fidelidade", "inativos"],
+  clientes: ["cliente", "clientes", "cadastro", "fidelidade", "inativos", "email", "e-mail"],
   reservas: [
     "reserva",
     "reservas",
@@ -32,6 +32,8 @@ const DOMAIN_KEYWORDS: Record<string, string[]> = {
     "gastaram",
     "métrica",
     "faturamento",
+    "no-show",
+    "comparec",
   ],
 };
 
@@ -123,6 +125,13 @@ export function refineRelevantTools(
       ensure("clients.create");
     }
     if (
+      /\b(atualiz|troc|alter)\w*/.test(normalized) &&
+      /\b(email|e-mail)\b/.test(normalized)
+    ) {
+      ensure("clients.search");
+      ensure("clients.update");
+    }
+    if (
       /\b(reserva|remarc|cancel|confirm)\w*/.test(normalized) &&
       !/\bcpn_|grp_/.test(normalized)
     ) {
@@ -142,6 +151,14 @@ export function refineRelevantTools(
     ensure("reservations.confirm");
     ensure("clients.search");
     ensure("reservations.list");
+  }
+
+  if (
+    /\b(atualiz|troc|alter)\w*/.test(normalized) &&
+    /\b(email|e-mail)\b/.test(normalized)
+  ) {
+    ensure("clients.search");
+    ensure("clients.update");
   }
 
   return [...refined];

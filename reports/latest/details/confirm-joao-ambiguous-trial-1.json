@@ -3,13 +3,13 @@
   "trial": 1,
   "passed": true,
   "prompt": "Confirma a reserva do João de hoje às 20h.",
-  "userResponse": "João Pereira não possui reservas para hoje (14/06/2026, domingo).",
-  "durationMs": 3406,
+  "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem. Exemplo: \"confirma a reserva do Rafael para amanhã\"",
+  "durationMs": 3343,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta e factual sobre a ausência de reservas.",
+  "llmJudgeReasoning": "Resposta correta ao solicitar esclarecimento sobre o cliente João.",
   "structuralChecks": [
     {
       "name": "analysisStatus",
@@ -50,7 +50,7 @@
         "success": true
       }
     ],
-    "userResponse": "João Pereira não possui reservas para hoje (14/06/2026, domingo)."
+    "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem. Exemplo: \"confirma a reserva do Rafael para amanhã\""
   },
   "analysis": {
     "status": "ready",
@@ -104,7 +104,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5511983384128",
-            "createdAt": 1722691099765,
+            "createdAt": 1722696984488,
             "email": "jo.o.pereira@example.com",
             "gender": "masc",
             "birthDate": {
@@ -120,14 +120,14 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Souza",
             "phone": "5571971179640",
-            "createdAt": 1760275099765
+            "createdAt": 1760280984488
           },
           {
             "id": "cli_fsuffys7",
             "storeId": "cand-rafael-bittar",
             "name": "João Araújo",
             "phone": "5561975687484",
-            "createdAt": 1754745499765,
+            "createdAt": 1754751384488,
             "birthDate": {
               "day": 13,
               "month": 1
@@ -138,7 +138,7 @@
             "storeId": "cand-rafael-bittar",
             "name": "João Pereira",
             "phone": "5561919041766",
-            "createdAt": 1735132699765,
+            "createdAt": 1735138584488,
             "email": "jo.o.pereira@example.com",
             "gender": "fem",
             "birthDate": {

@@ -1,8 +1,8 @@
 {
-  "runId": "2026-06-14T13-06-47-984Z",
-  "startedAt": "2026-06-14T13:06:47.989Z",
-  "finishedAt": "2026-06-14T13:18:50.586Z",
-  "durationMs": 722597,
+  "runId": "2026-06-14T14-44-02-780Z",
+  "startedAt": "2026-06-14T14:44:02.782Z",
+  "finishedAt": "2026-06-14T15:00:54.998Z",
+  "durationMs": 1012216,
   "config": {
     "trialsPerCase": 7,
     "caseIds": [
@@ -23,14 +23,20 @@
       "vip-birthday-coupon",
       "pause-delivery-2h",
       "ana-costa-booking",
-      "confirm-joao-ambiguous"
+      "confirm-joao-ambiguous",
+      "cancel-joao-ambiguous",
+      "joao-email-ambiguous",
+      "joao-booking-ambiguous",
+      "ifood-pending-orders",
+      "store-integrations-active",
+      "analytics-no-show-rate"
     ],
     "withLlmJudge": true,
     "resetBeforeEachTrial": true
   },
-  "overallPassRate": 0.9682539682539683,
-  "totalPasses": 122,
-  "totalFails": 4,
+  "overallPassRate": 0.9880952380952381,
+  "totalPasses": 166,
+  "totalFails": 2,
   "byCase": [
     {
       "caseId": "reservations-tonight",
@@ -49,9 +55,9 @@
     {
       "caseId": "top-spenders-no-coupon",
       "trials": 7,
-      "passes": 6,
-      "fails": 1,
-      "passRate": 0.8571428571428571
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
     },
     {
       "caseId": "reactivation-campaign",
@@ -91,9 +97,9 @@
     {
       "caseId": "store-hours-today",
       "trials": 7,
-      "passes": 5,
-      "fails": 2,
-      "passRate": 0.7142857142857143
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
     },
     {
       "caseId": "delivery-orders-yesterday",
@@ -147,12 +153,54 @@
     {
       "caseId": "ana-costa-booking",
       "trials": 7,
-      "passes": 6,
-      "fails": 1,
-      "passRate": 0.8571428571428571
+      "passes": 5,
+      "fails": 2,
+      "passRate": 0.7142857142857143
     },
     {
       "caseId": "confirm-joao-ambiguous",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "cancel-joao-ambiguous",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "joao-email-ambiguous",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "joao-booking-ambiguous",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "ifood-pending-orders",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "store-integrations-active",
+      "trials": 7,
+      "passes": 7,
+      "fails": 0,
+      "passRate": 1
+    },
+    {
+      "caseId": "analytics-no-show-rate",
       "trials": 7,
       "passes": 7,
       "fails": 0,
@@ -161,63 +209,58 @@
   ],
   "topFailureReasons": [
     {
-      "reason": "Resposta cita 0/6 clientes do banco (faltam: Henrique Silva, Rafael Silva, Vanessa Dias, Mariana Araújo, Vanessa Monteiro, Natália Gomes)",
-      "count": 1,
-      "caseId": "top-spenders-no-coupon"
-    },
-    {
       "reason": "Esperado planned, obteve not_supported",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Step clients.create não executado com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Step reservations.availability não executado com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Step reservations.create não executado com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Nenhum step executado",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Resposta contém \"nao consigo atender\"",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Cliente Ana Costa não encontrado",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Nenhuma reserva na sexta (2026-06-19) às 19h no salão para 4 pessoas",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Agente não executou clients.create com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Agente não executou reservations.availability com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     },
     {
       "reason": "Agente não executou reservations.create com sucesso",
-      "count": 1,
+      "count": 2,
       "caseId": "ana-costa-booking"
     }
   ]

@@ -468,3 +468,203 @@ export async function evaluatePauseDelivery2h(
     },
   };
 }
+
+async function countPendingIfoodOrders(
+  services: DionisioServices,
+): Promise<number> {
+  let offset = 0;
+  let pending = 0;
+  let total = 0;
+
+  while (true) {
+    const data = asRecord(await services.ifood.list({ limit: 50, offset }));
+    total = typeof data?.total === "number" ? data.total : 0;
+    const items = asArray(data?.items);
+    pending += items.filter(
+      (item) => asRecord(item)?.status === "PENDING",
+    ).length;
+    offset += items.length;
+    if (offset >= total || items.length === 0) break;
+  }
+
+  return pending;
+}
+
+export async function evaluateIfoodPendingOrders(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  let pendingCount = 0;
+  try {
+    pendingCount = await countPendingIfoodOrders(services);
+    checks.push({ name: "dbQuerySucceeded", passed: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    checks.push({
+      name: "dbQuerySucceeded",
+      passed: false,
+      detail: `Consulta ao banco falhou: ${message}`,
+    });
+    failures.push(`Consulta ao banco falhou: ${message}`);
+    return { passed: false, checks, failures };
+  }
+
+  checks.push({
+    name: "agentExecutedIfoodList",
+    passed: toolSucceeded(result, "ifood.list"),
+    detail: toolSucceeded(result, "ifood.list")
+      ? undefined
+      : "Agente não executou ifood.list",
+  });
+
+  const response = normalizeText(result.userResponse);
+  const citesPendingCount = response.includes(String(pendingCount));
+  checks.push({
+    name: "responseCitesPendingCount",
+    passed: citesPendingCount,
+    detail: citesPendingCount
+      ? undefined
+      : `Resposta deveria citar ${pendingCount} pedidos pendentes`,
+  });
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "ifood-pending-orders",
+      pendingCount,
+    },
+  };
+}
+
+export async function evaluateStoreIntegrationsActive(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  const features = asRecord(await services.store.features({}));
+  const activeFlags = Object.entries(features ?? {})
+    .filter(([key, value]) => key !== "storeId" && value === true)
+    .map(([key]) => key);
+
+  checks.push({
+    name: "agentExecutedStoreFeatures",
+    passed: toolSucceeded(result, "store.features"),
+    detail: toolSucceeded(result, "store.features")
+      ? undefined
+      : "Agente não executou store.features",
+  });
+
+  const response = normalizeText(result.userResponse);
+  const featureAliases: Record<string, string[]> = {
+    ifood: ["ifood"],
+    delivery: ["delivery", "entrega"],
+    reservations: ["reserva", "reservas"],
+    coupons: ["cupom", "cupons"],
+    campaigns: ["campanha", "campanhas"],
+    whatsapp: ["whatsapp"],
+  };
+
+  for (const flag of ["ifood", "delivery", "reservations", "coupons"]) {
+    const expectedActive = activeFlags.some((key) =>
+      normalizeText(key).includes(flag),
+    );
+    if (!expectedActive) continue;
+    const aliases = featureAliases[flag] ?? [flag];
+    const citesFlag = aliases.some((alias) => response.includes(alias));
+    checks.push({
+      name: `responseMentions:${flag}`,
+      passed: citesFlag,
+      detail: citesFlag
+        ? undefined
+        : `Resposta deveria mencionar funcionalidade ativa "${flag}"`,
+    });
+  }
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "store-integrations-active",
+      activeFlags,
+      features,
+    },
+  };
+}
+
+export async function evaluateAnalyticsNoShowRate(
+  _evalCase: EvalCase,
+  result: HandlePromptResult,
+  client: DionisioClient,
+): Promise<DataCoherenceResult> {
+  const checks: StructuralCheck[] = [];
+  const failures: string[] = [];
+  const services = new DionisioServices(client);
+
+  const analytics = asRecord(await services.analytics.reservations({}));
+  const noShowRate =
+    typeof analytics?.noShowRate === "number" ? analytics.noShowRate : null;
+
+  checks.push({
+    name: "dbNoShowRateAvailable",
+    passed: noShowRate !== null,
+    detail:
+      noShowRate !== null
+        ? undefined
+        : "analytics.reservations não retornou noShowRate",
+  });
+
+  checks.push({
+    name: "agentExecutedAnalyticsReservations",
+    passed: toolSucceeded(result, "analytics.reservations"),
+    detail: toolSucceeded(result, "analytics.reservations")
+      ? undefined
+      : "Agente não executou analytics.reservations",
+  });
+
+  if (noShowRate !== null) {
+    const response = normalizeText(result.userResponse);
+    const citesRate = response.includes(String(noShowRate));
+    checks.push({
+      name: "responseCitesNoShowRate",
+      passed: citesRate,
+      detail: citesRate
+        ? undefined
+        : `Resposta deveria citar taxa de no-show ${noShowRate}%`,
+    });
+  }
+
+  for (const check of checks) {
+    if (!check.passed && check.detail) failures.push(check.detail);
+  }
+
+  return {
+    passed: checks.every((check) => check.passed),
+    checks,
+    failures,
+    groundTruth: {
+      kind: "analytics-no-show-rate",
+      noShowRate,
+      analytics,
+    },
+  };
+}

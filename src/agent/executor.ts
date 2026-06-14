@@ -6,6 +6,7 @@ import type { ToolExecutionResult } from "../types/tool.js";
 import type { ToolRegistry } from "../tools/registry.js";
 import { logger } from "../utils/logger.js";
 import { promptAsksConfirmReservation } from "../utils/client-reference.js";
+import { promptAsksIfoodPendingOrders } from "../utils/ifood-reference.js";
 import { promptAsksCancelReservation, promptAsksRescheduleReservation } from "../utils/reservation-reference.js";
 
 export interface ExecutionResult {
@@ -73,6 +74,7 @@ function shouldSkipCancelDownstream(
 ): boolean {
   if (!userPrompt || !promptAsksCancelReservation(userPrompt)) return false;
   if (step.toolName !== "reservations.cancel") return false;
+  if (clientSearchReturnedAmbiguous(context)) return true;
   return reservationLookupReturnedEmpty(context);
 }
 
@@ -109,6 +111,49 @@ function shouldSkipConfirmDownstream(
   if (step.toolName !== "reservations.confirm") return false;
   if (clientSearchReturnedAmbiguous(context)) return true;
   return reservationLookupReturnedEmpty(context);
+}
+
+function shouldSkipAmbiguousClientMutation(
+  step: Plan["steps"][number],
+  context: Map<
+    string,
+    { stepId: string; toolName: string; result: ToolExecutionResult }
+  >,
+): boolean {
+  if (
+    step.toolName !== "clients.update" &&
+    step.toolName !== "reservations.create"
+  ) {
+    return false;
+  }
+  return clientSearchReturnedAmbiguous(context);
+}
+
+async function aggregatePendingIfoodOrders(
+  registry: ToolRegistry,
+): Promise<{ pendingCount: number; items: unknown[] } | null> {
+  const tool = registry.getByName("ifood.list");
+  if (!tool) return null;
+
+  const pendingItems: unknown[] = [];
+  let offset = 0;
+  let total = 0;
+
+  while (true) {
+    const page = await tool.execute({ limit: 50, offset });
+    if (!page.success) return null;
+
+    const data = asRecord(page.data);
+    total = typeof data?.total === "number" ? data.total : 0;
+    const items = asArray(data?.items);
+    for (const item of items) {
+      if (asRecord(item)?.status === "PENDING") pendingItems.push(item);
+    }
+    offset += items.length;
+    if (offset >= total || items.length === 0) break;
+  }
+
+  return { pendingCount: pendingItems.length, items: pendingItems };
 }
 
 export async function executePlan(
@@ -235,6 +280,22 @@ async function executeStep(
     };
   }
 
+  if (shouldSkipAmbiguousClientMutation(step, context)) {
+    logger.info("Step ignorado — cliente ambíguo na busca", {
+      stepId: step.id,
+      toolName: step.toolName,
+    });
+    return {
+      stepId: step.id,
+      toolName: step.toolName,
+      result: {
+        success: false,
+        error: "Ignorado: múltiplos clientes encontrados — precisa de esclarecimento.",
+        skipped: true,
+      },
+    };
+  }
+
   for (const dependency of step.dependsOn) {
     const dep = context.get(dependency);
     if (!dep?.result.success) {
@@ -304,6 +365,24 @@ async function executeStep(
   });
 
   const result = await tool.execute(parsed.data);
+
+  if (step.parameters.__aggregatePendingIfood === true && result.success && userPrompt && promptAsksIfoodPendingOrders(userPrompt)) {
+    const aggregated = await aggregatePendingIfoodOrders(registry);
+    if (aggregated) {
+      return {
+        stepId: step.id,
+        toolName: step.toolName,
+        result: {
+          ...result,
+          data: {
+            total: aggregated.pendingCount,
+            items: aggregated.items,
+            pendingCount: aggregated.pendingCount,
+          },
+        },
+      };
+    }
+  }
 
   if (step.parameters.__pickNextReservation === true && result.success) {
     return {

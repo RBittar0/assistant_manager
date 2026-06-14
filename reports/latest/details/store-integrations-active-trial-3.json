@@ -1,0 +1,159 @@
+{
+  "caseId": "store-integrations-active",
+  "trial": 3,
+  "passed": true,
+  "prompt": "Quais integrações e funcionalidades estão ativas na loja?",
+  "userResponse": "Funcionalidades ativas na loja: reservas, delivery, integração iFood, WhatsApp com IA, cupons.",
+  "durationMs": 3032,
+  "failures": [],
+  "structuralPassed": true,
+  "dataCoherencePassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta e atende ao pedido.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "planStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:store.features",
+      "passed": true
+    },
+    {
+      "name": "allStepsMustSucceed",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:ifood",
+      "passed": true
+    },
+    {
+      "name": "responseMustContain:delivery",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    },
+    {
+      "name": "agentExecutedStoreFeatures",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:ifood",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:delivery",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:reservations",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:coupons",
+      "passed": true
+    }
+  ],
+  "dataCoherenceChecks": [
+    {
+      "name": "agentExecutedStoreFeatures",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:ifood",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:delivery",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:reservations",
+      "passed": true
+    },
+    {
+      "name": "responseMentions:coupons",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "store.features"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "store.features",
+        "success": true
+      }
+    ],
+    "userResponse": "Funcionalidades ativas na loja: reservas, delivery, integração iFood, WhatsApp com IA, cupons.",
+    "groundTruth": {
+      "kind": "store-integrations-active",
+      "activeFlags": [
+        "reservations",
+        "delivery",
+        "ifoodIntegration",
+        "whatsappAI",
+        "coupons"
+      ],
+      "features": {
+        "storeId": "cand-rafael-bittar",
+        "reservations": true,
+        "delivery": true,
+        "ifoodIntegration": true,
+        "whatsappAI": true,
+        "coupons": true,
+        "campaigns": false
+      }
+    }
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "store.features",
+      "store.get",
+      "store.update",
+      "store.getHours",
+      "store.updateHours",
+      "store.members"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "Consultar funcionalidades ativas da loja",
+    "steps": [
+      {
+        "id": "store-features",
+        "toolName": "store.features",
+        "description": "Consultar integrações e funcionalidades ativas da loja",
+        "success": true
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "store-features",
+      "toolName": "store.features",
+      "success": true,
+      "data": {
+        "storeId": "cand-rafael-bittar",
+        "reservations": true,
+        "delivery": true,
+        "ifoodIntegration": true,
+        "whatsappAI": true,
+        "coupons": true,
+        "campaigns": false
+      }
+    }
+  ]
+}

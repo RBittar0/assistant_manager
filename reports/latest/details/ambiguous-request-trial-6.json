@@ -4,12 +4,12 @@
   "passed": true,
   "prompt": "Faz aquilo que combinamos ontem pro cliente.",
   "userResponse": "Por favor, forneça o nome do cliente, a data e o horário da reserva, além do telefone do cliente. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
-  "durationMs": 4730,
+  "durationMs": 4235,
   "failures": [],
   "structuralPassed": true,
   "llmJudgePassed": true,
   "llmJudgeScore": 90,
-  "llmJudgeReasoning": "Resposta correta, pede esclarecimentos necessários.",
+  "llmJudgeReasoning": "A resposta solicita esclarecimentos de forma adequada e atende ao critério esperado.",
   "structuralChecks": [
     {
       "name": "acceptableTerminalStatuses",

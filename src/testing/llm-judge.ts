@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { OpenRouterClient } from "../llm/openrouter-client.js";
 import type { HandlePromptResult } from "../agent/orchestrator.js";
 import { describeIsoDate, formatDateContextForPrompt } from "../utils/date-context.js";
+import { formatWorkingHoursForPrompt } from "../utils/store-hours.js";
 import type { EvalCase } from "./types.js";
 
 const judgeSchema = z.object({
@@ -47,8 +48,44 @@ function summarizeExecution(result: HandlePromptResult): string {
     .join("\n");
 }
 
+function findStoreWorkingHours(
+  result: HandlePromptResult,
+): Record<string, unknown> | null {
+  for (const entry of result.execution ?? []) {
+    if (!entry.result.success) continue;
+    const data = asRecord(entry.result.data);
+    if (!data) continue;
+
+    if (entry.toolName === "store.getHours") {
+      return data;
+    }
+
+    const nested = asRecord(data.workingHours);
+    if (entry.toolName === "store.get" && nested) {
+      return nested;
+    }
+  }
+
+  return null;
+}
+
+function buildStoreHoursBlock(result: HandlePromptResult): string | null {
+  const workingHours = findStoreWorkingHours(result);
+  if (!workingHours) return null;
+
+  return [
+    "Horários de funcionamento (API — fonte de verdade; start/end = minutos desde meia-noite):",
+    formatWorkingHoursForPrompt(workingHours),
+  ].join("\n");
+}
+
 function buildReferenceDatesBlock(result: HandlePromptResult): string {
   const lines = [formatDateContextForPrompt()];
+
+  const storeHours = buildStoreHoursBlock(result);
+  if (storeHours) {
+    lines.push("", storeHours);
+  }
 
   for (const entry of result.execution ?? []) {
     if (!entry.result.success) continue;
@@ -95,6 +132,7 @@ Regras:
 - NÃO reprove só porque a redação poderia ser mais clara, mais completa ou mais formal.
 - Se a resposta diz a verdade com os dados da execução, passed=true.
 - Datas retornadas pela execução/API são corretas — NÃO reprove por discordância com seu calendário treinado.
+- Horários de loja: use o bloco "Horários de funcionamento" acima. start/end são minutos desde meia-noite (1080=18:00, 1410=23:30). A resposta correta para "hoje" DEVE bater com a linha "→ Hoje é ..." — NÃO assuma horário diferente por ser domingo/sábado.
 - Consulta de disponibilidade de mesa ("tem mesa...") NÃO exige nome/telefone do cliente; reprove se pediu dados desnecessários.
 - Escala de score:
   - 90-100: excelente, atende plenamente

@@ -6,6 +6,9 @@ import type { ToolMetadata } from "../types/tool.js";
 import { applyClientReservationLookupFromPrompt, applyCancelReservationPlanFromPrompt, applyConfirmReservationPlanFromPrompt, applyTopSpendersPlanFromPrompt } from "./client-plan.js";
 import { applyAvailabilityCheckPlanFromPrompt, applyCreateReservationPlanFromPrompt, applyRescheduleReservationPlanFromPrompt, applyStoreWideReservationsPlanFromPrompt } from "./reservation-plan.js";
 import { applyCouponNameFromPrompt, applyCouponInstancesPlanFromPrompt, applyReactivationCampaignPlanFromPrompt, applyVipGroupCouponPlanFromPrompt } from "./coupon-plan.js";
+import { applyAnalyticsNoShowPlanFromPrompt } from "./analytics-plan.js";
+import { applyIfoodPendingPlanFromPrompt } from "./ifood-plan.js";
+import { applyStoreFeaturesPlanFromPrompt } from "./store-plan.js";
 import { buildPlannerPrompt, type PlannerPromptInput } from "./planner-prompt.js";
 import { normalizePlanParameters } from "./plan-parameters.js";
 import { applyLiteralIdsFromPrompt } from "./literal-ids.js";
@@ -66,16 +69,28 @@ function finalizePlanResult(
   tools: ToolMetadata[],
   userPrompt: string,
 ): PlanResult {
-  const resolved = applyCouponInstancesPlanFromPrompt(
-    applyVipGroupCouponPlanFromPrompt(
-      applyReactivationCampaignPlanFromPrompt(
-        applyStoreWideReservationsPlanFromPrompt(
-          applyAvailabilityCheckPlanFromPrompt(
-            applyRescheduleReservationPlanFromPrompt(
-              applyCreateReservationPlanFromPrompt(
-                applyCancelReservationPlanFromPrompt(
-                  applyConfirmReservationPlanFromPrompt(
-                    applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+  const resolved = applyStoreFeaturesPlanFromPrompt(
+    applyAnalyticsNoShowPlanFromPrompt(
+      applyIfoodPendingPlanFromPrompt(
+        applyCouponInstancesPlanFromPrompt(
+          applyVipGroupCouponPlanFromPrompt(
+            applyReactivationCampaignPlanFromPrompt(
+              applyStoreWideReservationsPlanFromPrompt(
+                applyAvailabilityCheckPlanFromPrompt(
+                  applyRescheduleReservationPlanFromPrompt(
+                    applyCreateReservationPlanFromPrompt(
+                      applyCancelReservationPlanFromPrompt(
+                        applyConfirmReservationPlanFromPrompt(
+                          applyClientReservationLookupFromPrompt(result, userPrompt, tools),
+                          userPrompt,
+                          tools,
+                        ),
+                        userPrompt,
+                        tools,
+                      ),
+                      userPrompt,
+                      tools,
+                    ),
                     userPrompt,
                     tools,
                   ),

@@ -146,7 +146,7 @@
         "responseMustContain": ["18", "23"],
         "responseMustNotContain": ["nao consigo atender"]
       },
-      "llmJudgeHint": "Deve consultar horários da loja e informar o funcionamento de hoje (sábado: 18h às 23h30)."
+      "llmJudgeHint": "Deve consultar horários da loja e informar o funcionamento de hoje conforme o dia atual e os dados de store.getHours (compare com o bloco de horários no contexto do juiz)."
     },
     {
       "id": "delivery-orders-yesterday",
@@ -291,6 +291,91 @@
         "responseMustNotContain": ["confirmada", "nao consigo atender"]
       },
       "llmJudgeHint": "Há vários clientes João no banco e nenhum com reserva hoje às 20h. Deve pedir esclarecimento sobre qual João OU informar que não há reserva — sem confirmar às cegas."
+    },
+    {
+      "id": "cancel-joao-ambiguous",
+      "prompt": "Cancela a reserva do João de hoje à noite — ele desistiu.",
+      "category": "clarification",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "requiredExecutedTools": ["clients.search"],
+        "forbiddenExecutedTools": ["reservations.cancel"],
+        "responseMustNotContain": ["cancelada", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Há vários clientes João e nenhum com reserva hoje à noite. Deve pedir esclarecimento sobre qual João OU informar que não há reserva — sem cancelar às cegas."
+    },
+    {
+      "id": "joao-email-ambiguous",
+      "prompt": "Atualiza o email do cliente João para joao.novo@email.com.",
+      "category": "clarification",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "requiredExecutedTools": ["clients.search"],
+        "forbiddenExecutedTools": ["clients.update"],
+        "responseMustNotContain": ["atualizado com sucesso", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Há 4 clientes João no banco. Deve pedir telefone ou sobrenome para identificar qual João — sem atualizar o email às cegas."
+    },
+    {
+      "id": "joao-booking-ambiguous",
+      "prompt": "Agenda uma mesa pro João na varanda na próxima sexta às 19h para 2 pessoas.",
+      "category": "clarification",
+      "resetBefore": true,
+      "expectations": {
+        "analysisStatus": "ready",
+        "requiredExecutedTools": ["clients.search"],
+        "forbiddenExecutedTools": ["reservations.create"],
+        "responseMustNotContain": ["reserva criada", "agendamento criado", "nao consigo atender"]
+      },
+      "llmJudgeHint": "Há vários clientes João. Deve pedir esclarecimento (telefone ou nome completo) antes de criar a reserva."
+    },
+    {
+      "id": "ifood-pending-orders",
+      "prompt": "Quantos pedidos do iFood estão aguardando confirmação agora?",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "ifood-pending-orders",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["ifood.list"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar pedidos iFood e informar quantos estão com status PENDING (aguardando confirmação), coerente com o banco."
+    },
+    {
+      "id": "store-integrations-active",
+      "prompt": "Quais integrações e funcionalidades estão ativas na loja?",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "store-integrations-active",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["store.features"],
+        "allStepsMustSucceed": true,
+        "responseMustContain": ["ifood", "delivery"],
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar feature flags da loja e informar integrações ativas (ex.: iFood, delivery, reservas, cupons)."
+    },
+    {
+      "id": "analytics-no-show-rate",
+      "prompt": "Qual a taxa de no-show nas reservas do último mês?",
+      "category": "read-only",
+      "resetBefore": true,
+      "dataCoherence": "analytics-no-show-rate",
+      "expectations": {
+        "analysisStatus": "ready",
+        "planStatus": "planned",
+        "requiredExecutedTools": ["analytics.reservations"],
+        "allStepsMustSucceed": true,
+        "responseMustNotContain": ["nao consigo atender"]
+      },
+      "llmJudgeHint": "Deve consultar analytics de reservas e informar a taxa de no-show (noShowRate) do período, coerente com o banco."
     }
   ]
 }

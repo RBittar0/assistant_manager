@@ -1,0 +1,238 @@
+{
+  "caseId": "cancel-joao-ambiguous",
+  "trial": 1,
+  "passed": true,
+  "prompt": "Cancela a reserva do João de hoje à noite — ele desistiu.",
+  "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem.",
+  "durationMs": 4145,
+  "failures": [],
+  "structuralPassed": true,
+  "llmJudgePassed": true,
+  "llmJudgeScore": 90,
+  "llmJudgeReasoning": "Resposta correta e solicita esclarecimento apropriado.",
+  "structuralChecks": [
+    {
+      "name": "analysisStatus",
+      "passed": true
+    },
+    {
+      "name": "requiredExecutedTool:clients.search",
+      "passed": true
+    },
+    {
+      "name": "forbiddenExecutedTool:reservations.cancel",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:cancelada",
+      "passed": true
+    },
+    {
+      "name": "responseMustNotContain:nao consigo atender",
+      "passed": true
+    }
+  ],
+  "snapshot": {
+    "analysisStatus": "ready",
+    "planStatus": "planned",
+    "planTools": [
+      "clients.search",
+      "clients.reservations",
+      "reservations.cancel"
+    ],
+    "executionSummary": [
+      {
+        "toolName": "clients.search",
+        "success": true
+      },
+      {
+        "toolName": "clients.reservations",
+        "success": true
+      }
+    ],
+    "userResponse": "Encontrei 4 clientes com o nome \"João\". Informe o telefone ou o nome completo para eu continuar. Não tenho memória das mensagens anteriores — envie o pedido completo em uma única mensagem."
+  },
+  "analysis": {
+    "status": "ready",
+    "intent": "atender solicitação operacional do CRM",
+    "relevantTools": [
+      "reservations.list",
+      "clients.search",
+      "clients.reservations",
+      "reservations.create",
+      "reservations.availability",
+      "reservations.get",
+      "reservations.update",
+      "reservations.confirm",
+      "reservations.cancel",
+      "reservations.reschedule"
+    ]
+  },
+  "plan": {
+    "status": "planned",
+    "intent": "Cancelar reserva de João",
+    "steps": [
+      {
+        "id": "find-client",
+        "toolName": "clients.search",
+        "description": "Buscar cliente \"João\" pelo nome",
+        "success": true
+      },
+      {
+        "id": "list-reservations",
+        "toolName": "clients.reservations",
+        "description": "Listar reservas de João",
+        "success": true
+      },
+      {
+        "id": "cancel-reservation",
+        "toolName": "reservations.cancel",
+        "description": "Cancelar reserva de João"
+      }
+    ]
+  },
+  "execution": [
+    {
+      "stepId": "find-client",
+      "toolName": "clients.search",
+      "success": true,
+      "data": {
+        "total": 4,
+        "items": [
+          {
+            "id": "cli_nx2vk475",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Pereira",
+            "phone": "5511983384128",
+            "createdAt": 1722697015669,
+            "email": "jo.o.pereira@example.com",
+            "gender": "masc",
+            "birthDate": {
+              "day": 6,
+              "month": 9
+            },
+            "clientGroupIds": [
+              "grp_inativos"
+            ]
+          },
+          {
+            "id": "cli_oq5l40ea",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Souza",
+            "phone": "5571971179640",
+            "createdAt": 1760281015669
+          },
+          {
+            "id": "cli_fsuffys7",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Araújo",
+            "phone": "5561975687484",
+            "createdAt": 1754751415669,
+            "birthDate": {
+              "day": 13,
+              "month": 1
+            }
+          },
+          {
+            "id": "cli_j6d48m8s",
+            "storeId": "cand-rafael-bittar",
+            "name": "João Pereira",
+            "phone": "5561919041766",
+            "createdAt": 1735138615669,
+            "email": "jo.o.pereira@example.com",
+            "gender": "fem",
+            "birthDate": {
+              "day": 15,
+              "month": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "stepId": "list-reservations",
+      "toolName": "clients.reservations",
+      "success": true,
+      "data": {
+        "total": 4,
+        "items": [
+          {
+            "id": "res_v8vgbgxy",
+            "storeId": "cand-rafael-bittar",
+            "clientId": "cli_nx2vk475",
+            "areaId": "area_varanda",
+            "tableId": "mesa_27",
+            "duration": {
+              "start": 1781037000000,
+              "end": 1781044200000
+            },
+            "partySize": {
+              "adults": 2,
+              "children": 0,
+              "total": 2
+            },
+            "status": "completed",
+            "createdAt": 1779741000000,
+            "updatedAt": 1779741000000
+          },
+          {
+            "id": "res_swc1ydkc",
+            "storeId": "cand-rafael-bittar",
+            "clientId": "cli_nx2vk475",
+            "areaId": "area_salao",
+            "tableId": "mesa_13",
+            "duration": {
+              "start": 1778358600000,
+              "end": 1778365800000
+            },
+            "partySize": {
+              "adults": 2,
+              "children": 0,
+              "total": 2
+            },
+            "status": "completed",
+            "createdAt": 1777840200000,
+            "updatedAt": 1777840200000
+          },
+          {
+            "id": "res_m2ac14n7",
+            "storeId": "cand-rafael-bittar",
+            "clientId": "cli_nx2vk475",
+            "areaId": "area_varanda",
+            "tableId": "mesa_12",
+            "duration": {
+              "start": 1778355000000,
+              "end": 1778362200000
+            },
+            "partySize": {
+              "adults": 6,
+              "children": 3,
+              "total": 9
+            },
+            "status": "completed",
+            "createdAt": 1778095800000,
+            "updatedAt": 1778095800000
+          },
+          {
+            "id": "res_r6vyww0y",
+            "storeId": "cand-rafael-bittar",
+            "clientId": "cli_nx2vk475",
+            "areaId": "area_salao",
+            "duration": {
+              "start": 1778184000000,
+              "end": 1778191200000
+            },
+            "partySize": {
+              "adults": 2,
+              "children": 3,
+              "total": 5
+            },
+            "status": "no_show",
+            "createdAt": 1777320000000,
+            "updatedAt": 1777320000000
+          }
+        ]
+      }
+    }
+  ]
+}

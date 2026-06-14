@@ -8,11 +8,14 @@ import {
   formatReservationSummary,
   formatReservationsData,
 } from "../utils/format-reservation.js";
-import { tryBuildClarificationResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
+import { tryBuildClarificationResponse, tryBuildAmbiguousClientSearchResponse, tryBuildRefusalResponse } from "../utils/clarification-response.js";
 import { formatAgentContextForPrompt } from "../utils/agent-context.js";
+import { tryBuildAnalyticsNoShowResponse } from "../utils/analytics-response.js";
 import { tryBuildCouponInstancesResponse, tryBuildReactivationCampaignResponse, tryBuildVipGroupCouponResponse } from "../utils/coupon-response.js";
+import { tryBuildIfoodPendingResponse } from "../utils/ifood-response.js";
 import { tryBuildOrdersStatsResponse } from "../utils/order-response.js";
 import { tryBuildAvailabilityCheckResponse, tryBuildReservationCreateResponse, tryBuildReservationDateResponse, tryBuildRescheduleFailureResponse, tryBuildRescheduleSuccessResponse, tryBuildStoreReservationsOverviewResponse } from "../utils/reservation-response.js";
+import { tryBuildStoreFeaturesResponse } from "../utils/store-response.js";
 import { logger } from "../utils/logger.js";
 
 export interface UserResponseInput {
@@ -451,6 +454,42 @@ export async function buildUserResponse(
   if (ordersStatsResponse) {
     logger.info("Resposta ao usuário gerada (regras — estatísticas de pedidos)");
     return ordersStatsResponse;
+  }
+
+  const ifoodPendingResponse = tryBuildIfoodPendingResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (ifoodPendingResponse) {
+    logger.info("Resposta ao usuário gerada (regras — iFood pendentes)");
+    return ifoodPendingResponse;
+  }
+
+  const storeFeaturesResponse = tryBuildStoreFeaturesResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (storeFeaturesResponse) {
+    logger.info("Resposta ao usuário gerada (regras — funcionalidades da loja)");
+    return storeFeaturesResponse;
+  }
+
+  const analyticsNoShowResponse = tryBuildAnalyticsNoShowResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (analyticsNoShowResponse) {
+    logger.info("Resposta ao usuário gerada (regras — taxa de no-show)");
+    return analyticsNoShowResponse;
+  }
+
+  const ambiguousClientResponse = tryBuildAmbiguousClientSearchResponse(
+    input.userPrompt,
+    input.execution,
+  );
+  if (ambiguousClientResponse) {
+    logger.info("Resposta ao usuário gerada (regras — cliente ambíguo)");
+    return ambiguousClientResponse;
   }
 
   const reservationDateResponse = tryBuildReservationDateResponse(
